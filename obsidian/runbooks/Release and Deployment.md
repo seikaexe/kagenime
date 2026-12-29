@@ -1,7 +1,7 @@
 ---
 type: runbook
 status: maintained
-last_verified: 2026-10-16
+last_verified: 2026-12-29
 source_paths:
   - .github/workflows/release.yml
   - .github/workflows/mobile-release.yml
@@ -26,9 +26,10 @@ Use the Ubuntu runner’s preinstalled command-line tools to install the pinned 
 
 - `.github/workflows/mobile-release.yml` uses Node 22, Java 21, Rust and the Android NDK.
 - Signed builds require `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` secrets.
-- With signing configured, CI runs `npm run android:build:release` and uploads `Yorumi.apk`.
+- CI runs `npm run android:build:release` and checks the universal APK. The decoder strips whitespace (including CRLF) from the Base64 secret before strict decoding. Encode the binary keystore itself and keep the backup outside Git.
 - On a fresh disposable Android 14 emulator, run `tests/android-upgrade/check.ps1 -Serial $serial -OldApk $previous -NewApk $candidate -KeyStore $path -KeyAlias $alias` in PowerShell 7.3+ after boot. Requires ANDROID_HOME, SDK platform 34, Build Tools 36.0.0, adb, JDK 21, ffmpeg and signing environment variables KEYSTORE_PASSWORD and KEY_PASSWORD. This disables emulator networking and checks a signed upgrade twice with synthetic data. Never distribute the instrumentation APK. After the script passes, open each fixture from Library offline. Expect a two-second teal video, a red manga page and the text “Saved novel chapter”.
-- A tag requires signing. CI compares the new certificate to the previous APK. Untagged builds may emit unsigned artifacts.
+- Only a verified match with the previous APK certificate produces `Yorumi.apk`. A tag fails if signing is unavailable or the certificate differs.
+- On non-tag runs, missing or unusable signing settings or a different certificate trigger a warning. Actions provides `unsigned.apk` for local signing and `Yorumi-test.apk` for a clean test device. Each test APK uses a disposable key and cannot update an installed release or an earlier test build. Keep existing app data on your primary device.
 - Release details and manual procedures are in `MOBILE_RELEASE.md`.
 
 For the Android upgrade check, use the separate instrumentation project in `tests/android-upgrade/` on a disposable emulator. Check both APK signers, version codes and package names before installing. Verify the old baseline, upgrade without uninstalling and repeat verification after a cold launch. Never upload the test instrumentation APK.
