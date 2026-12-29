@@ -611,10 +611,10 @@ export default function LNDetailsPage() {
 
     useEffect(() => {
         if (displayTitle) {
-            document.title = `${displayTitle} â€¢ Yorumi`;
+            document.title = `${displayTitle} â€¢ Kagenime`;
         }
         return () => {
-            document.title = 'Yorumi';
+            document.title = 'Kagenime';
         };
     }, [displayTitle]);
 

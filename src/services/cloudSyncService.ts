@@ -1,8 +1,7 @@
 import { setLocalStorageWithCleanup } from '../utils/localStorageQuota';
 import { storage } from '../utils/storage';
 
-const DISCORD_SESSION_KEY = 'yorumi_discord_chat_session_v1';
-const DISCORD_SESSION_EVENT = 'yorumi-discord-session-updated';
+const SESSION_EVENT = 'kagenime-sync-changed';
 const STORAGE_UPDATED_EVENT = 'yorumi-storage-updated';
 const LAST_SYNCED_UID_KEY = 'yorumi_cloud_sync_uid_v1';
 
@@ -37,13 +36,16 @@ export const SYNCED_USER_KEYS = [
 type SyncedUserKey = (typeof SYNCED_USER_KEYS)[number];
 type SyncPayload = Partial<Record<SyncedUserKey, unknown>>;
 
-interface DiscordSession {
-    token: string;
-    user: {
-        id: string;
-        username: string;
-    };
+interface SyncSession {
+    user: { id:string };
+    request:<T>(method:string,data?:Record<string,unknown>)=>Promise<T>;
 }
+let active: SyncSession|null = null;
+export function bindSync(session: SyncSession|null) {
+    active=session;
+    window.dispatchEvent(new Event(SESSION_EVENT));
+}
+const readSession = () => active;
 
 interface ArrayMergeConfig {
     idFields: string[];
@@ -60,28 +62,6 @@ const ARRAY_KEY_CONFIG: Partial<Record<SyncedUserKey, ArrayMergeConfig>> = {
     yorumi_favorite_anime: { idFields: ['id'], timeFields: ['addedAt'] },
     yorumi_favorite_manga: { idFields: ['id'], timeFields: ['addedAt'] },
     yorumi_favorite_ln: { idFields: ['id'], timeFields: ['addedAt'] },
-};
-
-const DEFAULT_SYNC_API_BASE = 'https://yorumibot-1.onrender.com/api';
-
-const getSyncApiBase = (): string | null => {
-    const explicit = String(import.meta.env.VITE_SYNC_API_URL || '').trim();
-    if (explicit) return explicit.replace(/\/+$/, '');
-
-    return DEFAULT_SYNC_API_BASE;
-};
-
-const readDiscordSession = (): DiscordSession | null => {
-    if (typeof localStorage === 'undefined') return null;
-    try {
-        const raw = localStorage.getItem(DISCORD_SESSION_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw) as Partial<DiscordSession>;
-        if (!parsed?.token || !parsed?.user?.id || !parsed?.user?.username) return null;
-        return parsed as DiscordSession;
-    } catch {
-        return null;
-    }
 };
 
 const safeParseJson = (raw: string | null): unknown => {
@@ -304,12 +284,12 @@ class CloudSyncService {
         if (this.started || typeof window === 'undefined') return;
         this.started = true;
 
-        window.addEventListener(DISCORD_SESSION_EVENT, this.handleSessionChange);
+        window.addEventListener(SESSION_EVENT, this.handleSessionChange);
         window.addEventListener(STORAGE_UPDATED_EVENT, this.handleStorageUpdated);
         document.addEventListener('visibilitychange', this.handleVisibilityChange);
         window.addEventListener('pagehide', this.handlePageHide);
 
-        const session = readDiscordSession();
+        const session = readSession();
         if (session) {
             this.activeUserId = session.user.id;
             void this.pullAndMerge(session);
@@ -325,14 +305,14 @@ class CloudSyncService {
             this.pushTimer = null;
         }
 
-        window.removeEventListener(DISCORD_SESSION_EVENT, this.handleSessionChange);
+        window.removeEventListener(SESSION_EVENT, this.handleSessionChange);
         window.removeEventListener(STORAGE_UPDATED_EVENT, this.handleStorageUpdated);
         document.removeEventListener('visibilitychange', this.handleVisibilityChange);
         window.removeEventListener('pagehide', this.handlePageHide);
     }
 
     private handleSessionChange = (): void => {
-        const session = readDiscordSession();
+        const session = readSession();
         if (!session) {
             this.activeUserId = null;
             if (this.pushTimer !== null) {
@@ -350,7 +330,7 @@ class CloudSyncService {
 
     private handleStorageUpdated = (): void => {
         if (this.isApplyingRemote) return;
-        const session = readDiscordSession();
+        const session = readSession();
         if (!session) return;
         this.schedulePush();
     };
@@ -359,7 +339,7 @@ class CloudSyncService {
         if (document.visibilityState === 'hidden') {
             void this.flushPendingPush(true);
         } else if (document.visibilityState === 'visible') {
-            const session = readDiscordSession();
+            const session = readSession();
             if (session && Date.now() - this.lastPullAt >= 20_000) {
                 void this.pullAndMerge(session);
             }
@@ -380,10 +360,9 @@ class CloudSyncService {
         }, PUSH_DEBOUNCE_MS);
     }
 
-    async pullAndMerge(sessionOverride?: DiscordSession): Promise<void> {
-        const session = sessionOverride || readDiscordSession();
-        const apiBase = getSyncApiBase();
-        if (!session || !apiBase) return;
+    async pullAndMerge(sessionOverride?: SyncSession, strict=false): Promise<void> {
+        const session = sessionOverride || readSession();
+        if (!session) { if(strict) throw Error('Masuk terlebih dahulu'); return; }
 
         if (this.inflightPull) {
             await this.inflightPull;
@@ -392,28 +371,17 @@ class CloudSyncService {
 
         this.inflightPull = (async () => {
             try {
-                const res = await fetch(`${apiBase}/sync/library`, {
-                    method: 'GET',
-                    headers: {
-                        Authorization: `Bearer ${session.token}`,
-                    },
-                });
-                if (!res.ok) return;
-
-                const json = (await res.json()) as {
-                    success?: boolean;
-                    data?: { payload?: SyncPayload | null };
-                };
-                const remotePayload = json?.data?.payload;
+                const {payload:remotePayload} = await session.request<{payload?:SyncPayload}>('libraryRead');
+                if(session !== active) return;
                 const localPayload = collectLocalPayload();
                 const previousSyncedUid = localStorage.getItem(LAST_SYNCED_UID_KEY);
                 const isSwitchingAccount = Boolean(previousSyncedUid && previousSyncedUid !== session.user.id);
 
-                if (!remotePayload || typeof remotePayload !== 'object') {
+                if ((!remotePayload || typeof remotePayload !== 'object') && !isSwitchingAccount) {
                     localStorage.setItem(LAST_SYNCED_UID_KEY, session.user.id);
                     // First sign-in with no cloud backup yet — register profile and push local data (unless switching accounts).
                     if (!isSwitchingAccount) {
-                        await this.pushNow(false);
+                        await this.pushNow(false,strict);
                     } else {
                         this.lastSyncedHashByUser.set(session.user.id, serializePayload(localPayload));
                     }
@@ -425,7 +393,7 @@ class CloudSyncService {
 
                 for (const key of SYNCED_USER_KEYS) {
                     const localVal = isSwitchingAccount ? undefined : localPayload[key];
-                    const remoteVal = remotePayload[key];
+                    const remoteVal = remotePayload?.[key];
                     if (localVal === undefined && remoteVal === undefined) continue;
 
                     const nextVal = mergeKeyValue(key, localVal, remoteVal);
@@ -462,7 +430,7 @@ class CloudSyncService {
                 const mergedHash = serializePayload(merged);
                 const remoteHash = serializePayload(
                     SYNCED_USER_KEYS.reduce<SyncPayload>((acc, key) => {
-                        if (remotePayload[key] !== undefined) acc[key] = remotePayload[key];
+                        if (remotePayload?.[key] !== undefined) acc[key] = remotePayload[key];
                         return acc;
                     }, {}),
                 );
@@ -471,7 +439,8 @@ class CloudSyncService {
                 if (mergedHash !== remoteHash) {
                     this.schedulePush();
                 }
-            } catch {
+            } catch(error) {
+                if(strict) throw error;
                 // Offline or backend unavailable — stay silent and preserve local data.
             } finally {
                 this.lastPullAt = Date.now();
@@ -490,10 +459,9 @@ class CloudSyncService {
         await this.pushNow(keepalive);
     }
 
-    async pushNow(keepalive = false): Promise<void> {
-        const session = readDiscordSession();
-        const apiBase = getSyncApiBase();
-        if (!session || !apiBase) return;
+    async pushNow(_keepalive = false, strict=false): Promise<void> {
+        const session = readSession();
+        if (!session) { if(strict) throw Error('Masuk terlebih dahulu'); return; }
 
         const payload = collectLocalPayload();
         const snapshot = serializePayload(payload);
@@ -502,19 +470,10 @@ class CloudSyncService {
         }
 
         try {
-            const res = await fetch(`${apiBase}/sync/library`, {
-                method: 'PUT',
-                keepalive,
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${session.token}`,
-                },
-                body: JSON.stringify({ payload }),
-            });
-            if (res.ok) {
-                this.lastSyncedHashByUser.set(session.user.id, snapshot);
-            }
-        } catch {
+            await session.request('librarySave',{payload});
+            if(session===active)this.lastSyncedHashByUser.set(session.user.id, snapshot);
+        } catch (error) {
+            if(strict) throw error;
             // Offline or backend unreachable; next update will retry automatically.
         }
     }

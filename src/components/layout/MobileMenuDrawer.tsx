@@ -19,7 +19,7 @@ import { useDownloads } from '../../hooks/useDownloads';
 import { useMangaDownloads } from '../../hooks/useMangaDownloads';
 import { useLNDownloads } from '../../hooks/useLNDownloads';
 import { useWatchlistNotifications } from '../../hooks/useWatchlistNotifications';
-import { DiscordBrandIcon } from '../shared/DiscordInviteModal';
+import { TelegramIcon } from '../shared/DiscordInviteModal';
 import { resetMobileShellShift, shiftMobileShell } from '../../utils/screenShift';
 import { isMobileShell } from '../../platform/runtime';
 import {
@@ -343,8 +343,8 @@ export default function MobileMenuDrawer({
                     {/* Transparent App Icon Header */}
                     <div className="flex items-center justify-center py-7 border-b border-white/[0.08]">
                         <img
-                            src="/yorumi-logo-mark.png"
-                            alt="Yorumi"
+                            src="/kagenime.webp"
+                            alt="Kagenime"
                             className="h-14 w-14 object-contain"
                         />
                     </div>
@@ -407,8 +407,8 @@ export default function MobileMenuDrawer({
                         {(!isDesktopViewport || isMobileShell()) && (
                             <>
                                 <MenuRow
-                                    icon={DiscordBrandIcon}
-                                    label="Join us"
+                                    icon={TelegramIcon}
+                                    label="Join Telegram"
                                     onClick={() => {
                                         onClose();
                                         onOpenDiscord();

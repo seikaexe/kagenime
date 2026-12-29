@@ -1,4 +1,4 @@
-package com.yorumi.app;
+package com.kagenime.app;
 
 import android.Manifest;
 import android.content.BroadcastReceiver;
@@ -84,7 +84,7 @@ public class DownloadNotificationPlugin extends Plugin {
             DownloadNotificationService.ensureChannels(getContext());
             String mediaType = call.getString("mediaType", "anime");
             String entryId = call.getString("animeId", "");
-            String entryTitle = call.getString("animeTitle", "Yorumi");
+            String entryTitle = call.getString("animeTitle", "Kagenime");
             String itemTitle = call.getString("episodeTitle", "Download");
             int notifId = DownloadNotificationService.COMPLETE_NOTIFICATION_ID
                 + Math.abs((mediaType + ":" + entryId + ":" + itemTitle).hashCode() % 500);
@@ -105,7 +105,7 @@ public class DownloadNotificationPlugin extends Plugin {
             DownloadNotificationService.ensureChannels(getContext());
             String mediaType = call.getString("mediaType", "anime");
             String entryId = call.getString("animeId", "");
-            String entryTitle = call.getString("animeTitle", "Yorumi");
+            String entryTitle = call.getString("animeTitle", "Kagenime");
             String itemTitle = call.getString("episodeTitle", "Download");
             String message = call.getString("message", "Download failed");
             int notifId = DownloadNotificationService.ERROR_NOTIFICATION_ID
@@ -127,7 +127,7 @@ public class DownloadNotificationPlugin extends Plugin {
             DownloadNotificationService.ensureChannels(getContext());
             String mediaType = call.getString("mediaType", "anime");
             String entryId = call.getString("entryId", "");
-            String title = call.getString("title", "Yorumi");
+            String title = call.getString("title", "Kagenime");
             int episodeNumber = call.getInt("episodeNumber", 1);
             int watchedEpisode = call.getInt("watchedEpisode", 0);
             int unreadCount = call.getInt("unreadCount", 1);
@@ -169,7 +169,7 @@ public class DownloadNotificationPlugin extends Plugin {
         String mediaType = call.getString("mediaType", "anime");
         String entryId = call.getString("animeId", "");
         int episodeNumber = call.getInt("episodeNumber", 0);
-        String entryTitle = call.getString("animeTitle", "Yorumi");
+        String entryTitle = call.getString("animeTitle", "Kagenime");
         String itemTitle = call.getString("episodeTitle", "Episode");
         int progress = call.getInt("progress", 0);
 

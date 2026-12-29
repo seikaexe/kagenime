@@ -1,24 +1,21 @@
 {
-  "name": "Yorumi",
-  "short_name": "Yorumi",
-  "description": "Yorumi - Anime & Manga Streamer",
+  "name": "Kagenime",
+  "short_name": "Kagenime",
+  "description": "Kagenime - Anime & Manga Streamer",
   "start_url": "/",
   "scope": "/",
   "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone"],
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
   "background_color": "#0a0a0a",
   "theme_color": "#0a0a0a",
   "icons": [
     {
-      "src": "/pwa-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/pwa-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "/kagenime.webp",
+      "sizes": "1080x1080",
+      "type": "image/webp",
       "purpose": "any maskable"
     }
   ]

@@ -426,10 +426,10 @@ export default function MangaDetailsPage() {
 
     useEffect(() => {
         if (displayManga?.title) {
-            document.title = `${displayManga.title} • Yorumi`;
+            document.title = `${displayManga.title} • Kagenime`;
         }
         return () => {
-            document.title = 'Yorumi';
+            document.title = 'Kagenime';
         };
     }, [displayManga?.title]);
 

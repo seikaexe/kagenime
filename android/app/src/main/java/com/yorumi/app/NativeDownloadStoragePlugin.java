@@ -1,4 +1,4 @@
-package com.yorumi.app;
+package com.kagenime.app;
 
 import android.content.Intent;
 import android.util.AtomicFile;
@@ -401,7 +401,7 @@ public class NativeDownloadStoragePlugin extends Plugin {
             long availableMb = availableBytes / (1024L * 1024L);
             throw new IOException(
                 "Not enough storage for this episode. About " + requiredMb
-                    + " MB is required; " + availableMb + " MB is available."
+                    + " MB is required; " + availableMb + " MB is available"
             );
         }
     }
@@ -782,7 +782,7 @@ public class NativeDownloadStoragePlugin extends Plugin {
     private File getDownloadRoot() {
         File external = getContext().getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
         File base = external != null ? external : getContext().getFilesDir();
-        return new File(base, "Yorumi");
+        return new File(base, "Kagenime");
     }
 
     private File resolveTarget(String relativePath) throws IOException {
@@ -897,7 +897,7 @@ public class NativeDownloadStoragePlugin extends Plugin {
     public void downloadAndInstallApk(PluginCall call) {
         String rawUrl = call.getString("url", "").trim();
         boolean allowed =
-            rawUrl.startsWith("https://github.com/davenarchives/Yorumi/") ||
+            rawUrl.startsWith("https://github.com/seikaexe/kagenime/") ||
             rawUrl.startsWith("https://objects.githubusercontent.com/") ||
             rawUrl.startsWith("https://release-assets.githubusercontent.com/");
         if (!allowed) {
@@ -916,7 +916,7 @@ public class NativeDownloadStoragePlugin extends Plugin {
                 permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 getContext().startActivity(permIntent);
             } catch (Exception ignored) {}
-            call.reject("Allow \"Install unknown apps\" for Yorumi, then tap Download again.");
+            call.reject("Allow \"Install unknown apps\" for Kagenime, then tap Download again");
             return;
         }
 
@@ -925,7 +925,7 @@ public class NativeDownloadStoragePlugin extends Plugin {
             int sessionId = -1;
             try {
                 Request request = new Request.Builder().url(rawUrl)
-                    .header("User-Agent", "Yorumi-Android-Updater/1.0").build();
+                    .header("User-Agent", "Kagenime-Android-Updater/1.0").build();
                 try (Response response = client.newCall(request).execute()) {
                     if (!response.isSuccessful() || response.body() == null) {
                         throw new IOException("Update server returned HTTP " + response.code());
@@ -958,7 +958,7 @@ public class NativeDownloadStoragePlugin extends Plugin {
                                 }
                             }
                             if (downloaded == 0 || (total > 0 && downloaded != total)) {
-                                throw new IOException("Incomplete APK. Please retry.");
+                                throw new IOException("Incomplete APK. Please retry");
                             }
                             session.fsync(out);
                         }
@@ -996,7 +996,7 @@ public class NativeDownloadStoragePlugin extends Plugin {
             @Override public void run() {
                 if (finished) return;
                 close();
-                call.reject("Android did not open the installer. Retry or download the APK from GitHub.");
+                call.reject("Android did not open the installer. Retry or download the APK from GitHub");
             }
 
             @Override public void onReceive(Context ctx, Intent result) {
@@ -1006,7 +1006,7 @@ public class NativeDownloadStoragePlugin extends Plugin {
                 if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                     Intent confirm = result.getParcelableExtra(Intent.EXTRA_INTENT);
                     if (confirm == null || getActivity() == null || !getActivity().hasWindowFocus()) {
-                        call.reject("Keep Yorumi open and retry to confirm the update.");
+                        call.reject("Keep Kagenime open and retry to confirm the update");
                         return;
                     }
                     try {
@@ -1014,7 +1014,7 @@ public class NativeDownloadStoragePlugin extends Plugin {
                         getActivity().startActivity(confirm);
                     } catch (RuntimeException e) {
                         UpdateInstalledReceiver.clear(context);
-                        call.reject("Could not open the Android installer. Download the APK from GitHub.");
+                        call.reject("Could not open the Android installer. Download the APK from GitHub");
                         return;
                     }
                 } else if (status != PackageInstaller.STATUS_SUCCESS) {

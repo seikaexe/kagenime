@@ -1,4 +1,4 @@
-package com.yorumi.app;
+package com.kagenime.app;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -38,7 +38,7 @@ public class LocalMediaProxyPlugin extends Plugin {
         try {
             File external = getContext().getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
             File base = external != null ? external : getContext().getFilesDir();
-            server = new LocalProxyServer(new File(base, "Yorumi"));
+            server = new LocalProxyServer(new File(base, "Kagenime"));
             server.start(NanoHTTPD.SOCKET_READ_TIMEOUT, false);
         } catch (IOException error) {
             server = null;

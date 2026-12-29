@@ -7,7 +7,8 @@ import { API_ORIGIN } from '../../../config/api';
 import CustomVideoControls from './CustomVideoControls';
 import type { StreamServerKey } from '../../../hooks/useStreams';
 import { shouldSkipIntro, shouldSkipOutro, type SkipTimestamp } from '../../../services/skipTimestamps';
-import sleepingGif from '../../../assets/sleeping.gif';
+import KageLoader from '../../../components/shared/KageLoader';
+import { useAuth } from '../../../context/AuthContext';
 import discordRPCService from '../../../services/discordRPCService';
 import { getRuntimePlatform } from '../../../platform/runtime';
 import { fetchSubtitleText, normalizeSubtitleTracks, resolveSubtitleFetchUrl } from '../../../utils/subtitles';
@@ -305,6 +306,9 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         };
     }, [props.animeTitle, props.episodeNumber, props.episodeTitle, props.animeImage]);
 
+    const {prefs:{quality:preferredQuality}}=useAuth()
+    const wanted = useRef(preferredQuality)
+    wanted.current=preferredQuality
     const handleHlsQualitySelect = useCallback((quality: string) => {
         if (!hlsRef.current) return false;
         const hls = hlsRef.current;
@@ -335,6 +339,10 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         }
         return false;
     }, []);
+
+    useEffect(() => {
+        if (!handleHlsQualitySelect(preferredQuality)) handleHlsQualitySelect('Auto')
+    }, [preferredQuality,handleHlsQualitySelect])
 
     useEffect(() => {
         const handleFullscreenChange = () => {
@@ -745,6 +753,7 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
             const parsed = (data?.levels || hls.levels || []).map((lvl: any) => lvl.height).filter(Boolean);
             setHlsLevels(parsed);
+            if (wanted.current!=='Auto') handleHlsQualitySelect(wanted.current);
 
             const getValidHlsStart = () => {
                 const isSameEpisode = lastTimeRef.current.session === episodeSession;
@@ -950,7 +959,7 @@ export default function VideoPlayer(props: VideoPlayerProps) {
                                             rejectedMediaUrlRef.current = resolvedStreamUrl;
                                             event.currentTarget.pause();
                                             console.warn(
-                                                `[Yorumi] Rejected mismatched episode duration from ${selectedServer}: expected about ${expectedDuration}s, received ${Math.round(actualDuration)}s.`
+                                                `[Kagenime] Rejected mismatched episode duration from ${selectedServer}: expected about ${expectedDuration}s, received ${Math.round(actualDuration)}s.`
                                             );
                                             onErrorRef.current?.();
                                         }
@@ -1063,33 +1072,13 @@ export default function VideoPlayer(props: VideoPlayerProps) {
                     {/* Non-destructive loading overlay: keep video mounted underneath so buffering/playback is not aborted */}
                     {(isLoading || isServerSwitching) && !streamExhausted && (
                         <div className="absolute inset-0 bg-black/75 z-30 flex items-center justify-center pointer-events-none transition-opacity duration-200">
-                            <style>{`
-                                @keyframes animeSubtleFloat {
-                                    0%, 100% { transform: translateY(0); }
-                                    50% { transform: translateY(-8px); }
-                                }
-                            `}</style>
-                            <div className="flex flex-col items-center" style={{ animation: 'animeSubtleFloat 2s ease-in-out infinite' }}>
-                                <img src={sleepingGif} alt="fetching player..." className="w-24 h-24 object-contain opacity-90" />
-                                <p className="mt-3 text-white/70 text-xs font-medium tracking-wide">
-                                    {isServerSwitching ? 'switching server...' : 'buffering stream...'}
-                                </p>
-                            </div>
+                            <KageLoader label={isServerSwitching ? 'Mengganti server' : 'Menyiapkan pemutar'} />
                         </div>
                     )}
                 </div>
             ) : (!resolvedStreamUrl || isLoading || isServerSwitching) && !streamExhausted ? (
                 <div className="absolute inset-0 bg-black z-20 flex items-center justify-center">
-                    <style>{`
-                        @keyframes animeSubtleFloat {
-                            0%, 100% { transform: translateY(0); }
-                            50% { transform: translateY(-8px); }
-                        }
-                    `}</style>
-                    <div className="flex flex-col items-center" style={{ animation: 'animeSubtleFloat 2s ease-in-out infinite' }}>
-                        <img src={sleepingGif} alt="fetching player..." className="w-28 h-28 object-contain opacity-90" />
-                        <p className="mt-4 text-white/70 text-sm font-medium tracking-wide">fetching anime player...</p>
-                    </div>
+                    <KageLoader label={isServerSwitching ? 'Mengganti server' : 'Menyiapkan pemutar'} />
                 </div>
             ) : !hasPlayableSource || streamExhausted ? (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 z-20">

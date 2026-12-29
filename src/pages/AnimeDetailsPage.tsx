@@ -1,3 +1,4 @@
+import KageLoader from '../components/shared/KageLoader'
 import { findWatchResume, useWatchHistory } from '../hooks/useContinueWatching';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -582,10 +583,10 @@ function AnimeDetailsPageContent({
             location.state?.anime?.title ||
             location.state?.animeTitle;
         if (title) {
-            document.title = `${title} • Yorumi`;
+            document.title = `${title} • Kagenime`;
         }
         return () => {
-            document.title = 'Yorumi';
+            document.title = 'Kagenime';
         };
     }, [selectedAnime?.title, selectedAnime?.title_english, selectedAnime?.title_romaji, location.state]);
 
@@ -2348,20 +2349,5 @@ function AnimeDetailsPageContent({
 }
 
 function DetailsPageSkeleton() {
-    return (
-        <div className="min-h-screen bg-[#0a0a0a] animate-pulse">
-            <div className="max-w-[1440px] mx-auto px-6 sm:px-10 md:px-14 lg:px-16 pt-28 md:pt-44 relative z-10 flex flex-col sm:flex-row items-start sm:items-end gap-7">
-                <div className="w-32 sm:w-40 md:w-[190px] lg:w-[205px] aspect-[2/3] rounded-[16px] bg-white/[0.07]" />
-                <div className="flex-1 flex flex-col gap-3.5 w-full">
-                    <div className="h-12 w-64 bg-white/[0.08] rounded-lg" />
-                    <div className="h-5 w-48 bg-white/[0.06] rounded" />
-                    <div className="h-14 w-full max-w-2xl bg-white/[0.06] rounded-lg" />
-                    <div className="flex gap-2.5 pt-1">
-                        <div className="h-11 w-28 rounded-full bg-white/[0.08]" />
-                        <div className="h-11 w-32 rounded-full bg-white/[0.06]" />
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
+    return <div className="min-h-screen grid place-content-center bg-[#09090c]"><KageLoader /></div>
 }

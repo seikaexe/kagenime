@@ -24,13 +24,13 @@ import { motion } from 'framer-motion';
 import type { Variants } from 'framer-motion';
 import { DocumentationGuide, type DocTabId } from './Documentation';
 
-const RELEASE_VERSION = '5.1.1';
+const RELEASE_VERSION = '1.0.0';
 const RELEASE_TAG = `v${RELEASE_VERSION}`;
-const RELEASES_URL = 'https://github.com/davenarchives/Yorumi/releases';
+const RELEASES_URL = 'https://github.com/seikaexe/kagenime/releases';
 const DOWNLOAD_TAG = RELEASE_TAG;
 const RELEASE_URL = `${RELEASES_URL}/tag/${DOWNLOAD_TAG}`;
 // Keep the iOS beta on the previous version pending a signed upgrade test.
-const IOS_DOWNLOAD_URL = `${RELEASES_URL}/download/v5.0.9/Yorumi.ipa`;
+const IOS_DOWNLOAD_URL = `${RELEASES_URL}/download/v5.0.9/Kagenime.ipa`;
 const RELEASE_DOWNLOAD_URL = `${RELEASES_URL}/download/${DOWNLOAD_TAG}`;
 const releaseDownloadUrl = (assetName: string) => `${RELEASE_DOWNLOAD_URL}/${assetName}`;
 
@@ -50,7 +50,7 @@ const FLOATING_COMMUNITY_AVATARS = [
   { name: 'Hitori', src: 'https://res.cloudinary.com/div8klfkc/image/upload/yorumi/avatars/bocchitherock/hitori.jpg', pos: 'bottom-9 left-24 lg:left-32 w-11 h-11', duration: 3.4, delay: 1.1 },
   { name: 'Killua', src: 'https://res.cloudinary.com/div8klfkc/image/upload/yorumi/avatars/hunterxhunter/killua.jpg', pos: 'top-11 right-28 lg:right-40 w-12 h-12', duration: 3.9, delay: 0.3 },
   { name: 'Hu Tao', src: 'https://res.cloudinary.com/div8klfkc/image/upload/yorumi/avatars/genshin/hutao.jpg', pos: 'bottom-8 right-44 lg:right-60 w-9 h-9', duration: 3.5, delay: 0.9 },
-  { name: 'Yorumi', src: '/yorumi-app-icon.png', pos: 'bottom-10 right-8 lg:right-14 w-13 h-13', duration: 4.0, delay: 1.4 },
+  { name: 'Kagenime', src: '/kagenime.webp', pos: 'bottom-10 right-8 lg:right-14 w-13 h-13', duration: 4.0, delay: 1.4 },
 ];
 
 function AppleIcon({ className = 'w-5 h-5' }: { className?: string }) {
@@ -601,13 +601,13 @@ function ScreenshotShowcase() {
 
                     <div className="relative flex items-end justify-between pt-2">
                       <img
-                        src="/yorumi-mascot.png"
-                        alt="Yorumi Mascot"
+                        src="/kagenime.webp"
+                        alt="Kagenime Mascot"
                         className="w-36 sm:w-40 h-auto object-contain -mb-3 -ml-2 pointer-events-none"
                       />
                       <div className="flex items-center gap-2 pb-1">
-                        <img src="/yorumi-app-icon.png" alt="Yorumi" className="w-7 h-7 rounded-lg" />
-                        <span className="font-display font-extrabold text-base text-white">Yorumi</span>
+                        <img src="/kagenime.webp" alt="Kagenime" className="w-7 h-7 rounded-lg" />
+                        <span className="font-display font-extrabold text-base text-white">Kagenime</span>
                       </div>
                     </div>
                   </div>
@@ -986,16 +986,16 @@ function App() {
     const seoByRoute = () => {
       if (currentPage === 'get-started') {
         return {
-          title: 'Download Yorumi | Windows, macOS, Linux & Android APK',
-          description: `Download Yorumi ${DOWNLOAD_TAG} free for Windows (.exe), macOS (.dmg), Linux (.AppImage), and Android (.apk) — watch anime, read manga & light novels offline.`,
+          title: 'Download Kagenime | Windows, macOS, Linux & Android APK',
+          description: `Download Kagenime ${DOWNLOAD_TAG} free for Windows (.exe), macOS (.dmg), Linux (.AppImage), and Android (.apk) — watch anime, read manga & light novels offline.`,
           canonical: 'https://yorumi.cloud/download',
         };
       }
       if (currentPage === 'docs') {
         if (activeDocTab === 'changelogs') {
           return {
-            title: `Changelogs & Releases (${RELEASE_TAG}) | Yorumi`,
-            description: `Track Yorumi releases, new features, offline improvements, and fixes across Windows, macOS, Linux, and Android.`,
+            title: `Changelogs & Releases (${RELEASE_TAG}) | Kagenime`,
+            description: `Track Kagenime releases, new features, offline improvements, and fixes across Windows, macOS, Linux, and Android.`,
             canonical: 'https://yorumi.cloud/changelogs',
           };
         }
@@ -1007,13 +1007,13 @@ function App() {
           };
         }
         return {
-          title: 'Docs & User Guide | Yorumi',
-          description: 'Learn how to install Yorumi, sync your library with Discord, configure offline downloads, and self-host.',
+          title: 'Docs & User Guide | Kagenime',
+          description: 'Learn how to install Kagenime, sync your library with Discord, configure offline downloads, and self-host.',
           canonical: 'https://yorumi.cloud/docs',
         };
       }
       return {
-        title: 'Yorumi | All-in-One Anime, Manga & Light Novel App',
+        title: 'Kagenime | All-in-One Anime, Manga & Light Novel App',
         description: 'Watch anime in HD, read manga & light novels, and download favorites to enjoy offline on Windows, macOS, Linux, and Android — free, open source, with no account needed.',
         canonical: 'https://yorumi.cloud/',
       };
@@ -1072,7 +1072,7 @@ function App() {
     window.addEventListener('hashchange', syncRouteFromLocation);
     syncRouteFromLocation();
 
-    fetch('https://api.github.com/repos/davenarchives/Yorumi')
+    fetch('https://api.github.com/repos/seikaexe/kagenime')
       .then((res) => res.json())
       .then((data) => {
         if (data.stargazers_count !== undefined) {
@@ -1082,7 +1082,7 @@ function App() {
       .catch(console.error);
 
     const fetchLatestDownloads = () => {
-      fetch('https://api.github.com/repos/davenarchives/Yorumi/releases?per_page=100', { cache: 'no-store' })
+      fetch('https://api.github.com/repos/seikaexe/kagenime/releases?per_page=100', { cache: 'no-store' })
         .then((res) => (res.ok ? res.json() : null))
         .then((releases) => {
           if (!Array.isArray(releases)) return;
@@ -1182,12 +1182,12 @@ function App() {
             className="flex items-center gap-2.5 group cursor-pointer"
           >
             <img
-              src="/yorumi-app-icon.png"
-              alt="Yorumi"
+              src="/kagenime.webp"
+              alt="Kagenime"
               className="w-8 h-8 rounded-xl group-hover:scale-105 transition-transform"
             />
             <span className="text-xl font-display font-extrabold tracking-tight text-yorumi-text">
-              Yorumi
+              Kagenime
             </span>
             <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold bg-yorumi-main/15 text-yorumi-main">
               {RELEASE_TAG}
@@ -1225,7 +1225,7 @@ function App() {
                 Changelogs
               </a>
               <a
-                href="https://github.com/davenarchives/Yorumi"
+                href="https://github.com/seikaexe/kagenime"
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-yorumi-text transition-colors inline-flex items-center gap-1.5"
@@ -1239,8 +1239,8 @@ function App() {
               <button
                 type="button"
                 onClick={() => setIsDiscordModalOpen(true)}
-                aria-label="Join us on Discord"
-                title="Join us on Discord"
+                aria-label="Join Telegram"
+                title="Join Telegram"
                 className="hover:text-yorumi-text transition-colors inline-flex items-center justify-center cursor-pointer"
               >
                 <DiscordIcon className="w-4 h-4" />
@@ -1261,7 +1261,7 @@ function App() {
               onClick={(e) => handleSpaLinkClick(e, () => navigateTo('get-started'))}
               className="hidden md:inline-flex px-5 py-2 rounded-full bg-yorumi-text text-yorumi-bg font-bold text-sm hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
             >
-              Download Yorumi
+              Download Kagenime
             </a>
 
             {/* Mobile Hamburger Menu Button (Tarsi-style clean square pill) */}
@@ -1299,7 +1299,7 @@ function App() {
               <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl">
                 <div className="flex items-center gap-4">
                   <a
-                    href="https://github.com/davenarchives/Yorumi"
+                    href="https://github.com/seikaexe/kagenime"
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 text-sm font-bold text-yorumi-muted hover:text-yorumi-text"
@@ -1320,7 +1320,7 @@ function App() {
                     className="inline-flex items-center gap-1.5 text-sm font-bold text-yorumi-muted hover:text-yorumi-text cursor-pointer"
                   >
                     <DiscordIcon className="w-4 h-4" />
-                    <span>Discord</span>
+                    <span>Telegram</span>
                   </button>
                 </div>
 
@@ -1340,7 +1340,7 @@ function App() {
                   onClick={() => navigateTo('get-started')}
                   className="w-full py-3 rounded-2xl bg-yorumi-main text-white font-bold text-sm active:scale-[0.98] transition-transform cursor-pointer"
                 >
-                  Download Yorumi
+                  Download Kagenime
                 </button>
               </div>
             </div>
@@ -1365,14 +1365,14 @@ function App() {
                   <div className="group relative w-[245px] sm:w-[265px] lg:w-[255px] cursor-pointer">
                     <img
                       src="/yorumi-home.svg"
-                      alt="Yorumi Mobile App Preview"
+                      alt="Kagenime Mobile App Preview"
                       className="w-full h-auto block select-none rotate-0 lg:-rotate-[6deg] lg:group-hover:rotate-0 lg:group-hover:scale-[1.03] transition-transform duration-500 ease-out [mask-image:linear-gradient(to_bottom,black_78%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_78%,transparent_100%)] lg:[mask-image:none] lg:[-webkit-mask-image:none]"
                     />
 
                     {/* Mascot overlapping lower-right of phone, ducks away smoothly on hover */}
                     <img
-                      src="/yorumi-mascot.png"
-                      alt="Yorumi Mascot"
+                      src="/kagenime.webp"
+                      alt="Kagenime Mascot"
                       className="pointer-events-none select-none absolute bottom-10 sm:bottom-12 lg:bottom-14 -right-8 sm:-right-12 lg:-right-20 w-40 sm:w-52 lg:w-68 h-auto object-contain z-30 transition-all duration-500 ease-out group-hover:opacity-0 group-hover:translate-x-10 group-hover:translate-y-6 group-hover:scale-90"
                     />
                   </div>
@@ -1445,38 +1445,38 @@ function App() {
                       {heroDropdown === 'desktop' && (
                         <div className="absolute left-0 sm:left-0 mt-2.5 w-60 rounded-2xl border border-yorumi-text/10 bg-yorumi-card/95 backdrop-blur-2xl p-2 shadow-2xl text-left z-50">
                           <a
-                            href={releaseDownloadUrl('Yorumi.exe')}
+                            href={releaseDownloadUrl('Kagenime.exe')}
                             onClick={() => setHeroDropdown(null)}
                             className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-yorumi-text/10 transition-colors"
                           >
                             <WindowsIcon className="w-4 h-4 text-yorumi-text shrink-0" />
                             <div className="min-w-0 flex-1">
                               <div className="text-sm font-bold text-yorumi-text">Windows</div>
-                              <div className="text-[11px] text-yorumi-muted">Yorumi.exe · Win 10/11</div>
+                              <div className="text-[11px] text-yorumi-muted">Kagenime.exe · Win 10/11</div>
                             </div>
                             <Download className="w-3.5 h-3.5 text-yorumi-muted shrink-0" />
                           </a>
                           <a
-                            href={releaseDownloadUrl('Yorumi.dmg')}
+                            href={releaseDownloadUrl('Kagenime.dmg')}
                             onClick={() => setHeroDropdown(null)}
                             className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-yorumi-text/10 transition-colors"
                           >
                             <AppleIcon className="w-4 h-4 text-yorumi-text shrink-0" />
                             <div className="min-w-0 flex-1">
                               <div className="text-sm font-bold text-yorumi-text">macOS</div>
-                              <div className="text-[11px] text-yorumi-muted">Yorumi.dmg · Apple Silicon &amp; Intel</div>
+                              <div className="text-[11px] text-yorumi-muted">Kagenime.dmg · Apple Silicon &amp; Intel</div>
                             </div>
                             <Download className="w-3.5 h-3.5 text-yorumi-muted shrink-0" />
                           </a>
                           <a
-                            href={releaseDownloadUrl('Yorumi.AppImage')}
+                            href={releaseDownloadUrl('Kagenime.AppImage')}
                             onClick={() => setHeroDropdown(null)}
                             className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-yorumi-text/10 transition-colors"
                           >
                             <LinuxIcon className="w-4 h-4 text-yorumi-text shrink-0" />
                             <div className="min-w-0 flex-1">
                               <div className="text-sm font-bold text-yorumi-text">Linux</div>
-                              <div className="text-[11px] text-yorumi-muted">Yorumi.AppImage</div>
+                              <div className="text-[11px] text-yorumi-muted">Kagenime.AppImage</div>
                             </div>
                             <Download className="w-3.5 h-3.5 text-yorumi-muted shrink-0" />
                           </a>
@@ -1500,14 +1500,14 @@ function App() {
                       {heroDropdown === 'mobile' && (
                         <div className="absolute right-0 lg:left-0 lg:right-auto mt-2.5 w-60 rounded-2xl border border-yorumi-text/10 bg-yorumi-card/95 backdrop-blur-2xl p-2 shadow-2xl text-left z-50">
                           <a
-                            href={releaseDownloadUrl('Yorumi.apk')}
+                            href={releaseDownloadUrl('Kagenime.apk')}
                             onClick={() => setHeroDropdown(null)}
                             className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-yorumi-text/10 transition-colors"
                           >
                             <Smartphone className="w-4 h-4 text-yorumi-main shrink-0" />
                             <div className="min-w-0 flex-1">
                               <div className="text-sm font-bold text-yorumi-text">Android</div>
-                              <div className="text-[11px] text-yorumi-muted">Yorumi.apk · Phones &amp; Tablets</div>
+                              <div className="text-[11px] text-yorumi-muted">Kagenime.apk · Phones &amp; Tablets</div>
                             </div>
                             <Download className="w-3.5 h-3.5 text-yorumi-muted shrink-0" />
                           </a>
@@ -1519,7 +1519,7 @@ function App() {
                             <AppleIcon className="w-4 h-4 text-yorumi-main shrink-0" />
                             <div className="min-w-0 flex-1">
                               <div className="text-sm font-bold text-yorumi-text">iOS (Beta)</div>
-                              <div className="text-[11px] text-yorumi-muted">Yorumi.ipa · v5.0.9 unsigned beta</div>
+                              <div className="text-[11px] text-yorumi-muted">Kagenime.ipa · v5.0.9 unsigned beta</div>
                             </div>
                             <Download className="w-3.5 h-3.5 text-yorumi-muted shrink-0" />
                           </a>
@@ -1562,7 +1562,7 @@ function App() {
                             {displayedDownloads.toLocaleString()}+
                           </span>
                         </span>{' '}
-                        downloads &amp; anime fans already love Yorumi.
+                        downloads &amp; anime fans already love Kagenime.
                       </p>
                     </div>
                     <p className="text-xs sm:text-sm text-yorumi-muted/85">
@@ -1650,7 +1650,7 @@ function App() {
                       onClick={() => navigateTo('get-started')}
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-yorumi-text text-yorumi-bg text-sm font-bold whitespace-nowrap hover:opacity-90 transition-opacity cursor-pointer"
                     >
-                      <span>Download Yorumi</span>
+                      <span>Download Kagenime</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                     <button
@@ -1679,7 +1679,7 @@ function App() {
                   Start watching today.
                 </h2>
                 <p className="mt-3 text-base sm:text-lg text-yorumi-muted max-w-lg mx-auto leading-relaxed">
-                  No sign-up needed, no ads, and completely free. Download Yorumi on desktop, Android, or iOS in seconds.
+                  No sign-up needed, no ads, and completely free. Download Kagenime on desktop, Android, or iOS in seconds.
                 </p>
                 <div className="mt-8 flex flex-nowrap items-center justify-center gap-2.5 sm:gap-3">
                   <button
@@ -1688,10 +1688,10 @@ function App() {
                     className="inline-flex items-center gap-2 px-4 sm:px-7 py-3 sm:py-3.5 rounded-2xl bg-yorumi-main hover:bg-yorumi-main/90 text-white font-bold text-xs sm:text-base whitespace-nowrap transition-all hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
                   >
                     <Download className="w-4 h-4 shrink-0" />
-                    <span>Download Yorumi</span>
+                    <span>Download Kagenime</span>
                   </button>
                   <a
-                    href="https://github.com/davenarchives/Yorumi"
+                    href="https://github.com/seikaexe/kagenime"
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-2xl bg-yorumi-bg hover:opacity-90 text-yorumi-text font-bold text-xs sm:text-base whitespace-nowrap transition-all"
@@ -1723,20 +1723,20 @@ function App() {
 
                 <div className="relative z-10 max-w-lg mx-auto">
                   <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight text-yorumi-text">
-                    Join the Yorumi community
+                    Join the Kagenime community
                   </h2>
                   <p className="mt-3 text-sm sm:text-base text-yorumi-muted leading-relaxed">
-                    Hang out with other anime fans, share your favorite lists, suggest new ideas, or support Yorumi on Ko-fi.
+                    Hang out with other anime fans, share your favorite lists, suggest new ideas, or support Kagenime on Ko-fi.
                   </p>
                   <div className="mt-7 flex flex-nowrap items-center justify-center gap-2.5 sm:gap-3">
                     <a
-                      href="https://discord.gg/3xzCQvfanb"
+                      href="https://t.me/kagenime"
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 px-4 sm:px-6 py-3 rounded-2xl bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs sm:text-sm font-bold whitespace-nowrap transition-colors"
                     >
                       <DiscordIcon className="w-4 h-4 shrink-0" />
-                      <span>Join Discord</span>
+                      <span>Join Telegram</span>
                     </a>
                     <a
                       href="https://ko-fi.com/yorumii"
@@ -1765,7 +1765,7 @@ function App() {
             >
               <div className="space-y-2.5 max-w-xl mx-auto md:mx-0">
                 <h1 className="text-4xl sm:text-5xl font-display font-extrabold tracking-tight text-yorumi-text">
-                  Download Yorumi
+                  Download Kagenime
                 </h1>
                 <p className="text-base sm:text-lg text-yorumi-muted leading-relaxed">
                   Free and ad-free on Windows, Mac, Linux, Android, and iOS. Pick your device to get started.
@@ -1833,7 +1833,7 @@ function App() {
                   subtitle: 'Windows 10 & 11 (64-bit)',
                   icon: <WindowsIcon className="w-6 h-6" />,
                   cta: 'Download .exe',
-                  href: releaseDownloadUrl('Yorumi.exe'),
+                  href: releaseDownloadUrl('Kagenime.exe'),
                   primary: false,
                 },
                 {
@@ -1843,7 +1843,7 @@ function App() {
                   subtitle: 'Apple Silicon & Intel (10.15+)',
                   icon: <AppleIcon className="w-6 h-6" />,
                   cta: 'Download .dmg',
-                  href: releaseDownloadUrl('Yorumi.dmg'),
+                  href: releaseDownloadUrl('Kagenime.dmg'),
                   primary: false,
                 },
                 {
@@ -1853,7 +1853,7 @@ function App() {
                   subtitle: 'Ubuntu, Fedora, Arch & more',
                   icon: <LinuxIcon className="w-6 h-6" />,
                   cta: 'Download .AppImage',
-                  href: releaseDownloadUrl('Yorumi.AppImage'),
+                  href: releaseDownloadUrl('Kagenime.AppImage'),
                   primary: false,
                 },
                 {
@@ -1863,7 +1863,7 @@ function App() {
                   subtitle: 'Android 7.0+ phones & tablets',
                   icon: <Smartphone className="w-6 h-6 text-yorumi-main" />,
                   cta: 'Download .apk',
-                  href: releaseDownloadUrl('Yorumi.apk'),
+                  href: releaseDownloadUrl('Kagenime.apk'),
                   secondaryLabel: 'All Android files',
                   secondaryHref: RELEASE_URL,
                   primary: true,
@@ -2083,7 +2083,7 @@ function App() {
         <ArrowUp className="w-5 h-5" />
       </button>
 
-      {/* Join us on Discord Modal */}
+      {/* Join Telegram Modal */}
       {isDiscordModalOpen && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm select-none"
@@ -2098,8 +2098,8 @@ function App() {
           >
             <div className="relative h-52 w-full overflow-hidden bg-[#141417]">
               <img
-                src="/discord-invite-banner.gif"
-                alt="Yorumi Discord Community"
+                src="/kagenime.webp"
+                alt="Kagenime Telegram"
                 className="w-full h-full object-cover object-center"
               />
               <div
@@ -2116,7 +2116,7 @@ function App() {
                 id="website-discord-invite-title"
                 className="font-display text-[22px] font-extrabold tracking-tight text-white"
               >
-                Join us on Discord
+                Join Telegram
               </h2>
               <p className="mt-2 text-[14px] leading-relaxed text-white/70">
                 Hang out, suggest things, tell us if something&apos;s broken. Or just to support us.
@@ -2131,14 +2131,14 @@ function App() {
                   Not now
                 </button>
                 <a
-                  href="https://discord.gg/3xzCQvfanb"
+                  href="https://t.me/kagenime"
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => setIsDiscordModalOpen(false)}
                   className="h-11 rounded-full bg-white hover:bg-white/90 active:scale-[0.98] text-neutral-950 text-sm font-bold inline-flex items-center justify-center gap-2 transition-all"
                 >
                   <DiscordIcon className="w-4 h-4" />
-                  <span>Join Discord</span>
+                  <span>Join Telegram</span>
                 </a>
               </div>
             </div>
@@ -2180,7 +2180,7 @@ function App() {
               Install with SideStore
             </h2>
             <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/60">
-              Install Yorumi on iPhone &amp; iPad and get automatic updates using{' '}
+              Install Kagenime on iPhone &amp; iPad and get automatic updates using{' '}
               <a
                 href="https://sidestore.io"
                 target="_blank"
@@ -2220,7 +2220,7 @@ function App() {
                 <span className="w-5 h-5 rounded-full bg-white/[0.08] text-white/90 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                   3
                 </span>
-                <span>Tap <strong className="text-white font-semibold">Get</strong> to install Yorumi.</span>
+                <span>Tap <strong className="text-white font-semibold">Get</strong> to install Kagenime.</span>
               </li>
             </ol>
 
@@ -2274,14 +2274,14 @@ function App() {
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-14 grid grid-cols-2 md:grid-cols-5 gap-10">
           <div className="col-span-2 space-y-3">
             <div className="flex items-center gap-2.5">
-              <img src="/yorumi-app-icon.png" alt="Yorumi" className="w-7 h-7 rounded-lg" />
-              <span className="font-display font-extrabold text-lg text-yorumi-text">Yorumi</span>
+              <img src="/kagenime.webp" alt="Kagenime" className="w-7 h-7 rounded-lg" />
+              <span className="font-display font-extrabold text-lg text-yorumi-text">Kagenime</span>
             </div>
             <p className="text-xs sm:text-sm text-yorumi-muted max-w-xs leading-relaxed">
               Free &amp; open-source anime, manga, and light novel app for desktop and Android.
             </p>
             <p className="text-xs text-yorumi-muted/70 pt-1">
-              &copy; {new Date().getFullYear()} Yorumi. All rights reserved.
+              &copy; {new Date().getFullYear()} Kagenime. All rights reserved.
             </p>
           </div>
 
@@ -2309,8 +2309,8 @@ function App() {
           <div className="space-y-3">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-yorumi-text">Community</h3>
             <ul className="space-y-2 text-sm text-yorumi-muted">
-              <li><a href="https://discord.gg/3xzCQvfanb" target="_blank" rel="noreferrer" className="hover:text-yorumi-text transition-colors">Discord</a></li>
-              <li><a href="https://github.com/davenarchives/Yorumi" target="_blank" rel="noreferrer" className="hover:text-yorumi-text transition-colors">GitHub</a></li>
+              <li><a href="https://t.me/kagenime" target="_blank" rel="noreferrer" className="hover:text-yorumi-text transition-colors">Discord</a></li>
+              <li><a href="https://github.com/seikaexe/kagenime" target="_blank" rel="noreferrer" className="hover:text-yorumi-text transition-colors">GitHub</a></li>
               <li><a href="https://ko-fi.com/yorumii" target="_blank" rel="noreferrer" className="hover:text-yorumi-text transition-colors">Ko-fi</a></li>
               <li><a href="https://github.com/davenarchives/yorumi-cli" target="_blank" rel="noreferrer" className="hover:text-yorumi-text transition-colors">Yorumi CLI</a></li>
             </ul>

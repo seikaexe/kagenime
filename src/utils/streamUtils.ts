@@ -9,6 +9,8 @@ import { getPlaybackEpisodeNumber } from './episodeWatchKey';
 export const getMappedQuality = (q: string): string => {
     const str = String(q || '').trim().toLowerCase();
     if (!str || str === 'auto' || str === '0') return 'Auto';
+    if (str.includes('2160')) return '2160p';
+    if (str.includes('1440')) return '1440p';
     if (str.includes('1080')) return '1080p';
     if (str.includes('720')) return '720p';
     if (str.includes('480')) return '480p';

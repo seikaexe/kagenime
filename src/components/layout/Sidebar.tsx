@@ -12,7 +12,7 @@ import { getAnimeDetailsRouteId, getDirectScraperRouteId } from '../../utils/ani
 import { slugify } from '../../utils/slugify';
 import type { ReadListItem, WatchListItem } from '../../utils/storage';
 import type { LNReadListItem } from '../../types/ln';
-const yorumiIcon = '/yorumi-icon.png';
+const yorumiIcon = '/kagenime.webp';
 import { isMobileShell, isTauri } from '../../platform/runtime';
 import { candidatePoolService } from '../../features/explore/recommendation/candidatePoolService';
 import GlobalChatDrawer from '../shared/GlobalChatDrawer';
@@ -286,7 +286,7 @@ export default function Sidebar() {
                             className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer mb-4 hover:opacity-80 transition-opacity"
                             title="Home"
                         >
-                            <img src={yorumiIcon} alt="Yorumi" className="w-8 h-8 object-contain" />
+                            <img src={yorumiIcon} alt="Kagenime" className="w-8 h-8 object-contain" />
                         </div>
 
                         <SidebarIcon
@@ -384,9 +384,9 @@ export default function Sidebar() {
                             type="button"
                             onClick={handleLogoClickInternal}
                             className="flex items-center justify-center p-1 active:scale-90 transition-transform focus:outline-none"
-                            aria-label="Yorumi Home"
+                            aria-label="Kagenime Home"
                         >
-                            <img src={yorumiIcon} alt="Yorumi" className="h-8 w-8 object-contain" />
+                            <img src={yorumiIcon} alt="Kagenime" className="h-8 w-8 object-contain" />
                         </button>
 
                         {/* Center: Primary Media Destinations (bare icons, no containers) */}

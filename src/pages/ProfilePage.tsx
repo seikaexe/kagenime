@@ -391,7 +391,7 @@ const RecentActivity = () => {
 };
 
 const ProfileTab = ({ user, avatar }: { user: any, avatar: string | null }) => {
-    const { updateName, updateAvatar, profileCardBackground, updateProfileCardBackground } = useAuth();
+    const { prefs, updateName, updateAvatar, profileCardBackground, updateProfileCardBackground } = useAuth();
     const [isEditing, setIsEditing] = useState(false);
     const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
     const [isCardBackgroundModalOpen, setIsCardBackgroundModalOpen] = useState(false);
@@ -448,7 +448,7 @@ const ProfileTab = ({ user, avatar }: { user: any, avatar: string | null }) => {
                         <div className="flex justify-center sm:justify-start sm:pt-1">
                             <div className="relative w-24 h-24 shrink-0">
                                 <div
-                                    className="group/avatar w-full h-full rounded-full overflow-hidden border-4 border-[#3cb6ff] shadow-xl bg-yorumi-main cursor-pointer"
+                                    style={{borderColor:prefs.border}} className="group/avatar w-full h-full rounded-full overflow-hidden border-4 border-[#3cb6ff] shadow-xl bg-yorumi-main cursor-pointer"
                                     onClick={() => setIsAvatarModalOpen(true)}
                                 >
                                     {avatar ? (
@@ -506,7 +506,7 @@ const ProfileTab = ({ user, avatar }: { user: any, avatar: string | null }) => {
                                 ) : (
                                     <div className="min-w-0">
                                         <div className="inline-flex items-center gap-2 group/name max-w-full">
-                                            <div className="text-xl md:text-2xl font-black text-white tracking-tight leading-none truncate">{user.displayName || 'No Name Set'}</div>
+                                            <div data-verbatim style={{color:prefs.color}} className="text-xl md:text-2xl font-black text-white tracking-tight leading-none truncate">{user.displayName || 'No Name Set'}</div>
                                             <button
                                                 onClick={() => setIsEditing(true)}
                                                 className="px-2 py-1 rounded-lg text-gray-400 opacity-0 group-hover/name:opacity-100 hover:text-white hover:bg-white/10 transition-all text-xs font-bold"
@@ -1047,7 +1047,7 @@ const ImportExportTab = () => {
     });
 
     const buildBackupPayload = (): YorumiBackupPayload => ({
-        app: 'Yorumi',
+        app: 'Kagenime',
         exportedAt: new Date().toISOString(),
         library: buildLibrary()
     });
@@ -1055,7 +1055,7 @@ const ImportExportTab = () => {
     const buildTextExport = () => {
         const animeLines = watchList.map((item) => `ANIME\t${item.id}\t${item.title}`);
         const mangaLines = readList.map((item) => `MANGA\t${item.id}\t${item.title}`);
-        return ['# Yorumi Library Export', ...animeLines, ...mangaLines].join('\n');
+        return ['# Kagenime Library Export', ...animeLines, ...mangaLines].join('\n');
     };
 
     const buildMalXmlExport = () => {
@@ -1096,13 +1096,13 @@ const ImportExportTab = () => {
 
     const parseImportLibrary = (): YorumiBackupLibrary => {
         if (!selectedFileContent.trim()) {
-            throw new Error('Choose a Yorumi JSON backup first.');
+            throw new Error('Choose a Kagenime JSON backup first.');
         }
 
         const parsed = JSON.parse(selectedFileContent) as YorumiBackupPayload | YorumiBackupLibrary;
         const library = 'library' in parsed ? parsed.library : parsed;
         if (!library || typeof library !== 'object') {
-            throw new Error('This file does not look like a Yorumi backup.');
+            throw new Error('This file does not look like a Kagenime backup.');
         }
         return library as YorumiBackupLibrary;
     };
@@ -1239,7 +1239,7 @@ const ImportExportTab = () => {
                     {panel === 'import' && (
                         <div className="space-y-7">
                             <div className="rounded-2xl bg-[#1f272e] p-5 md:p-6 text-gray-400 text-sm md:text-base leading-relaxed">
-                                Import your anime list from MAL or AniList. Your list must be public; entries are added to Yorumi with progress when available.
+                                Import your anime list from MAL or AniList. Your list must be public; entries are added to Kagenime with progress when available.
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-[140px_1fr] gap-5 md:gap-6 items-center">
@@ -1274,7 +1274,7 @@ const ImportExportTab = () => {
                                         </span>
                                         <span className="px-2 truncate text-gray-300">{selectedFileName || 'No file chosen'}</span>
                                     </button>
-                                    <p className="mt-2 text-sm text-gray-500">Use this for Yorumi JSON backup files.</p>
+                                    <p className="mt-2 text-sm text-gray-500">Use this for Kagenime JSON backup files.</p>
                                 </div>
 
                                 <div className="text-white font-bold">From</div>

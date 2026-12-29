@@ -81,3 +81,13 @@ src-tauri/target-android-check/
 # Tauri generated mobile scaffolding & compiled native libs
 src-tauri/gen/
 
+
+# Local Kagenime release identity and chat data
+*.p12
+*.pfx
+*.pass
+*.sqlite*
+*.pem
+**/google-services.json
+.env.local
+.env.production

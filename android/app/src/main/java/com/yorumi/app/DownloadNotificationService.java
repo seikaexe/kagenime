@@ -1,4 +1,4 @@
-package com.yorumi.app;
+package com.kagenime.app;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -18,12 +18,12 @@ public class DownloadNotificationService extends Service {
     public static final String CHANNEL_PROGRESS_ID = "yorumi_downloads_progress";
     public static final String CHANNEL_COMPLETE_ID = "yorumi_downloads_complete";
     public static final String CHANNEL_UPDATES_ID = "yorumi_episode_updates";
-    public static final String UPDATES_GROUP_KEY = "com.yorumi.app.EPISODE_UPDATES";
-    public static final String CONTROL_BROADCAST = "com.yorumi.app.DOWNLOAD_CONTROL";
-    public static final String ACTION_SHOW = "com.yorumi.app.download.SHOW";
-    public static final String ACTION_UPDATE = "com.yorumi.app.download.UPDATE";
-    public static final String ACTION_TOGGLE_PAUSE = "com.yorumi.app.download.TOGGLE_PAUSE";
-    public static final String ACTION_STOP = "com.yorumi.app.download.STOP";
+    public static final String UPDATES_GROUP_KEY = "com.kagenime.app.EPISODE_UPDATES";
+    public static final String CONTROL_BROADCAST = "com.kagenime.app.DOWNLOAD_CONTROL";
+    public static final String ACTION_SHOW = "com.kagenime.app.download.SHOW";
+    public static final String ACTION_UPDATE = "com.kagenime.app.download.UPDATE";
+    public static final String ACTION_TOGGLE_PAUSE = "com.kagenime.app.download.TOGGLE_PAUSE";
+    public static final String ACTION_STOP = "com.kagenime.app.download.STOP";
 
     public static final int PROGRESS_NOTIFICATION_ID = 4202;
     public static final int COMPLETE_NOTIFICATION_ID = 4203;
@@ -34,7 +34,7 @@ public class DownloadNotificationService extends Service {
     private String mediaType = "anime";
     private String entryId = "";
     private int episodeNumber = 0;
-    private String entryTitle = "Yorumi";
+    private String entryTitle = "Kagenime";
     private String itemTitle = "Episode";
     private int progress = 0;
     private boolean paused = false;
@@ -132,7 +132,7 @@ public class DownloadNotificationService extends Service {
 
     private static PendingIntent createOpenEntryIntent(Context context, String mediaType, String entryId, int requestCode) {
         Intent openIntent = new Intent(context, MainActivity.class);
-        openIntent.setAction("com.yorumi.app.OPEN_ENTRY_" + requestCode);
+        openIntent.setAction("com.kagenime.app.OPEN_ENTRY_" + requestCode);
         openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         openIntent.putExtra("downloadMediaType", mediaType);
         openIntent.putExtra("downloadEntryId", entryId);
@@ -147,7 +147,7 @@ public class DownloadNotificationService extends Service {
 
     private static PendingIntent createOpenDownloadQueueIntent(Context context, String mediaType, int requestCode) {
         Intent openIntent = new Intent(context, MainActivity.class);
-        openIntent.setAction("com.yorumi.app.OPEN_DOWNLOAD_QUEUE_" + requestCode);
+        openIntent.setAction("com.kagenime.app.OPEN_DOWNLOAD_QUEUE_" + requestCode);
         openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         String safeTab = ("manga".equals(mediaType) || "ln".equals(mediaType)) ? mediaType : "anime";
         openIntent.putExtra("openRoute", "/menu/download-queue?tab=" + safeTab);
@@ -302,7 +302,7 @@ public class DownloadNotificationService extends Service {
         PendingIntent openPendingIntent = createOpenEntryIntent(context, "anime", "", 999);
         return new NotificationCompat.Builder(context, CHANNEL_UPDATES_ID)
             .setSmallIcon(R.drawable.ic_stat_download_done)
-            .setContentTitle("Yorumi Updates")
+            .setContentTitle("Kagenime Updates")
             .setContentText(summaryText != null && !summaryText.isEmpty() ? summaryText : (count + " new updates available"))
             .setContentIntent(openPendingIntent)
             .setGroup(UPDATES_GROUP_KEY)

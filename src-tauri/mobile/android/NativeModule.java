@@ -1,4 +1,4 @@
-package com.yorumi.app;
+package com.kagenime.app;
 
 import android.app.Activity;
 import android.net.Uri;

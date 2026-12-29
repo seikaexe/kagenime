@@ -1,4 +1,4 @@
-package com.yorumi.app;
+package com.kagenime.app;
 
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -56,16 +56,16 @@ public final class UpdateInstalledReceiver extends BroadcastReceiver {
             PendingIntent tap = PendingIntent.getActivity(context, NOTICE, open, PendingIntent.FLAG_IMMUTABLE);
             manager.notify(NOTICE, new NotificationCompat.Builder(context, channel)
                 .setSmallIcon(R.drawable.ic_stat_download_done)
-                .setContentTitle("Yorumi updated")
-                .setContentText("Tap to reopen Yorumi")
+                .setContentTitle("Kagenime updated")
+                .setContentText("Tap to reopen Kagenime")
                 .setContentIntent(tap).setAutoCancel(true).build());
         } else {
-            Toast.makeText(context, "Yorumi updated. Open Yorumi to continue.", Toast.LENGTH_LONG).show();
+            Toast.makeText(context, "Kagenime updated. Open Kagenime to continue", Toast.LENGTH_LONG).show();
         }
         try {
             context.startActivity(open);
         } catch (RuntimeException ignored) {
-            // The user can still launch Yorumi normally.
+            // The user can still launch Kagenime normally.
         }
     }
 }

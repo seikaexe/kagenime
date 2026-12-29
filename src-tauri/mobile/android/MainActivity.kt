@@ -1,4 +1,4 @@
-package com.yorumi.app
+package com.kagenime.app
 
 import android.app.PictureInPictureParams
 import android.content.Intent
@@ -21,6 +21,7 @@ import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 
 class MainActivity : TauriActivity() {
+    private val account by lazy { KagenimeAccount(this) }
     private var view: WebView? = null
     private var legacy: WebView? = null
     private val downloads = NativeDownloadStoragePlugin()
@@ -96,6 +97,8 @@ class MainActivity : TauriActivity() {
             notifications.connect(reply)
             try {
                 when (request.getString("method")) {
+                    "accountLogin", "accountLogout", "accountState", "accountProfile", "librarySave", "libraryRead", "chatSend", "chatRead" ->
+                        account.runAction(request.getString("method"), call)
                     "ready" -> { ready = true; route(intent); call.resolve() }
                     "setNavigationBarColor" -> {
                         val color = if (call.getBoolean("sheet", false)) Color.rgb(18, 19, 24) else Color.BLACK
@@ -150,6 +153,7 @@ class MainActivity : TauriActivity() {
     }
     override fun onDestroy() {
         getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network)
+        account.close()
         notifications.handleOnDestroy()
         downloads.handleOnDestroy()
         legacy?.destroy()

@@ -8,7 +8,7 @@ interface OfflineEmptyStateProps {
     description?: string;
 }
 
-/** Sleepy Yorumi Moon Cat — curled up on a crescent moon with disconnected Wi-Fi */
+/** Sleepy Kagenime Moon Cat — curled up on a crescent moon with disconnected Wi-Fi */
 function SleepyMoonCatIllustration() {
     return (
         <svg viewBox="0 0 220 185" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-48 h-40 sm:w-56 sm:h-48 select-none" aria-hidden="true">

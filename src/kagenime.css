@@ -1,0 +1,49 @@
+.kg-loader{display:grid;justify-items:center;gap:12px;font-size:13px;letter-spacing:.015em;color:#e9e5fd}
+.kg-loader img{width:clamp(48px,12vh,84px);height:auto}
+.kg-loader span{height:3px;width:128px;border-radius:6px;overflow:hidden;background:#2a243d}
+.kg-loader i{display:block;width:40%;height:100%;border-radius:6px;background:linear-gradient(90deg,#7456ff,#d6c8ff);animation:kage-trace 1.35s cubic-bezier(.35,0,.35,1) infinite}
+@keyframes kage-trace{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){.kg-loader i{animation:none;width:100%}}
+.kg-settings,.kg-chat{color:#f8f6ff;--accent:#7960fa;font-size:14px}
+.kg-settings{background:#131219;padding:16px;border:1px solid #ffffff18;border-radius:20px;display:grid;gap:15px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.kg-settings button,.kg-chat button,.kg-google,.kg-avatar,.kg-connect summary{cursor:pointer}
+.kg-settings button:disabled,.kg-chat button:disabled{opacity:.56}
+.kg-id,.kg-row,.kg-options,.kg-options>div,.kg-chat header,.kg-chat form,.kg-feed article,.kg-connect>div{display:flex;align-items:center;gap:10px}
+.kg-id{margin:-16px -16px 0;padding:23px 16px;border-radius:19px 19px 0 0;color:#ccc6ed;font-size:13px}
+.kg-id strong,.kg-id div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
+.kg-id strong{font-size:20px;letter-spacing:-.03em}
+.kg-id>button,.kg-row select,.kg-row button,.kg-chat header small{margin-left:auto}
+.kg-avatar{position:relative;border-radius:50%;width:68px;height:68px;flex-shrink:0;border:3px solid;padding:2px}
+.kg-avatar img{height:100%;width:100%;object-fit:cover;border-radius:50%}
+.kg-avatar span{display:grid;place-content:center;width:26px;height:26px;position:absolute;bottom:-4px;right:-4px;background:#262038;border:2px solid #b9a6ff;border-radius:50%}
+.kg-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr));gap:10px}
+.kg-fields label,.kg-connect p,.kg-note,.kg-feed small{color:#b6b3c7;font-size:12px}
+.kg-fields input,.kg-connect input,.kg-chat form input,.kg-row select{font:inherit;min-width:0;color:white;border-radius:10px;background:#211f2b;border:1px solid #ffffff17;padding:11px 10px}
+.kg-fields input,.kg-connect input{display:block;width:100%;margin-top:6px;font-size:14px}
+.kg-google,.kg-save{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;padding:10px;font-size:13px;font-weight:750;background:#f7f6ff;color:#1c1b27;width:100%}
+.kg-save,.kg-chat form button:last-child,.kg-connect button{color:white;background:#6a51df}
+.kg-options{justify-content:space-between;flex-wrap:wrap;gap:5px}
+.kg-options>div{gap:5px}
+.kg-options button{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;border:1px solid #ffffff2b}
+.kg-options button[aria-pressed=true]{outline:1px solid #fff;outline-offset:2px}
+.kg-row{padding-top:13px;border-top:1px solid #ffffff12}
+.kg-row button{border-radius:22px;display:flex;background:#373742;width:45px;padding:3px}
+.kg-row i{background:white;width:20px;height:20px;border-radius:50%}
+.kg-row button[aria-checked=true]{justify-content:flex-end;background:var(--accent)}
+.kg-connect{color:#c0b0ff}.kg-connect p{margin-top:10px}
+.kg-connect button{padding:7px;border-radius:9px}
+.kg-chat{display:flex;flex-direction:column;position:fixed;inset:0 0 0 auto;width:min(100%,430px);z-index:12000;background:#100f16;box-shadow:-12px 0 50px #0005;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.kg-chat.kg-page{width:100%}
+.kg-chat header,.kg-chat form{padding:14px 16px;background:#1a1824}
+.kg-chat header strong{font-size:18px}
+.kg-chat button:not(.kg-google){display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;min-width:36px;border-radius:12px}
+.kg-intro{margin:auto;display:grid;justify-items:center;gap:18px;text-align:center;padding:24px;max-width:365px;color:#b9b6cb}
+.kg-intro h2{font-size:23px;font-weight:800;color:white}
+.kg-intro img{border-radius:16px}
+.kg-feed{display:flex;flex:1;flex-direction:column;overflow:auto;overscroll-behavior:contain;gap:18px;padding:16px}
+.kg-feed article{align-items:flex-start;overflow-wrap:anywhere}
+.kg-feed article>div{min-width:0}
+.kg-feed article img{object-fit:cover;border:2px solid;border-radius:50%;width:38px;height:38px;flex:none}
+.kg-feed p{white-space:pre-wrap;line-height:1.55;color:#efedf9}
+.kg-emoji,.kg-share,.kg-chat .kg-note{display:flex;flex-wrap:wrap;padding:8px 16px;gap:4px}
+.kg-chat form input{flex:1}

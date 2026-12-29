@@ -1,4 +1,4 @@
-package com.yorumi.app;
+package com.kagenime.app;
 
 import android.os.Build;
 import android.content.pm.ActivityInfo;

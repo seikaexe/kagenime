@@ -2,11 +2,11 @@ import { useEffect, useState, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { Menu, MessageCircle, ArrowDownToLine } from 'lucide-react';
 import { isTauri } from '../../platform/runtime';
-const yorumiIcon = '/yorumi-icon.png';
+const yorumiIcon = '/kagenime.webp';
 import { useWatchlistNotifications } from '../../hooks/useWatchlistNotifications';
 import { useAppUpdater } from '../../hooks/useAppUpdater';
 import GlobalChatDrawer from '../shared/GlobalChatDrawer';
-import DiscordInviteModal, { DiscordBrandIcon } from '../shared/DiscordInviteModal';
+import DiscordInviteModal, { TelegramIcon } from '../shared/DiscordInviteModal';
 import MobileMenuDrawer from './MobileMenuDrawer';
 
 interface DesktopTitleBarProps {
@@ -201,8 +201,8 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                 locState?.animeTitle;
             if (stateTitle) return stateTitle;
 
-            if (docTitle && !docTitle.toLowerCase().startsWith('yorumi') && docTitle !== 'Yorumi') {
-                const clean = docTitle.replace(/\s*[•-]\s*Yorumi.*$/i, '').trim();
+            if (docTitle && !docTitle.toLowerCase().startsWith('kagenime') && docTitle !== 'Kagenime') {
+                const clean = docTitle.replace(/\s*[•-]\s*Kagenime.*$/i, '').trim();
                 if (clean) return clean;
             }
             return 'Anime Details';
@@ -213,8 +213,8 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
             const stateTitle = locState?.manga?.title || locState?.mangaTitle;
             if (stateTitle) return stateTitle;
 
-            if (docTitle && !docTitle.toLowerCase().startsWith('yorumi') && docTitle !== 'Yorumi') {
-                const clean = docTitle.replace(/\s*[•-]\s*Yorumi.*$/i, '').trim();
+            if (docTitle && !docTitle.toLowerCase().startsWith('kagenime') && docTitle !== 'Kagenime') {
+                const clean = docTitle.replace(/\s*[•-]\s*Kagenime.*$/i, '').trim();
                 if (clean) return clean;
             }
             return 'Manga Details';
@@ -225,8 +225,8 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
             const stateTitle = locState?.novel?.title || locState?.lnTitle || locState?.ln?.title;
             if (stateTitle) return stateTitle;
 
-            if (docTitle && !docTitle.toLowerCase().startsWith('yorumi') && docTitle !== 'Yorumi') {
-                const clean = docTitle.replace(/\s*[•-]\s*Yorumi.*$/i, '').trim();
+            if (docTitle && !docTitle.toLowerCase().startsWith('kagenime') && docTitle !== 'Kagenime') {
+                const clean = docTitle.replace(/\s*[•-]\s*Kagenime.*$/i, '').trim();
                 if (clean) return clean;
             }
             return 'Light Novel Details';
@@ -244,7 +244,7 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
         if (path === '/menu/storage') return 'Data & Storage';
         if (path === '/menu/settings') return 'Settings';
         if (path === '/menu/about') return 'About';
-        return 'Yorumi';
+        return 'Kagenime';
     }, [location.pathname, location.state, docTitle]);
 
     const handleBack = () => {
@@ -402,7 +402,7 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                     </div>
                 )}
 
-                {/* Discord Community Invite Button */}
+                {/* Telegram Community Invite Button */}
                 <button
                     type="button"
                     onClick={() => {
@@ -411,8 +411,8 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                         setIsChatOpen(false);
                         setIsDiscordOpen(true);
                     }}
-                    title="Join us on Discord"
-                    aria-label="Join us on Discord"
+                    title="Join Telegram"
+                    aria-label="Join Telegram"
                     data-tauri-drag-region="false"
                     style={noDragStyle}
                     className={`w-8 h-6 flex items-center justify-center rounded transition-colors focus:outline-none cursor-pointer ${
@@ -421,10 +421,10 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                             : 'text-neutral-400 hover:text-white hover:bg-white/10'
                     }`}
                 >
-                    <DiscordBrandIcon className="w-3.5 h-3.5" />
+                    <TelegramIcon className="w-3.5 h-3.5" />
                 </button>
 
-                {/* Global Discord Chat Button */}
+                {/* Global Chat Button */}
                 <button
                     type="button"
                     onClick={() => {

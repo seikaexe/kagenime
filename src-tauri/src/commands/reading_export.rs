@@ -18,7 +18,7 @@ fn key(value: &str) -> String {
 
 fn chapter_dir(category: &str, title: &str, id: &str, chapter: &str, chapter_id: &str) -> Result<PathBuf, String> {
     let home = if cfg!(windows) { std::env::var_os("USERPROFILE") } else { std::env::var_os("HOME") }.ok_or("Downloads directory unavailable")?;
-    Ok(PathBuf::from(home).join("Downloads").join("Yorumi").join(category)
+    Ok(PathBuf::from(home).join("Downloads").join("Kagenime").join(category)
         .join(format!("{} [{}]", component(title), key(id)))
         .join(format!("{} [{}]", component(chapter), key(chapter_id))))
 }

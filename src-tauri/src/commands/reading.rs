@@ -156,7 +156,7 @@ pub async fn reading_source(
         req.header(reqwest::header::ACCEPT, "application/json")
             .header(
                 reqwest::header::USER_AGENT,
-                concat!("Yorumi/", env!("CARGO_PKG_VERSION")),
+                concat!("Kagenime/", env!("CARGO_PKG_VERSION")),
             )
     } else {
         req

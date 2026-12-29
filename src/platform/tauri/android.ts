@@ -20,7 +20,7 @@ export function setNavigationBarColor(hex: '#121318' | '#000000') {
 
 export function androidCall<T = void>(method: string, args: unknown = {}): Promise<T> {
     const port = (window as Window & { YorumiAndroid?: Port }).YorumiAndroid;
-    if (!port || !tauriAndroid()) return Promise.reject(new Error('Yorumi needs an updated Android System WebView'));
+    if (!port || !tauriAndroid()) return Promise.reject(new Error('Kagenime needs an updated Android System WebView'));
     port.onmessage ??= event => {
         const reply = JSON.parse(event.data);
         if (reply.event) {

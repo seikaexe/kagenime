@@ -11,10 +11,10 @@ class DiscordRPCService {
     private currentActivityKey: string | null = null;
 
     public isEnabled(): boolean {
-        if (typeof localStorage === 'undefined') return true;
+        if (typeof localStorage === 'undefined') return false;
         try {
             const raw = localStorage.getItem(DISCORD_RPC_ENABLED_KEY);
-            return raw === null ? true : raw !== 'false';
+            return raw === 'true';
         } catch {
             return true;
         }
@@ -74,7 +74,7 @@ class DiscordRPCService {
             largeImageKey: validCover,
             largeImageText: animeTitle,
             smallImageKey: 'yorumi',
-            smallImageText: 'Yorumi Anime',
+            smallImageText: 'Kagenime Anime',
             startTimestamp: this.activityStartTime || Date.now(),
         });
     }
@@ -101,7 +101,7 @@ class DiscordRPCService {
             largeImageKey: 'yorumi',
             largeImageText: mangaTitle,
             smallImageKey: 'yorumi',
-            smallImageText: 'Yorumi Manga',
+            smallImageText: 'Kagenime Manga',
             startTimestamp: this.activityStartTime || Date.now(),
         });
     }
@@ -124,7 +124,7 @@ class DiscordRPCService {
             largeImageKey: 'yorumi',
             largeImageText: novelTitle,
             smallImageKey: 'yorumi',
-            smallImageText: 'Yorumi Light Novel',
+            smallImageText: 'Kagenime Light Novel',
             startTimestamp: this.activityStartTime || Date.now(),
         });
     }
@@ -138,10 +138,10 @@ class DiscordRPCService {
 
         this.updatePresence({
             type: 0, // 0 = PLAYING
-            details: 'Browsing Yorumi',
+            details: 'Browsing Kagenime',
             state: pageName ? `Exploring ${pageName}` : 'In App',
             largeImageKey: 'yorumi',
-            largeImageText: 'Yorumi',
+            largeImageText: 'Kagenime',
             startTimestamp: this.activityStartTime || Date.now(),
         });
     }

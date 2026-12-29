@@ -1,3 +1,4 @@
+import KageSettings from '../components/shared/KageSettings'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -48,61 +49,13 @@ import { deleteOfflineHistoryKey, persistOfflineHistoryKey } from '../services/o
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { cloudSyncService } from '../services/cloudSyncService';
 import { tmdbService } from '../services/tmdbService';
-import { Browser } from '@capacitor/browser';
-import { isNativeMobile, isTauri } from '../platform/runtime';
+import { useAuth } from '../context/AuthContext';
+import { isNativeMobile } from '../platform/runtime';
 import GlobalChatDrawer from '../components/shared/GlobalChatDrawer';
-import { DiscordBrandIcon } from '../components/shared/DiscordInviteModal';
+import { TelegramIcon } from '../components/shared/DiscordInviteModal';
 
-const APP_VERSION = '5.1.1';
+const APP_VERSION = '1.0.0';
 const RECENT_SEARCHES_KEY = 'yorumi_recent_searches_global_v1';
-const DISCORD_SESSION_KEY = 'yorumi_discord_chat_session_v1';
-const DEFAULT_BRIDGE_URL = 'https://yorumibot-1.onrender.com';
-
-interface StoredDiscordSession {
-    token: string;
-    user: {
-        id: string;
-        username: string;
-        avatar?: string;
-    };
-}
-
-const readStoredDiscordSession = (): StoredDiscordSession | null => {
-    try {
-        const raw = localStorage.getItem(DISCORD_SESSION_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw) as StoredDiscordSession;
-        return parsed?.token && parsed?.user?.username ? parsed : null;
-    } catch {
-        return null;
-    }
-};
-
-const getDiscordBridgeUrl = () => {
-    const envUrl = (import.meta.env.VITE_DISCORD_CHAT_BRIDGE_URL as string | undefined)?.trim();
-    return (envUrl || DEFAULT_BRIDGE_URL).replace(/\/+$/, '');
-};
-
-const openDiscordAuthUrl = async (url: string) => {
-    if (isTauri()) {
-        try {
-            const { openUrl } = await import('@tauri-apps/plugin-opener');
-            await openUrl(url);
-            return;
-        } catch {
-            // Fall through
-        }
-    }
-    if (isNativeMobile()) {
-        try {
-            await Browser.open({ url });
-            return;
-        } catch {
-            // Fall through
-        }
-    }
-    window.open(url, '_blank', 'noopener,noreferrer');
-};
 const BACKUP_KEYS = [
     'yorumi_watch_list',
     'yorumi_read_list',
@@ -1070,21 +1023,9 @@ export function DataStoragePage() {
     const { downloads: lnDownloads } = useLNDownloads();
     const [storageEstimate, setStorageEstimate] = useState<{ usage: number; quota: number } | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
-    const [discordSession, setDiscordSession] = useState<StoredDiscordSession | null>(readStoredDiscordSession);
-    const [signingInDiscord, setSigningInDiscord] = useState(false);
+    const {loggedIn, syncEnabled, enableSync} = useAuth();
     const [syncingNow, setSyncingNow] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const authPollRef = useRef<number | null>(null);
-
-    useEffect(() => {
-        const syncSession = () => setDiscordSession(readStoredDiscordSession());
-        window.addEventListener('yorumi-discord-session-updated', syncSession);
-        return () => {
-            window.removeEventListener('yorumi-discord-session-updated', syncSession);
-            if (authPollRef.current) window.clearInterval(authPollRef.current);
-        };
-    }, []);
-
     useEffect(() => {
         if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
             void navigator.storage.estimate().then((est) => {
@@ -1101,68 +1042,11 @@ export function DataStoragePage() {
         window.setTimeout(() => setNotice(null), 3000);
     };
 
-    const handleDiscordSignIn = async () => {
-        if (signingInDiscord) {
-            if (authPollRef.current) window.clearInterval(authPollRef.current);
-            authPollRef.current = null;
-            setSigningInDiscord(false);
-            return;
-        }
-        const bridgeUrl = getDiscordBridgeUrl();
-        setSigningInDiscord(true);
-        const state = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-        await openDiscordAuthUrl(`${bridgeUrl}/auth/discord/login?state=${encodeURIComponent(state)}`);
-
-        if (authPollRef.current) window.clearInterval(authPollRef.current);
-        let attempts = 0;
-        authPollRef.current = window.setInterval(async () => {
-            attempts += 1;
-            if (attempts > 80) {
-                if (authPollRef.current) window.clearInterval(authPollRef.current);
-                authPollRef.current = null;
-                setSigningInDiscord(false);
-                return;
-            }
-            try {
-                const res = await fetch(`${bridgeUrl}/auth/discord/poll?state=${encodeURIComponent(state)}`);
-                if (!res.ok) return;
-                const data = (await res.json()) as { ready?: boolean; token?: string; user?: StoredDiscordSession['user'] };
-                if (data.ready && data.token && data.user) {
-                    if (authPollRef.current) window.clearInterval(authPollRef.current);
-                    authPollRef.current = null;
-                    const nextSession: StoredDiscordSession = { token: data.token, user: data.user };
-                    setDiscordSession(nextSession);
-                    try {
-                        localStorage.setItem(DISCORD_SESSION_KEY, JSON.stringify(nextSession));
-                        window.dispatchEvent(new CustomEvent('yorumi-discord-session-updated'));
-                    } catch {
-                        // Best effort
-                    }
-                    setSigningInDiscord(false);
-                    showNotice(`Signed in as ${data.user.username} — syncing library…`);
-                }
-            } catch {
-                // Keep polling
-            }
-        }, 1500);
-    };
-
-    const handleDiscordSignOut = () => {
-        setDiscordSession(null);
-        try {
-            localStorage.removeItem(DISCORD_SESSION_KEY);
-            window.dispatchEvent(new CustomEvent('yorumi-discord-session-updated'));
-        } catch {
-            // Best effort
-        }
-        showNotice('Signed out of Discord cloud sync');
-    };
-
     const handleSyncNow = async () => {
         setSyncingNow(true);
         try {
-            await cloudSyncService.pullAndMerge();
-            await cloudSyncService.pushNow();
+            await cloudSyncService.pullAndMerge(undefined, true);
+            await cloudSyncService.pushNow(false, true);
             showNotice('Library synced');
         } catch {
             showNotice('Sync failed — check your connection');
@@ -1242,56 +1126,20 @@ export function DataStoragePage() {
                     </div>
                 )}
 
-                {/* Discord Cloud Sync Card */}
-                <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4">
-                    <div className="flex items-start gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#5865F2]/20 text-[#818cf8]">
-                            <DiscordBrandIcon className="h-5 w-5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-white">Discord Cloud Sync</p>
-                            <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                                Log in with Discord to automatically sync your library, watch & read progress, favorites, and categories between PC and Android, and vice-versa.
-                            </p>
-                        </div>
-                    </div>
-
-                    {discordSession ? (
-                        <div className="mt-3.5 space-y-2.5 border-t border-white/[0.06] pt-3">
-                            <div className="flex items-center justify-between text-xs">
-                                <span className="text-zinc-400">Signed in as</span>
-                                <span className="font-semibold text-white">{discordSession.user.username}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => void handleSyncNow()}
-                                    disabled={syncingNow}
-                                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-yorumi-accent py-2.5 text-xs font-semibold text-black active:opacity-85 disabled:opacity-60"
-                                >
-                                    <RefreshCw className={`h-3.5 w-3.5 ${syncingNow ? 'animate-spin' : ''}`} />
-                                    {syncingNow ? 'Syncing…' : 'Sync now'}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={handleDiscordSignOut}
-                                    className="rounded-xl bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-zinc-200 active:bg-white/15"
-                                >
-                                    Sign out
-                                </button>
-                            </div>
-                        </div>
-                    ) : (
-                        <button
-                            type="button"
-                            onClick={() => void handleDiscordSignIn()}
-                            className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#5865F2] py-2.5 text-xs font-semibold text-white active:opacity-90"
-                        >
-                            <DiscordBrandIcon className="h-4 w-4" />
-                            {signingInDiscord ? 'Waiting for Discord… (Tap to cancel)' : 'Log in with Discord'}
-                        </button>
-                    )}
-                </div>
+                <section className="rounded-2xl border border-white/10 bg-[#17151f] p-4">
+                    <h3 className="text-sm font-semibold text-white">Sinkronisasi Kagenime</h3>
+                    <p className="my-3 text-sm text-zinc-300">
+                        {loggedIn ? 'Simpan koleksi, favorit, dan riwayat di server akun Google yang terhubung' : 'Masuk dengan Google melalui Pengaturan Kagenime untuk menyinkronkan koleksi'}
+                    </p>
+                    {loggedIn && <label className="flex items-center gap-3 text-sm">
+                        <input type="checkbox" checked={syncEnabled} onChange={e=>enableSync(e.target.checked)} />
+                        Sinkronisasi otomatis
+                    </label>}
+                    {loggedIn && syncEnabled && <button disabled={syncingNow} onClick={handleSyncNow} className="mt-3 flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white">
+                        <RefreshCw size={16} className={syncingNow?'animate-spin':''} />
+                        Sinkronkan sekarang
+                    </button>}
+                </section>
 
                 <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4">
                     <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Storage overview</p>
@@ -1338,7 +1186,7 @@ export function DataStoragePage() {
                         <Upload className="h-5 w-5 text-zinc-300" />
                         <div>
                             <p className="text-sm font-semibold text-white">Restore backup</p>
-                            <p className="text-xs text-zinc-400">Import a Yorumi JSON backup</p>
+                            <p className="text-xs text-zinc-400">Import a Kagenime JSON backup</p>
                         </div>
                     </button>
                     <input
@@ -1436,8 +1284,9 @@ export function SettingsPage() {
     };
 
     return (
-        <MenuPageShell title="Settings">
+        <MenuPageShell title="Pengaturan Kagenime">
             <div className="space-y-4 p-4">
+                <KageSettings />
                 {notice && (
                     <div className="rounded-xl bg-yorumi-accent/15 px-3.5 py-2.5 text-xs font-semibold text-yorumi-accent">
                         {notice}
@@ -1590,7 +1439,7 @@ const ABOUT_FEATURES = [
         detail: 'Download anime episodes, manga chapters, and light novel chapters to enjoy without Wi-Fi.',
     },
     {
-        title: 'Discord Cloud Sync & Global Chat',
+        title: 'Global Chat & Cloud Sync',
         detail: 'Sync progress, library categories, favorites, and stats across Windows, macOS, Linux, and Android.',
     },
 ];
@@ -1603,7 +1452,7 @@ export function AboutPage() {
         setCheckingUpdate(true);
         setUpdateStatus(null);
         try {
-            const res = await fetch('https://api.github.com/repos/davenarchives/Yorumi/releases/latest');
+            const res = await fetch('https://api.github.com/repos/seikaexe/kagenime/releases/latest');
             if (!res.ok) throw new Error('Unable to check');
             const data = await res.json() as { tag_name?: string };
             const latest = String(data.tag_name || '').replace(/^v/i, '').trim();
@@ -1625,11 +1474,11 @@ export function AboutPage() {
                 {/* Clean Open Hero Brand Section (no container, no kanji) */}
                 <div className="flex flex-col items-center px-5 pt-4 pb-2 text-center">
                     <img
-                        src="/yorumi-logo-mark.png"
-                        alt="Yorumi"
+                        src="/kagenime.webp"
+                        alt="Kagenime"
                         className="mb-3 h-16 w-16 object-contain"
                     />
-                    <p className="text-2xl font-bold tracking-tight text-white">Yorumi</p>
+                    <p className="text-2xl font-bold tracking-tight text-white">Kagenime</p>
                     <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-yorumi-accent">
                         Anime · Manga · Light Novels
                     </p>
@@ -1678,7 +1527,7 @@ export function AboutPage() {
                     </a>
 
                     <a
-                        href="https://github.com/davenarchives/Yorumi"
+                        href="https://github.com/seikaexe/kagenime"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex w-full items-center justify-between px-4 py-3.5 text-left active:bg-white/10"
@@ -1687,14 +1536,14 @@ export function AboutPage() {
                             <Code2 className="h-[18px] w-[18px] shrink-0 text-zinc-400" />
                             <div>
                                 <p className="text-sm font-semibold text-white">GitHub Repository</p>
-                                <p className="text-xs text-zinc-400">davenarchives/Yorumi</p>
+                                <p className="text-xs text-zinc-400">seikaexe/kagenime</p>
                             </div>
                         </div>
                         <ExternalLink className="h-4 w-4 shrink-0 text-zinc-500" />
                     </a>
 
                     <a
-                        href="https://github.com/davenarchives/Yorumi/releases"
+                        href="https://github.com/seikaexe/kagenime/releases"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex w-full items-center justify-between px-4 py-3.5 text-left active:bg-white/10"
@@ -1710,15 +1559,15 @@ export function AboutPage() {
                     </a>
 
                     <a
-                        href="https://discord.gg/3xzCQvfanb"
+                        href="https://t.me/kagenime"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex w-full items-center justify-between px-4 py-3.5 text-left active:bg-white/10"
                     >
                         <div className="flex items-center gap-3.5">
-                            <DiscordBrandIcon className="h-[18px] w-[18px] shrink-0 text-zinc-400" />
+                            <TelegramIcon className="h-[18px] w-[18px] shrink-0 text-zinc-400" />
                             <div>
-                                <p className="text-sm font-semibold text-white">Discord Community</p>
+                                <p className="text-sm font-semibold text-white">Join Telegram</p>
                                 <p className="text-xs text-zinc-400">Support, updates & feedback</p>
                             </div>
                         </div>
@@ -1748,7 +1597,7 @@ export function AboutPage() {
                         <p className="text-xs font-semibold uppercase tracking-wider">Disclaimer</p>
                     </div>
                     <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-                        Yorumi does not host, store, or distribute any copyrighted media files. All content is fetched in real time from publicly available third-party sources. This project is free, open-source, and strictly for educational purposes.
+                        Kagenime does not host, store, or distribute any copyrighted media files. All content is fetched in real time from publicly available third-party sources. This project is free, open-source, and strictly for educational purposes.
                     </p>
                 </div>
             </div>
