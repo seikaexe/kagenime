@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Android CI accepts wrapped Base64 keystores and provides a verified test APK plus the unsigned build when non-tag signing is unavailable. Release tags still require the original certificate.
+
 ## [5.1.1] - 2026-12-19
 
 - Updated website downloads and version metadata for Android, Windows, macOS and Linux. The iOS download remains on v5.0.9.
