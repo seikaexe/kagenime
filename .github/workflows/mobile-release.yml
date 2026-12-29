@@ -4,13 +4,12 @@ on:
   push:
     branches:
       - main
-      - fix/yorumi-android-signing
     tags:
       - 'v*'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
