@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Kagenime 1.0.0 for Android
+
+- Start a separate application ID and signing lineage with version code 1
+- Use the supplied K logo, a chibi portrait with a separate animated progress indicator and Telegram invitations
+- Apply a rendered-text policy for app-owned sentence endings and preserve technical values and chat messages
+- Add Google identity, native encrypted sessions, a SQLite community server, live chat and opt-in private library sync
+- Apply profile colors, photos, borders, backgrounds, default quality and automatic intro skipping
+- Build debug APK, release APK and release AAB, then sign release files outside CI
+- Keep the earlier upstream release history below
+
 ## [5.1.1] - 2026-12-19
 
 - Updated website downloads and version metadata for Android, Windows, macOS and Linux. The iOS download remains on v5.0.9.

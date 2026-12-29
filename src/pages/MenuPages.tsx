@@ -67,6 +67,12 @@ const BACKUP_KEYS = [
     'yorumi_chapter_history',
     'yorumi_library_categories_v1',
     'yorumi_title_language',
+    'yorumi_favorite_anime',
+    'yorumi_favorite_manga',
+    'yorumi_favorite_ln',
+    'yorumi_activity_history',
+    'yorumi_anime_watch_time',
+    'yorumi_anime_watch_time_total',
 ] as const;
 
 const formatBytes = (bytes: number): string => {
@@ -1071,7 +1077,7 @@ export function DataStoragePage() {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `yorumi-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `kagenime-backup-${new Date().toISOString().slice(0, 10)}.json`;
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -1093,7 +1099,7 @@ export function DataStoragePage() {
             }
             let restored = 0;
             Object.entries(parsed.data).forEach(([key, value]) => {
-                if (typeof value === 'string' && key.startsWith('yorumi_')) {
+                if (typeof value === 'string' && BACKUP_KEYS.some(allowed => allowed===key)) {
                     localStorage.setItem(key, value);
                     restored += 1;
                 }
@@ -1440,7 +1446,7 @@ const ABOUT_FEATURES = [
     },
     {
         title: 'Global Chat & Cloud Sync',
-        detail: 'Sync progress, library categories, favorites, and stats across Windows, macOS, Linux, and Android.',
+        detail: 'Sinkronkan progres, kategori, dan favorit antarperangkat Android',
     },
 ];
 
@@ -1511,7 +1517,7 @@ export function AboutPage() {
                     </button>
 
                     <a
-                        href="https://yorumi.cloud"
+                        href="https://github.com/seikaexe/kagenime#readme"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex w-full items-center justify-between px-4 py-3.5 text-left active:bg-white/10"
@@ -1519,8 +1525,8 @@ export function AboutPage() {
                         <div className="flex items-center gap-3.5">
                             <Globe className="h-[18px] w-[18px] shrink-0 text-zinc-400" />
                             <div>
-                                <p className="text-sm font-semibold text-white">Website</p>
-                                <p className="text-xs text-zinc-400">yorumi.cloud</p>
+                                <p className="text-sm font-semibold text-white">Panduan Kagenime</p>
+                                <p className="text-xs text-zinc-400">Instalasi dan konfigurasi</p>
                             </div>
                         </div>
                         <ExternalLink className="h-4 w-4 shrink-0 text-zinc-500" />

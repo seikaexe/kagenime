@@ -63,7 +63,7 @@ const pickPlatformAsset = (assets: GithubReleaseAsset[]): GithubReleaseAsset | n
     const isLinux = ua.includes('linux') && !isAndroid;
 
     if (isAndroid) {
-        return assets.find((a) => /^Kagenime(?:-[0-9.]+)?\.apk$/i.test(a.name)) || null;
+        return assets.find((a) => /^Kagenime(?:-[0-9.]+)?(?:-release)?\.apk$/i.test(a.name)) || null;
     }
     if (isIos) {
         return assets.find((a) => /\.ipa$/i.test(a.name)) || null;

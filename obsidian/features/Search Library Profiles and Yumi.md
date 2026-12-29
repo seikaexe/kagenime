@@ -25,13 +25,15 @@ source_paths:
 - The mobile Library uses one labeled category dropdown for Anime, Manga, and Light Novel; desktop retains the compact segmented media selector.
 - Mobile Library categories and display preferences are persisted separately in local storage. Categories contain explicit content IDs; search, Yorumi-native Downloaded/Started/Completed filters, sorting, display mode, and random-entry selection operate on the active Anime, Manga, or Light Novel view without mutating the underlying watch/read/download records. The global mobile navbar is suppressed while a Library sheet or category dialog is open.
 - Completed downloads call `addDownloadedSeries` with the same ID used for bookmarking. Anime and manga use planned status. LN uses the shared local read list. Existing entries keep progress and status. Removing media does not remove the bookmark.
-- Pending cloud writes are queued even though current Firebase behavior is local-only.
+- Only signed-in users who opt in to sync send selected collection keys through the native session
 - Vault lists use separate keys and must not leak into normal library state.
 
 ## Profiles
 
-- `src/services/firebase.ts` currently exposes a local-user shim with Firebase disabled.
-- Profile/avatar/banner/activity values are stored locally; Firestore rules remain in the repository for future/optional cloud behavior.
+- `src/context/AuthContext.tsx` owns local and Google-authenticated preferences
+- `community/server.mjs` persists profiles, sessions, private libraries and chat in SQLite, independently of the content API
+- Search and chat expose only public profile fields. Never return another user’s private history or credentials
+- Chat holds reads open for up to 20 seconds and resumes at the last committed message identifier
 
 ## Yumi
 

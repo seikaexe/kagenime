@@ -4,7 +4,7 @@ export function displayText(value:string) {
     return value.replace(/\S+/gu, token=>{
         if(!token.endsWith('.') || /^(?:https?:|www\.|mailto:|@|\/)/i.test(token) ||
            token.includes('@') || /^(?:[a-z]\.){2,}$/i.test(token)) return token
-        return token.replace(/\.+$/u,'')
+        return token.replace(/\.{2,}$/u,'…').replace(/\.$/u,'')
     })
 }
 

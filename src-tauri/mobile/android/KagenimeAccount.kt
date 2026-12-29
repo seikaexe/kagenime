@@ -111,6 +111,8 @@ internal class KagenimeAccount(private val host: Activity) {
                         if (token == null) throw Notice("Sesi berakhir, masuk kembali")
                         when (method) {
                             "accountProfile" -> request(origin,"profile",token,call.getObject("profile") ?: JSONObject())
+                            "findUsers" -> request(origin,"users",token,JSONObject()
+                                .put("query",call.getString("query","")).put("limit",call.getInt("limit",12)).put("uid",call.getString("uid","")))
                             "libraryRead" -> request(origin,"library",token)
                             "librarySave" -> request(origin,"library",token,JSONObject().put("payload",call.getObject("payload")))
                             "chatSend" -> request(origin,"messages",token,JSONObject().put("body",call.getString("body","")).put("watch",call.getObject("watch")))

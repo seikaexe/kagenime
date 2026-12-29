@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Disposable runner only. No release key, test key or password is published.
+set -euo pipefail
+set +x
+: "${RUNNER_TEMP:?Run this on GitHub Actions}"
+tools="$ANDROID_HOME/build-tools/36.0.0"
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+work=$(mktemp -d "$RUNNER_TEMP/kagenime.XXXXXX")
+cleanup() {
+    adb emu kill >/dev/null 2>&1 || true
+    rm -f "$work/test.p12"
+    unset TEST_PASS
+}
+trap cleanup EXIT
+cd "$work"
+curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o bundletool.jar
+echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  bundletool.jar" | sha256sum -c -
+aab="$GITHUB_WORKSPACE/inputs/Kagenime-unsigned.aab"
+java -jar bundletool.jar validate --bundle="$aab"
+export TEST_PASS="$(openssl rand -hex 24)"
+keytool -genkeypair -storetype PKCS12 -keystore test.p12 -storepass:env TEST_PASS -alias smoke -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Temporary emulator test"
+"$tools/apksigner" sign --ks test.p12 --ks-key-alias smoke --ks-pass env:TEST_PASS --key-pass env:TEST_PASS --out release.apk "$GITHUB_WORKSPACE/inputs/Kagenime-unsigned.apk"
+jarsigner -keystore test.p12 -storepass:env TEST_PASS -signedjar release.aab "$aab" smoke
+jarsigner -verify release.aab
+unset TEST_PASS
+sdkmanager "emulator" "system-images;android-35;google_apis;x86_64" "platform-tools" "build-tools;36.0.0" >/dev/null
+echo no | avdmanager create avd -n kagenime -k "system-images;android-35;google_apis;x86_64" --force
+if [[ -e /dev/kvm && ! -w /dev/kvm ]]; then
+  sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+fi
+adb start-server
+emulator -avd kagenime -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics >emulator.log 2>&1 &
+pid=$!
+for i in $(seq 1 150); do
+  if ! kill -0 "$pid" 2>/dev/null; then tail -50 emulator.log; exit 1; fi
+  if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+  sleep 3
+done
+[[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]] || { tail -40 emulator.log; exit 1; }
+adb shell input keyevent 82
+bash "$GITHUB_WORKSPACE/scripts/smoke-android.sh" "$GITHUB_WORKSPACE/inputs/Kagenime-debug.apk" "$work/release.apk"
+# Test the AAB by generating device-specific splits using bundletool's disposable debug signing.
+adb uninstall com.kagenime.app
+java -jar bundletool.jar build-apks --bundle=release.aab --output=generated.apks --connected-device
+java -jar bundletool.jar install-apks --apks=generated.apks
+adb shell am start -W -n com.kagenime.app/com.kagenime.app.MainActivity | grep -F 'Status: ok'
+sleep 15
+adb shell pidof com.kagenime.app
+adb shell dumpsys package com.kagenime.app | grep -F 'versionName=1.0.0'
+echo 'APK debug, APK release and AAB splits installed and launched on API 35'

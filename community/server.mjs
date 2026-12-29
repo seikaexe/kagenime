@@ -139,6 +139,21 @@ export function createCommunity({dbFile,clientId}){
                 return send({})
             }
             if(action==='GET /v1/me')return send({account:account(uid)})
+            if(action==='POST /v1/users'){
+                const {uid:target,query,limit}=await body()
+                check(user()===uid,401)
+                check(typeof query==='string'&&query.length<=100&&typeof target==='string'&&Number.isSafeInteger(limit))
+                const rows=target ? db.prepare('SELECT id,created,profile FROM users WHERE id=?').all(target)
+                  : db.prepare("SELECT id,created,profile FROM users WHERE instr(lower(json_extract(profile,'$.nickname')),lower(?))>0 OR instr(handle,lower(?))>0 ORDER BY created DESC LIMIT ?").all(query,query,Math.max(1,Math.min(24,limit)))
+                const users=rows.map(row=>{
+                    const {avatar,nickname,username,border,background,color}=JSON.parse(row.profile)
+                    return {uid:row.id,displayName:nickname,username,avatar,border,background,color,creationTime:new Date(row.created).toISOString(),
+                        email:'',banner:null,profileCardBackground:null,watchList:[],readList:[],continueWatching:[],continueReading:[],
+                        episodeHistory:{},chapterHistory:{},animeWatchTime:{},animeWatchTimeTotalSeconds:0,animeGenreCache:{},
+                        animeCompletionCache:{},mangaCompletionCache:{},mangaGenreCache:{},activityHistory:{},favoriteAnime:[],favoriteManga:[]}
+                })
+                return send({users})
+            }
             if(action==='GET /v1/library'){
                 const row=get('SELECT payload FROM libraries WHERE uid=?',uid)
                 return send({payload:row?JSON.parse(row.payload):null})
@@ -156,6 +171,8 @@ export function createCommunity({dbFile,clientId}){
                 check(user()===uid,401)
                 check(!get('SELECT id FROM users WHERE handle=? AND id!=?',profile.username,uid),409)
                 run('UPDATE users SET handle=?,profile=? WHERE id=?',profile.username,JSON.stringify(profile),uid)
+                const {nickname,username,avatar,border,color}=profile
+                events.emit('change',{uid,nickname,username,avatar,border,color})
                 return send({account:account(uid)})
             }
             if(action==='POST /v1/messages'){
@@ -177,7 +194,7 @@ export function createCommunity({dbFile,clientId}){
                 if(messages.length||!after&&!url.searchParams.has('wait'))return send({messages})
                 check(events.listenerCount('change')<2000,503)
                 // Hold the request until an insert commits, a session is revoked or the idle window ends.
-                const finish=()=>{unbind();if(user()!==uid)return send({},401);send({messages:feed(after)})}
+                const finish=profile=>{unbind();if(user()!==uid)return send({},401);send({messages:feed(after),profile})}
                 const timer=setTimeout(finish,20000)
                 function unbind(){clearTimeout(timer);events.off('change',finish)}
                 events.once('change',finish)

@@ -44,6 +44,10 @@ class MainActivity : TauriActivity() {
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.BLACK)
         )
+        // Resolve Android storage from the application context before Tauri starts.
+        // Only app-specific directories are exposed to the local media protocol.
+        val downloadBase = getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS) ?: filesDir
+        android.system.Os.setenv("KAGENIME_ANDROID_MEDIA", downloadBase.canonicalPath, true)
         super.onCreate(state)
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -97,7 +101,7 @@ class MainActivity : TauriActivity() {
             notifications.connect(reply)
             try {
                 when (request.getString("method")) {
-                    "accountLogin", "accountLogout", "accountState", "accountProfile", "librarySave", "libraryRead", "chatSend", "chatRead" ->
+                    "accountLogin", "accountLogout", "accountState", "accountProfile", "findUsers", "librarySave", "libraryRead", "chatSend", "chatRead" ->
                         account.runAction(request.getString("method"), call)
                     "ready" -> { ready = true; route(intent); call.resolve() }
                     "setNavigationBarColor" -> {

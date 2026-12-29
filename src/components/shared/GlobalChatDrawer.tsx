@@ -61,10 +61,11 @@ export default function GlobalChatDrawer({isOpen,onClose,asPage=false}:GlobalCha
         async function listen(){
             if(stopped)return
             try{
-                const {messages}=await request<{messages:Row[]}>('chatRead',{after,wait})
+                const {messages,profile}=await request<{messages:Row[],profile?:Pick<Row,'uid'|'nickname'|'username'|'avatar'|'border'|'color'>}>('chatRead',{after,wait})
                 wait=true
                 if(stopped)return
                 setOnline(true);retry=1000
+                if(profile)setRows(old=>old.map(m=>m.uid===profile.uid?{...m,...profile}:m))
                 if(messages.length){
                     const box=scroll.current
                     const pinned=!after||!box||box.scrollHeight-box.scrollTop-box.clientHeight<92

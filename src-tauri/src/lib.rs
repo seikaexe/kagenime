@@ -85,7 +85,11 @@ pub fn run() {
         })
         .register_asynchronous_uri_scheme_protocol("yorumi-media", move |ctx, request, responder| {
             let client = ctx.app_handle().state::<AppState>().client.client().clone();
-            media::handle_media_protocol(client, request, responder);
+            #[cfg(mobile)]
+            let downloads = ctx.app_handle().path().app_data_dir().ok().map(|p| p.join("downloads"));
+            #[cfg(not(mobile))]
+            let downloads = yorumi_core::YorumiCore::default_downloads_dir().parent().map(|p| p.to_owned());
+            media::handle_media_protocol(client, request, responder, downloads);
         })
         .invoke_handler(tauri::generate_handler![
             #[cfg(target_os = "ios")]

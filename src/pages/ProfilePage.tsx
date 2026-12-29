@@ -1077,7 +1077,7 @@ const ImportExportTab = () => {
     const handleExport = () => {
         const stamp = new Date().toISOString().slice(0, 10);
         if (exportFormat === 'json') {
-            downloadBackupFile(`yorumi-backup-${stamp}.json`, JSON.stringify(buildBackupPayload(), null, 2), 'application/json');
+            downloadBackupFile(`kagenime-backup-${stamp}.json`, JSON.stringify(buildBackupPayload(), null, 2), 'application/json');
         } else if (exportFormat === 'text') {
             downloadBackupFile(`yorumi-library-${stamp}.txt`, buildTextExport(), 'text/plain');
         } else {

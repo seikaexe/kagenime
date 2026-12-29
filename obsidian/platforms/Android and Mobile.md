@@ -12,9 +12,9 @@ source_paths:
 
 # Android and Mobile
 
-The Gradle debug APK built after Capacitor sync uses Capacitor HTTP. Tauri on Android and iOS also reports native mobile, so nativeHttp selects Rust HTTP commands for Tauri first and applies mobile request deadlines. Performance measurements must identify the transport. See [[runbooks/Mobile Performance]].
+Both Android variants ship via Tauri. `scripts/prepare-tauri-android.mjs` prepares Android resources and copies native templates. Keep the legacy source directory layout and IPC names to preserve the adapters
 
-The Tauri migration has an initialized Android project in `src-tauri/gen/android`.
+The main-frame WebView channel forwards account calls to `KagenimeAccount.kt`. Credentials and encrypted sessions stay in Android. Community requests use a configured HTTPS origin. Local media and the native Rust transport remain independent of this server
 
 ### Live Development & Instant HMR (No Rebuilding Debug APK)
 - Run `npm run dev:tauri:android` to launch the app on a connected device/emulator in development mode.

@@ -22,16 +22,9 @@ source_paths:
 
 ## Android
 
-Use the Ubuntu runner’s preinstalled command-line tools to install the pinned NDK, platform and Build Tools. The legacy SDK package named `tools` is unavailable.
+Kagenime Android runs two matrix jobs from `.github/workflows/mobile-release.yml`. Both validate package, version and four ABIs. Debug is signed by the runner. Release signing is local with `scripts/sign-kagenime.sh`. The Actions artifacts are never automatically published to a release. See [MOBILE_RELEASE.md](../../MOBILE_RELEASE.md)
 
-- `.github/workflows/mobile-release.yml` uses Node 22, Java 21, Rust and the Android NDK.
-- Signed builds require `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` secrets.
-- With signing configured, CI runs `npm run android:build:release` and uploads `Yorumi.apk`.
-- On a fresh disposable Android 14 emulator, run `tests/android-upgrade/check.ps1 -Serial $serial -OldApk $previous -NewApk $candidate -KeyStore $path -KeyAlias $alias` in PowerShell 7.3+ after boot. Requires ANDROID_HOME, SDK platform 34, Build Tools 36.0.0, adb, JDK 21, ffmpeg and signing environment variables KEYSTORE_PASSWORD and KEY_PASSWORD. This disables emulator networking and checks a signed upgrade twice with synthetic data. Never distribute the instrumentation APK. After the script passes, open each fixture from Library offline. Expect a two-second teal video, a red manga page and the text “Saved novel chapter”.
-- A tag requires signing. CI compares the new certificate to the previous APK. Untagged builds may emit unsigned artifacts.
-- Release details and manual procedures are in `MOBILE_RELEASE.md`.
-
-For the Android upgrade check, use the separate instrumentation project in `tests/android-upgrade/` on a disposable emulator. Check both APK signers, version codes and package names before installing. Verify the old baseline, upgrade without uninstalling and repeat verification after a cold launch. Never upload the test instrumentation APK.
+Use a fresh installation for the first Kagenime version. Never apply the earlier Yorumi upgrade test to a package with a different ID. Preserve the release certificate and increment the version code for future updates
 
 ## iOS
 

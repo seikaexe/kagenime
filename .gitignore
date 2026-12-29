@@ -91,3 +91,9 @@ src-tauri/gen/
 **/google-services.json
 .env.local
 .env.production
+
+*.aab
+*.apks
+Kagenime-recovery*
+Kagenime-*.apk
+*.p12.bak

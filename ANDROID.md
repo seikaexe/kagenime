@@ -1,19 +1,8 @@
-# Yorumi Android
+# Kagenime Android
 
-Yorumi's Android target uses Capacitor to package the existing React/Vite UI. It
-is intentionally isolated from Electron: the desktop build still starts and
-packages `backend/dist/bundle.cjs`, while Android will call local source adapters
-inside the application.
+Lihat [KAGENIME.md](KAGENIME.md) untuk instalasi dan layanan komunitas, lalu [MOBILE_RELEASE.md](MOBILE_RELEASE.md) untuk toolchain, signing dan pengujian
 
-## Current status
-
-- The native `android/` project is generated and contains the compiled UI.
-- Packaged mobile navigation uses hash routing.
-- Desktop-only controls are excluded on Android/iOS.
-- The local source registry and adapter contract live in
-  `src/platform/sources/`.
-- Existing content services still use the Express API until their providers are
-  migrated.
+Android memakai Tauri v2. Berkas di `android/app/src/main` tetap menyimpan implementasi unduhan dan notifikasi. Skrip persiapan mengadaptasinya ke proyek Gradle hasil generasi di `src-tauri/gen/android`. Ubah templat yang dilacak Git agar perubahan bertahan saat proyek dibuat ulang
 
 ### Local provider support
 
@@ -25,21 +14,7 @@ inside the application.
 | HiAnime | Local | Local | Local | Local |
 | NovelBin | Local | Local | Local | Local |
 
-MangaKatana, NovelBin, HiAnime, and AniList run through Android's native HTTP stack and local media proxy in the packaged application. They do not require Express, Puppeteer, or the Yorumi desktop backend to search, browse, read, or stream media on mobile.
-
-## Commands
-
-```powershell
-npm run android:sync
-npm run android:open
-npm run android:build:debug
-```
-
-The debug APK is emitted under `android/app/build/outputs/apk/debug/`.
-
-Building the APK requires Android Studio (or the Android command-line SDK) and
-JDK 21 with `JAVA_HOME` configured. `android:sync` can run without those tools,
-but Gradle cannot compile the native project until Java is available.
+MangaKatana, NovelBin, HiAnime, and AniList run through Android's native HTTP stack and local media proxy in the packaged application. They do not require Express, Puppeteer, or the Kagenime desktop backend to search, browse, read, or stream media on mobile.
 
 ## Local source migration
 
