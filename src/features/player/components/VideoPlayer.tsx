@@ -8,6 +8,7 @@ import CustomVideoControls from './CustomVideoControls';
 import type { StreamServerKey } from '../../../hooks/useStreams';
 import { shouldSkipIntro, shouldSkipOutro, type SkipTimestamp } from '../../../services/skipTimestamps';
 import KageLoader from '../../../components/shared/KageLoader';
+import {isIncognitoMode} from '../../../utils/appPrefs'
 import { useAuth } from '../../../context/AuthContext';
 import discordRPCService from '../../../services/discordRPCService';
 import { getRuntimePlatform } from '../../../platform/runtime';
@@ -255,7 +256,7 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         onAutoNextChange,
         autoSkipEnabled = true,
         onAutoSkipChange,
-        skipTimestamps = [],
+        skipTimestamps: suppliedSkips = [],
         selectedAudio,
         availableAudios,
         onAudioChange,
@@ -306,7 +307,11 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         };
     }, [props.animeTitle, props.episodeNumber, props.episodeTitle, props.animeImage]);
 
-    const {prefs:{quality:preferredQuality}}=useAuth()
+    const {prefs:{quality:preferredQuality,brightness,volume,intro},loggedIn,social}=useAuth()
+    const skipTimestamps=useMemo<SkipTimestamp[]>(()=>{
+        if(!intro||skipTimestampsLoading||suppliedSkips.some(ts=>ts.skipType==='intro'))return suppliedSkips
+        return [...suppliedSkips,{start:0,end:intro,type:'op',episode:props.episodeNumber||1,skipType:'intro'}]
+    },[intro,suppliedSkips,skipTimestampsLoading,props.episodeNumber])
     const wanted = useRef(preferredQuality)
     wanted.current=preferredQuality
     const handleHlsQualitySelect = useCallback((quality: string) => {
@@ -856,6 +861,29 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         }, 650);
     }, [autoNextEnabled, episodeSession, hasNextEpisode, onNextEpisode, resolvedStreamUrl]);
 
+    useEffect(()=>{
+        const video=videoRef.current
+        if(video)video.volume=volume/100
+    },[volume,resolvedStreamUrl,shouldUseNativeVideo])
+    useEffect(()=>{
+        const video=videoRef.current
+        if(!loggedIn||!video||!resolvedStreamUrl||!props.animeId)return
+        let last=-1,started=false
+        function sample(){
+            if(!video||video.paused||video.seeking||video.ended||video.readyState<2||isIncognitoMode()||video.currentTime===last){
+                started=false
+                return
+            }
+            last=video.currentTime
+            void social({action:'watch',start:!started}).catch(()=>{started=false})
+            started=true
+        }
+        const stop=()=>{started=false}
+        video.addEventListener('pause',stop)
+        video.addEventListener('playing',sample)
+        const timer=setInterval(sample,15000)
+        return ()=>{clearInterval(timer);video.removeEventListener('pause',stop);video.removeEventListener('playing',sample)}
+    },[loggedIn,social,resolvedStreamUrl,props.animeId,episodeSession])
     const runAutoSkipCheck = useCallback((video: HTMLVideoElement) => {
         if (!autoSkipEnabled || skipTimestamps.length === 0) return;
         if (video.paused || video.ended) return;
@@ -865,7 +893,7 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         const skipBuffer = 0.1;
 
         const introTarget = shouldSkipIntro(currentTime, skipTimestamps);
-        if (introTarget !== null) {
+        if (introTarget !== null && duration>introTarget+1) {
             const nextTime = Math.min(duration || introTarget, introTarget + skipBuffer);
             if (Number.isFinite(nextTime) && nextTime > currentTime + 0.01) {
                 video.currentTime = nextTime;
@@ -932,7 +960,7 @@ export default function VideoPlayer(props: VideoPlayerProps) {
                                     ref={videoRef}
                                     src={!resolvedStreamUrl || isHls || /\.m3u8/i.test(resolvedStreamUrl) ? undefined : resolvedStreamUrl}
                                     className={`yorumi-player-video block w-full max-w-none bg-black cursor-pointer object-contain ${'h-full min-h-full'}`}
-                                    style={{ clipPath: 'inset(0 0 3px 0)' }}
+                                    style={{ clipPath: 'inset(0 0 3px 0)',filter:brightness===100?undefined:'brightness('+brightness+'%)' }}
                                     onClick={() => {
                                         if (!videoRef.current || !resolvedStreamUrl) return;
                                         if (videoRef.current.paused) videoRef.current.play().catch(() => {});

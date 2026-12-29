@@ -14,6 +14,8 @@ import {
     MessageCircle,
     Settings,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext'
+import { Admin,showProfile } from '../shared/SocialPanel'
 import { useAppPrefs } from '../../utils/appPrefs';
 import { useDownloads } from '../../hooks/useDownloads';
 import { useMangaDownloads } from '../../hooks/useMangaDownloads';
@@ -72,6 +74,7 @@ export default function MobileMenuDrawer({
 }: MobileMenuDrawerProps) {
     const navigate = useNavigate();
     const location = useLocation();
+    const {loggedIn,user,prefs,admin}=useAuth()
     const { downloadedOnly, setDownloadedOnly, incognitoMode, setIncognitoMode } = useAppPrefs();
     const { activeDownloads: activeAnimeDownloads } = useDownloads();
     const { activeDownloads: activeMangaDownloads } = useMangaDownloads();
@@ -349,6 +352,10 @@ export default function MobileMenuDrawer({
                         />
                     </div>
 
+                    {loggedIn&&<button className="kg-person" onClick={()=>{onClose();showProfile(user.uid)}}>
+                        <img src={prefs.avatar} referrerPolicy="no-referrer" style={{borderColor:prefs.border}} alt=""/>
+                        <div data-verbatim><b style={{color:prefs.color}}>{prefs.nickname}<Admin active={admin}/></b><small>@{prefs.username}</small></div>
+                    </button>}
                     {/* Modes Section */}
                     <div className="py-1.5">
                         <ToggleRow

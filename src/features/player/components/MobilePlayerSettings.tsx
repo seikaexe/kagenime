@@ -1,3 +1,4 @@
+import { useAuth } from '../../../context/AuthContext'
 import { setNavigationBarColor } from '../../../platform/tauri/android';
 import { useSheetDismiss } from '../../../hooks/useSheetDismiss';
 import { useEffect, useState } from 'react';
@@ -21,6 +22,8 @@ type Props = {
 };
 
 export default function MobilePlayerSettings({ actions, settings, toggles, volume, setVolume, close }: Props) {
+    const {prefs,update}=useAuth()
+    const [light,setLight]=useState(prefs.brightness)
     const [view, setView] = useState('');
     const { sheetRef, listRef } = useSheetDismiss(close, true, view);
     const current = settings.find(item => item.label === view);
@@ -81,6 +84,13 @@ export default function MobilePlayerSettings({ actions, settings, toggles, volum
                                 </button>
                             ))}
                         </div>
+                        <label className="flex min-h-12 items-center gap-3 px-2 font-semibold">
+                            <span>Kecerahan video</span>
+                            <input className="ml-auto w-1/2 accent-white" type="range" min={15} max={100} value={light}
+                                onChange={e=>setLight(Number(e.target.value))}
+                                onPointerUp={e=>void update({brightness:Number(e.currentTarget.value)}).catch(()=>{})}
+                                onKeyUp={e=>void update({brightness:Number(e.currentTarget.value)}).catch(()=>{})}/>
+                        </label>
                         <label className="flex min-h-12 items-center gap-3 px-2 font-semibold">
                             <Volume2 size={20} />Volume
                             <input className="ml-auto w-1/2 accent-white" type="range" min={0} max={1} step={0.05}

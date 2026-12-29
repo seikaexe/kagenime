@@ -10,3 +10,12 @@ test('Sentence endings in interface and descriptions',()=>{
 test('Technical text and contact information',()=>{
     for (const s of ['https://t.me/kagenime','@seika.name','1.0.0','support@example.org','com.kagenime.app','/data/a.b','U.S.A.'])assert.equal(displayText(s),s)
 })
+
+import {translate} from '../src/utils/language.ts'
+test('Language changes restore both UI languages without translating addresses',()=>{
+    for(const [a,b] of [['Video brightness','Kecerahan video'],['Settings','Pengaturan'],['Comments','Komentar'],['Profile','Profil'],['Add friend','Tambah teman']]){
+        assert.equal(translate(a,'id'),b)
+        assert.equal(translate(b,'en'),a)
+    }
+    assert.equal(translate('https://t.me/kagenime','id'),'https://t.me/kagenime')
+})

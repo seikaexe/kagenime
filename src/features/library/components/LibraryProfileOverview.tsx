@@ -1,4 +1,5 @@
-import { useAuth, backgrounds } from '../../../context/AuthContext'
+import {Admin,profileCover,showProfile} from '../../../components/shared/SocialPanel'
+import { useAuth } from '../../../context/AuthContext'
 import { useEffect, useMemo, useState } from 'react';
 import { useActivityHistory } from '../../../hooks/useActivityHistory';
 import { storage, type ReadListItem, type ReadProgress, type WatchListItem, type WatchProgress } from '../../../utils/storage';
@@ -96,7 +97,7 @@ export default function LibraryProfileOverview({
     const [storageTick, setStorageTick] = useState(0);
     const [mobileExpandedCard, setMobileExpandedCard] = useState<'activity' | 'genres'>('activity');
 
-    const { prefs, user: kageUser } = useAuth();
+    const { prefs, admin, user: kageUser } = useAuth();
     const profileUser = useMemo<LibraryIdentity | null>(() => {
         if (publicProfileOverride) {
             return {
@@ -787,7 +788,7 @@ export default function LibraryProfileOverview({
                 {/* Profile Identity Overlay (hidden when signed out, preserving clean hero spacing) */}
                 <div className="w-full max-w-7xl mx-auto px-4 md:px-14 pt-[calc(max(env(safe-area-inset-top,0px),16px)+3.5rem)] md:pt-28 pb-5 md:pb-8">
                     {profileUser ? (
-                        <div className="flex items-center gap-4 md:gap-5" style={publicProfileOverride?undefined:{background:backgrounds[prefs.background],borderRadius:20,padding:16,maxWidth:720}}>
+                        <div role="button" tabIndex={0} onClick={()=>showProfile(profileUser.id)} onKeyDown={e=>{if(e.key==='Enter')showProfile(profileUser.id)}} className="flex items-end gap-4 md:gap-5" style={publicProfileOverride?undefined:{background:profileCover(prefs.banner,prefs.background),aspectRatio:prefs.banner?'16/9':undefined,borderRadius:20,padding:16,maxWidth:720}}>
                             <div style={publicProfileOverride?undefined:{border:'3px solid '+prefs.border}} className="relative h-16 w-16 md:h-20 md:w-20 shrink-0 overflow-hidden rounded-full bg-zinc-900">
                                 {profileUser.avatar ? (
                                     <img
@@ -803,7 +804,7 @@ export default function LibraryProfileOverview({
                             </div>
                             <div className="min-w-0">
                                 <h1 data-verbatim style={publicProfileOverride?undefined:{color:prefs.color}} className="truncate text-2xl md:text-3xl font-bold tracking-tight text-white">
-                                    {displayName}
+                                    {displayName}<Admin active={publicProfileOverride?publicProfileOverride.admin:admin}/>
                                 </h1>
                                 <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs md:text-sm text-zinc-200/90">
                                     {profileUser.handle && <span data-verbatim>@{profileUser.handle}</span>}<span>Joined {joinedLabel}</span>

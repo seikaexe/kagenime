@@ -69,3 +69,7 @@ When playback fails, inspect: route identity → episode owner → mapping → p
 
 Spotlight and anime details use local watch history via useWatchHistory and findWatchResume without fetching episode metadata. Both pass the saved episode and seconds through the existing ep and t parameters. Manga and novel Spotlight actions use autoRead and share the details chapter selection. When a saved chapter cannot be matched, stay on details instead of auto-opening the first chapter.
 Mobile settings and Explore episodes share useSheetDismiss for drag thresholds and scroll handling. The Tauri Android setNavigationBarColor call switches between the dark sheet and black with light controls.
+
+## Kagenime Android
+
+Auto-next, quality, volume, video brightness and automatic intro skipping use account preferences. A custom duration is used only when source timestamps have no intro and the video is longer. Active HTML video sends elapsed-time samples to the account service outside incognito mode. The details and watch screens share the same discussion series key

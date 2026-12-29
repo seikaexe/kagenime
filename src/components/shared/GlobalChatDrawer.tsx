@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Send, X, Play, Smile } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { GoogleButton } from './KageSettings'
+import { Admin,showProfile } from './SocialPanel'
+import { archive,connectChat,type ChatRow as Row } from '../../services/deviceChat'
 
-type Row = {id:number,uid:string,body:string,created:number,nickname:string,username:string,avatar:string,color:string,border:string,watch?:NowWatchingRef}
 interface GlobalChatDrawerProps { isOpen:boolean; onClose:()=>void; asPage?:boolean }
 type NowWatchingRef={label:string,route?:string}
 const formatPlaybackTime = (seconds: number): string => {
@@ -45,43 +45,42 @@ const getLiveNowWatching = (): NowWatchingRef | undefined => {
 };
 
 export default function GlobalChatDrawer({isOpen,onClose,asPage=false}:GlobalChatDrawerProps) {
-    const {loggedIn,user,prefs,request,error:authError}=useAuth()
+    const {loggedIn,user,prefs,social,server,admin}=useAuth()
     const [rows,setRows]=useState<Row[]>([])
     const [text,setText]=useState('')
     const [emoji,showEmoji]=useState(false)
     const [error,setError]=useState('')
     const [online,setOnline]=useState(false)
+    const [count,setCount]=useState(0)
+    const key=server+'/'+user.uid
+    const [consent,accept]=useState(false)
+    const room=useRef<ReturnType<typeof connectChat>|null>(null)
+    const last=useRef(0)
     const [busy,setBusy]=useState(false)
     const [share,setShare]=useState(false)
     const scroll=useRef<HTMLDivElement>(null)
     const navigate=useNavigate()
+    function pin(){
+        requestAnimationFrame(()=>scroll.current?.scrollTo(0,scroll.current.scrollHeight))
+    }
+    function append(row:Row){
+        setRows(old=>[...old,row].slice(-300))
+        void archive(key,row).catch(()=>setError('Riwayat lokal tidak dapat disimpan'))
+        pin()
+    }
     useEffect(()=>{
         if(!isOpen||!loggedIn)return
-        let stopped=false,wait=false,after=0,timer=0,retry=1000
-        async function listen(){
-            if(stopped)return
-            try{
-                const {messages,profile}=await request<{messages:Row[],profile?:Pick<Row,'uid'|'nickname'|'username'|'avatar'|'border'|'color'>}>('chatRead',{after,wait})
-                wait=true
-                if(stopped)return
-                setOnline(true);retry=1000
-                if(profile)setRows(old=>old.map(m=>m.uid===profile.uid?{...m,...profile}:m))
-                if(messages.length){
-                    const box=scroll.current
-                    const pinned=!after||!box||box.scrollHeight-box.scrollTop-box.clientHeight<92
-                    after=messages[messages.length-1].id
-                    setRows(old=>[...old,...messages].slice(-120))
-                    if(pinned)requestAnimationFrame(()=>scroll.current?.scrollTo(0,scroll.current.scrollHeight))
-                }
-                timer=window.setTimeout(listen,100)
-            } catch {
-                if(stopped)return
-                setOnline(false);timer=window.setTimeout(listen,retry);retry=Math.min(retry*2,15000)
-            }
-        }
-        void listen()
-        return ()=>{stopped=true;window.clearTimeout(timer);setOnline(false);setRows([]);setText('');setError('')}
-    },[isOpen,loggedIn,request,user.uid])
+        let alive=true
+        archive(key).then(data=>{if(alive){setRows(data);pin()}}).catch(()=>{if(alive)setError('Riwayat lokal tidak dapat dibuka')})
+        return ()=>{alive=false;setRows([]);setText('');setError('');accept(false)}
+    },[key,isOpen,loggedIn])
+    useEffect(()=>{
+        if(!isOpen||!loggedIn||!consent)return
+        if(typeof RTCPeerConnection==='undefined'){setError('Perbarui Android System WebView');return}
+        const chat=connectChat(data=>social(data),append,(n,ready)=>{setCount(n);setOnline(ready)})
+        room.current=chat
+        return ()=>{chat.close();room.current=null;setCount(0);setOnline(false)}
+    },[isOpen,loggedIn,social,key,consent])
     useEffect(()=>{
         if(!isOpen)return
         const esc=(e:KeyboardEvent)=>{if(e.key==='Escape')onClose()}
@@ -93,7 +92,13 @@ export default function GlobalChatDrawer({isOpen,onClose,asPage=false}:GlobalCha
         if(!text.trim()||busy)return
         setBusy(true);setError('')
         try{
-            await request('chatSend',{body:text.trim(),watch:share?getLiveNowWatching():undefined})
+            if(Date.now()-last.current<650)throw Error('Tunggu sebentar sebelum mencoba lagi')
+            const watch=share?getLiveNowWatching():undefined
+            const data={body:text.trim(),watch:watch?.route?{route:watch.route,label:watch.label}:undefined}
+            if(!room.current?.send(data))throw Error('Belum ada perangkat terhubung')
+            last.current=Date.now()
+            const {nickname,username,avatar,border,color}=prefs
+            append({nickname,username,avatar,border,color,uid:user.uid,admin,...data,id:'me-'+last.current,created:last.current})
             setText('');setShare(false);showEmoji(false)
             scroll.current?.scrollTo(0,scroll.current.scrollHeight)
         }catch(e){setError(e instanceof Error?e.message:'Pesan belum terkirim')}
@@ -102,25 +107,27 @@ export default function GlobalChatDrawer({isOpen,onClose,asPage=false}:GlobalCha
     return <aside className={'kg-chat'+(asPage?' kg-page':'')} aria-label="Global Chat">
         <header><button aria-label="Tutup" onClick={onClose}>{asPage?<ArrowLeft/>:<X/>}</button>
             <strong>Global Chat</strong>
-            {loggedIn&&<small style={{color:online?'#8aebc7':'#ffc58a'}}>{online?'Terhubung':'Menghubungkan…'}</small>}
+            {consent&&<small style={{color:count?'#8aebc7':'#ffc58a'}}>{online?count+' online':'Menghubungkan…'}</small>}
         </header>
-        {!loggedIn?<div className="kg-intro">
+        {!consent?<div className="kg-intro">
             <img src="/kagenime.webp" width="70" height="70" alt="Kagenime"/>
-            <h2>Gabung percakapan</h2>
-            <p>Bagikan anime favoritmu dan temukan rekomendasi baru</p>
-            <GoogleButton/>
-            {authError&&<p role="alert">{authError}</p>}
-            <button onClick={()=>{if(!asPage)onClose();navigate('/menu/settings')}}>Pengaturan Kagenime</button>
+            <h2>Global Chat</h2>
+            <p>Pesan dikirim langsung ke perangkat yang tersambung dan disimpan di HP masing-masing</p>
+            <p>Koneksi langsung dapat memperlihatkan alamat IP kamu kepada peserta lain</p>
+            <button className="kg-save" disabled={!loggedIn} onClick={()=>accept(true)}>Gabung percakapan</button>
         </div>:<>
+            <details className="kg-share"><summary>Riwayat di perangkat ini</summary>
+                <button onClick={()=>{if(confirm('Hapus riwayat chat di perangkat ini?'))void archive(key,undefined,true).then(()=>setRows([])).catch(()=>setError('Gagal menghapus riwayat'))}}>Hapus riwayat</button>
+            </details>
             <div className="kg-feed" ref={scroll} role="log" aria-live="polite">
-                {!rows.length&&online&&<p>Belum ada pesan, mulai percakapan pertama</p>}
+                {online&&!count&&<p>Menunggu perangkat lain terhubung</p>}
                 {rows.map(m=>{
                     const author=m.uid===user.uid?prefs:m
                     const route=m.watch?.route
                     return <article key={m.id}>
-                        <img alt="" style={{borderColor:author.border}} src={author.avatar||'/cid.webp'} referrerPolicy="no-referrer"/>
+                        <img onClick={()=>showProfile(m.uid)} alt="" style={{borderColor:author.border}} src={author.avatar||'/cid.webp'} referrerPolicy="no-referrer"/>
                         <div data-verbatim>
-                            <b style={{color:author.color}}>{author.nickname}</b> <small>@{author.username} · {new Date(m.created).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</small>
+                            <b role="button" onClick={()=>showProfile(m.uid)} style={{color:author.color}}>{author.nickname}<Admin active={m.uid===user.uid?admin:m.admin}/></b> <small>@{author.username} · {new Date(m.created).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</small>
                             <p>{m.body}</p>
                             {route&&/^\/anime\//.test(route)&&<button onClick={()=>{if(!asPage)onClose();navigate(route)}}><Play size={12}/>{m.watch?.label}</button>}
                         </div>
@@ -133,7 +140,7 @@ export default function GlobalChatDrawer({isOpen,onClose,asPage=false}:GlobalCha
             <form onSubmit={e=>{e.preventDefault();void send()}}>
                 <button type="button" aria-label="Emoji" onClick={()=>showEmoji(!emoji)}><Smile size={21}/></button>
                 <input value={text} disabled={busy} maxLength={500} onChange={e=>setText(e.target.value)} aria-label="Pesan" placeholder="Tulis pesan…"/>
-                <button aria-label="Kirim" disabled={busy||!text.trim()}><Send size={18}/></button>
+                <button aria-label="Kirim" disabled={busy||!count||!text.trim()}><Send size={18}/></button>
             </form>
         </>}
     </aside>

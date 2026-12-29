@@ -1,6 +1,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { Admin,showProfile } from '../components/shared/SocialPanel'
 import { useAuth } from '../context/AuthContext';
 import { User, History, Pencil, Check, X, BookOpen, Cat, Book, ChevronLeft, ChevronRight, FileInput, FileOutput, Upload, Download, AlertCircle } from 'lucide-react';
 import { useContinueWatching } from '../hooks/useContinueWatching';
@@ -391,7 +392,7 @@ const RecentActivity = () => {
 };
 
 const ProfileTab = ({ user, avatar }: { user: any, avatar: string | null }) => {
-    const { prefs, updateName, updateAvatar, profileCardBackground, updateProfileCardBackground } = useAuth();
+    const { prefs, admin, updateName, updateAvatar, profileCardBackground, updateProfileCardBackground } = useAuth();
     const [isEditing, setIsEditing] = useState(false);
     const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
     const [isCardBackgroundModalOpen, setIsCardBackgroundModalOpen] = useState(false);
@@ -506,7 +507,7 @@ const ProfileTab = ({ user, avatar }: { user: any, avatar: string | null }) => {
                                 ) : (
                                     <div className="min-w-0">
                                         <div className="inline-flex items-center gap-2 group/name max-w-full">
-                                            <div data-verbatim style={{color:prefs.color}} className="text-xl md:text-2xl font-black text-white tracking-tight leading-none truncate">{user.displayName || 'No Name Set'}</div>
+                                            <button data-verbatim onClick={()=>showProfile(user.uid)} style={{color:prefs.color}} className="text-xl md:text-2xl font-black text-white tracking-tight leading-none truncate">{user.displayName || 'Kagenime'}<Admin active={admin}/></button>
                                             <button
                                                 onClick={() => setIsEditing(true)}
                                                 className="px-2 py-1 rounded-lg text-gray-400 opacity-0 group-hover/name:opacity-100 hover:text-white hover:bg-white/10 transition-all text-xs font-bold"

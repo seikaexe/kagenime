@@ -12,12 +12,23 @@ export type Preferences = {
     color: string
     quality: string
     skip: boolean
+    autoNext:boolean
+    intro:number
+    brightness:number
+    volume:number
+    animeUpdates:boolean
+    banner:string
+    language:''|'id'|'en'
+    privateProfile:boolean
+    shareLibrary:boolean
 }
-type Identity = { uid: string, created: string, profile: Preferences }
+type Identity = { admin?:boolean, uid: string, created: string, profile: Preferences }
 type Current = { account?: Identity }
 const defaults: Preferences = {
     nickname:'Pengguna Kagenime', username:'', avatar:'/cid.webp', border:'#8066ff',
     background:'aurora', color:'#c3b5ff', quality:'Auto', skip:true,
+    autoNext:true,intro:0,brightness:100,volume:100,animeUpdates:true,
+    banner:'',language:'',privateProfile:true,shareLibrary:false,
 }
 const serverKey = 'kagenime.community'
 const guestKey = 'kagenime.preferences.guest'
@@ -29,7 +40,7 @@ function guest() {
         const avatar = localStorage.getItem('avatar_' + oldUid)
         return { ...defaults, nickname:old.displayName?.replace(/^Yorumi User$/, defaults.nickname) || defaults.nickname,
             avatar:resolveStaticAssetUrl(avatar) || avatar || defaults.avatar, skip:localStorage.getItem(skipKey)!=='false',
-            ...JSON.parse(localStorage.getItem(guestKey) || '{}') } as Preferences
+            autoNext:localStorage.getItem('yorumi:auto-next-enabled')!=='false', ...JSON.parse(localStorage.getItem(guestKey) || '{}') } as Preferences
     } catch { return defaults }
 }
 export const backgrounds:Record<string,string> = {
@@ -44,7 +55,7 @@ function useAccount() {
     const [identity,setIdentity] = useState<Identity|null>(null)
     const [prefs,setPrefs] = useState<Preferences>(guest)
     const [error,setError] = useState('')
-    const [isLoading,setLoading] = useState(false)
+    const [isLoading,setLoading] = useState(()=>!!server&&tauriAndroid())
     const [assetTick,refreshAssets] = useState(0)
     const generation = useRef(0)
     const current = useRef(prefs)
@@ -53,6 +64,9 @@ function useAccount() {
         current.current=p
         setPrefs(p)
         localStorage.setItem(skipKey,String(p.skip))
+        localStorage.setItem('yorumi:auto-next-enabled',String(p.autoNext))
+        if(p.language) localStorage.setItem('kagenime.lang',p.language)
+        window.dispatchEvent(new Event('kagenime-language'))
     }
     function activateIdentity(value: Identity|null) {
         generation.current++
@@ -60,7 +74,7 @@ function useAccount() {
         apply(value ? {...defaults,...value.profile} : guest())
     }
     const request = useCallback(async <T,>(method:string,data:Record<string,unknown>={}) => {
-        if (!server) throw Error('Atur alamat server di Pengaturan Kagenime')
+        if (!server) throw Error('Masukkan alamat layanan akun terlebih dahulu')
         if (!tauriAndroid()) throw Error('Masuk melalui aplikasi Android Kagenime')
         try { return await androidCall<T>(method,{...data,server}) }
         catch(e) {
@@ -115,6 +129,7 @@ function useAccount() {
             activateIdentity(null)
         } catch(e){setError(message(e))} finally {setLoading(false)}
     }
+    const social=useCallback(<T,>(data:Record<string,unknown>)=>request<T>('social',{data}),[request])
     const pending = useRef(Promise.resolve())
     function update(changes:Partial<Preferences>) {
         const before = current.current
@@ -131,7 +146,7 @@ function useAccount() {
             if(generation.current!==rev) return
             try{
                 const reply=await request<{account:Identity}>('accountProfile',{profile})
-                if(generation.current===rev && current.current===profile)apply(reply.account.profile)
+                if(generation.current===rev && current.current===profile)apply({...defaults,...reply.account.profile})
             }catch(e){
                 if(generation.current===rev && current.current===profile) {apply(before);setError(message(e))}
                 throw e
@@ -148,8 +163,8 @@ function useAccount() {
         localStorage.setItem(key+'_'+uid,path)
         refreshAssets(v=>v+1)
     }
-    return {user:{uid,displayName:prefs.nickname,email:null as string|null,photoURL:prefs.avatar,metadata:{creationTime:identity?.created}},
-        avatar:prefs.avatar,banner:asset('banner',DEFAULT_BANNER_URL),profileCardBackground:asset('profile_card_bg',null),
+    return {social,admin:identity?.admin===true,user:{uid,displayName:prefs.nickname,email:null as string|null,photoURL:prefs.avatar,metadata:{creationTime:identity?.created}},
+        avatar:prefs.avatar,banner:prefs.banner||asset('banner',DEFAULT_BANNER_URL),profileCardBackground:asset('profile_card_bg',null),
         prefs,update,server,configure,syncEnabled,enableSync,loggedIn:!!identity,login,logout,isLoading,error,request,
         updateName:(name:string)=>update({nickname:name}),updateAvatar:(avatar:string)=>update({avatar:resolveStaticAssetUrl(avatar)||avatar}),
         updateBanner:(path:string)=>writeAsset('banner',path),updateProfileCardBackground:(path:string)=>writeAsset('profile_card_bg',path)}

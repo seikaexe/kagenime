@@ -1,3 +1,4 @@
+import { CommentsButton } from "../../../../components/shared/SocialPanel"
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -9,6 +10,7 @@ import { ArrowLeft, ListVideo, X } from 'lucide-react';
 import { animeService } from '../../../../services/animeService';
 
 interface DetailsVideoPlayerProps {
+    commentSeries?:string;
     animeId: string;
     animeTitle?: string;
     anime?: Anime;
@@ -22,7 +24,7 @@ interface DetailsVideoPlayerProps {
     onEpisodeSelect?: (episode: Episode) => void;
 }
 
-export default function DetailsVideoPlayer({ animeId, animeTitle, anime, onClose, isWatched, onMarkWatched, isResolvingEpisode = false, seasonNumber, fallbackEpisode = null, episodes = [], onEpisodeSelect }: DetailsVideoPlayerProps) {
+export default function DetailsVideoPlayer({ commentSeries, animeId, animeTitle, anime, onClose, isWatched, onMarkWatched, isResolvingEpisode = false, seasonNumber, fallbackEpisode = null, episodes = [], onEpisodeSelect }: DetailsVideoPlayerProps) {
     const location = useLocation();
     const navigate = useNavigate();
     const { registerPlayer, setInlinePlayerElement } = usePersistentPlayer();
@@ -324,6 +326,7 @@ export default function DetailsVideoPlayer({ animeId, animeTitle, anime, onClose
                             S{displaySeason} E{displayEpisode}{cleanEpTitle && !/^episode\s+\d+(?:\.\d+)?$/i.test(cleanEpTitle.trim()) && <> {"\u00b7"} {cleanEpTitle}</>}
                         </p>
                     </div>
+                    <div className="px-4 pt-2"><CommentsButton series={commentSeries||animeId} title={animeTitle||'Anime'} episode={'S'+displaySeason+' E'+displayEpisode}/></div>
                     {/* More Like This section with 2-row max aligned cards */}
                     <section className="px-4 py-5">
                         <h2 className="mb-3 text-lg font-bold text-white">More Like This</h2>

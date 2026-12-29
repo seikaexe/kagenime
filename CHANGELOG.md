@@ -4,6 +4,10 @@
 
 ### Kagenime 1.0.0 for Android
 
+- Require Google sign-in after three welcome panels, keep short offline access for a verified session and support English and Indonesian controls
+- Add private profiles, gallery banners, social and player preferences, activity EXP, clans, friends and episode discussions
+- Replace the stored chat feed with direct WebRTC delivery and per-account IndexedDB history
+
 - Start a separate application ID and signing lineage with version code 1
 - Use the supplied K logo, a chibi portrait with a separate animated progress indicator and Telegram invitations
 - Apply a rendered-text policy for app-owned sentence endings and preserve technical values and chat messages

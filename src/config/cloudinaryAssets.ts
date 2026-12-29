@@ -20,12 +20,12 @@ const SHARED_PUBLIC_IDS = {
 export const CLOUDINARY_SHARED_ASSETS = {
     animeBg: buildCloudinaryUrl(SHARED_PUBLIC_IDS.animeBg),
     monsterSlash: buildCloudinaryUrl(SHARED_PUBLIC_IDS.monsterSlash),
-    yorumiIcon: buildCloudinaryUrl(SHARED_PUBLIC_IDS.yorumiIcon),
-    yorumiPng: buildCloudinaryUrl(SHARED_PUBLIC_IDS.yorumiPng),
-    yorumiSvg: buildCloudinaryUrl(SHARED_PUBLIC_IDS.yorumiSvg),
+    yorumiIcon: '/kagenime.webp',
+    yorumiPng: '/kagenime.webp',
+    yorumiSvg: '/kagenime.webp',
     gcashLogo: buildCloudinaryUrl(SHARED_PUBLIC_IDS.gcashLogo),
     gcashQr: buildCloudinaryUrl(SHARED_PUBLIC_IDS.gcashQr),
-    luffyGif: buildCloudinaryUrl(SHARED_PUBLIC_IDS.luffyGif),
+    luffyGif: '/kagenime-loading.gif',
     reactSvg: buildCloudinaryUrl(SHARED_PUBLIC_IDS.reactSvg)
 } as const;
 

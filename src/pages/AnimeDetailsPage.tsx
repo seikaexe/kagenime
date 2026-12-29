@@ -1,3 +1,4 @@
+import {CommentsButton} from '../components/shared/SocialPanel'
 import KageLoader from '../components/shared/KageLoader'
 import { findWatchResume, useWatchHistory } from '../hooks/useContinueWatching';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
@@ -2292,7 +2293,7 @@ function AnimeDetailsPageContent({
                         }
 
                         return (
-                        <DetailsVideoPlayer 
+                        <DetailsVideoPlayer commentSeries={String(animeId||displayAnime.id)}
                             animeId={effectivePlaybackAnime.id ? String(effectivePlaybackAnime.id) : playbackAnimeId}
                             animeTitle={effectivePlaybackAnime.title}
                             anime={effectivePlaybackAnime}
@@ -2312,6 +2313,7 @@ function AnimeDetailsPageContent({
                         );
                     })() : null}
 
+                    <CommentsButton series={String(animeId||displayAnime.id)} title={displayAnime.title||'Anime'}/>
                     {!isUnreleased && (
                         <DetailsEpisodeGrid
                             episodes={visibleEpisodes}

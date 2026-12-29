@@ -1,4 +1,5 @@
-import KageSettings from '../components/shared/KageSettings'
+import { androidCall,tauriAndroid } from '../platform/tauri/android'
+import KageSettings, {ContactAdmin} from '../components/shared/KageSettings'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -1135,7 +1136,7 @@ export function DataStoragePage() {
                 <section className="rounded-2xl border border-white/10 bg-[#17151f] p-4">
                     <h3 className="text-sm font-semibold text-white">Sinkronisasi Kagenime</h3>
                     <p className="my-3 text-sm text-zinc-300">
-                        {loggedIn ? 'Simpan koleksi, favorit, dan riwayat di server akun Google yang terhubung' : 'Masuk dengan Google melalui Pengaturan Kagenime untuk menyinkronkan koleksi'}
+                        {loggedIn ? 'Simpan koleksi, favorit, dan riwayat di server akun Google yang terhubung' : 'Masuk untuk menyinkronkan koleksi'}
                     </p>
                     {loggedIn && <label className="flex items-center gap-3 text-sm">
                         <input type="checkbox" checked={syncEnabled} onChange={e=>enableSync(e.target.checked)} />
@@ -1485,11 +1486,12 @@ export function AboutPage() {
                         className="mb-3 h-16 w-16 object-contain"
                     />
                     <p className="text-2xl font-bold tracking-tight text-white">Kagenime</p>
+                    <ContactAdmin/>
                     <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-yorumi-accent">
                         Anime · Manga · Light Novels
                     </p>
                     <p className="mt-2.5 max-w-xs text-xs leading-relaxed text-zinc-400">
-                        Your all-in-one cross-platform companion for Windows, macOS, Linux, and Android.
+                        Anime, manga dan novel dalam satu aplikasi Android
                     </p>
                     <span className="mt-3 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-zinc-200">
                         Version {APP_VERSION} · Free & Open Source
@@ -1566,6 +1568,7 @@ export function AboutPage() {
 
                     <a
                         href="https://t.me/kagenime"
+                        onClick={e=>{if(tauriAndroid()){e.preventDefault();void androidCall('joinTelegram').catch(()=>window.open('https://t.me/kagenime','_blank','noopener'))}}}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex w-full items-center justify-between px-4 py-3.5 text-left active:bg-white/10"

@@ -11,7 +11,7 @@ import { fetchSkipTimestamps, type SkipTimestamp } from '../../../services/skipT
 import { downloadService } from '../../../services/downloadService';
 import { isNativeMobile } from '../../../platform/runtime';
 
-const AUTO_NEXT_STORAGE_KEY = 'yorumi:auto-next-enabled';
+
 
 
 export function usePlayer(animeId: string | undefined, animeSlugTitle?: string, fallbackEpisode?: Episode | null, overrideAnime?: Anime | null) {
@@ -89,14 +89,7 @@ export function usePlayer(animeId: string | undefined, animeSlugTitle?: string, 
     const [streamExhausted, setStreamExhausted] = useState(false);
     const [startAtOverrideSeconds, setStartAtOverrideSeconds] = useState<number | null>(null);
     const [episodeDurationSeconds, setEpisodeDurationSeconds] = useState<number | null>(null);
-    const [autoNextEnabled, setAutoNextEnabledState] = useState(() => {
-        try {
-            return localStorage.getItem(AUTO_NEXT_STORAGE_KEY) !== 'false';
-        } catch {
-            return true;
-        }
-    });
-    const {prefs:{skip:autoSkipEnabled},update:updatePreferences}=useAuth()
+    const {prefs:{skip:autoSkipEnabled,autoNext:autoNextEnabled},update:updatePreferences}=useAuth()
     const [skipTimestamps, setSkipTimestamps] = useState<SkipTimestamp[]>([]);
     const [skipTimestampsLoading, setSkipTimestampsLoading] = useState(false);
     const [offlineEpisode, setOfflineEpisode] = useState<Episode | null>(null);
@@ -217,14 +210,9 @@ export function usePlayer(animeId: string | undefined, animeSlugTitle?: string, 
         streamRetryStateRef.current = { key: '', attempts: 0 };
     }, [clearScheduledStreamRetry]);
 
-    const setAutoNextEnabled = useCallback((enabled: boolean) => {
-        setAutoNextEnabledState(enabled);
-        try {
-            localStorage.setItem(AUTO_NEXT_STORAGE_KEY, enabled ? 'true' : 'false');
-        } catch {
-            // Ignore storage errors; the in-memory setting still applies for this session.
-        }
-    }, []);
+    const setAutoNextEnabled = (enabled:boolean) => {
+        void updatePreferences({autoNext:enabled}).catch(()=>{})
+    }
 
     const setAutoSkipEnabled = (enabled:boolean) => {
         void updatePreferences({skip:enabled}).catch(()=>{})

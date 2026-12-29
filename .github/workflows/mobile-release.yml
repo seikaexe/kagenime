@@ -14,6 +14,7 @@ on:
       - 'scripts/smoke-android.sh'
       - 'community/**'
       - 'tests/kagenime-text.mjs'
+      - 'tests/kagenime-chat.cjs'
       - 'index.html'
       - 'package*.json'
       - 'Cargo.*'
@@ -36,7 +37,11 @@ jobs:
       - working-directory: community
         run: node --input-type=module -e "import { OAuth2Client } from 'google-auth-library'; new OAuth2Client()"
       - run: node --experimental-strip-types --test community/test.mjs tests/kagenime-text.mjs
+      - run: npm ci --ignore-scripts --no-audit
+      - run: node --experimental-strip-types tests/kagenime-chat.cjs
   android:
+    env:
+      VITE_KAGENIME_API: ${{ vars.VITE_KAGENIME_API }}
     strategy:
       fail-fast: false
       matrix:

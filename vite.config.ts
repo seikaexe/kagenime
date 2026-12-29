@@ -1,3 +1,4 @@
+import { rmSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -55,6 +56,17 @@ export default defineConfig(({ command }) => ({
     }
   },
   plugins: [
-    react()
+    react(),
+    {
+      name: 'kagenime-android-assets',
+      apply: 'build',
+      writeBundle(options) {
+        if (!options.dir) return
+        // Keep archived branding in the upstream sources out of the Android package
+        for (const file of ['yorumi-icon.png','yorumi-logo-mark.png','discord-invite-banner.gif','apple-touch-icon.png','pwa-192x192.png','pwa-512x512.png']) {
+          rmSync(options.dir + '/' + file, { force:true })
+        }
+      }
+    }
   ]
 }))

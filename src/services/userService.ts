@@ -1,6 +1,7 @@
 type EpisodeHistoryMap = Record<string, Array<number | string>>;
 
 export interface PublicUserProfile {
+    admin?:boolean;
     uid: string;
     displayName: string;
     email: string;

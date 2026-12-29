@@ -31,9 +31,10 @@ source_paths:
 ## Profiles
 
 - `src/context/AuthContext.tsx` owns local and Google-authenticated preferences
-- `community/server.mjs` persists profiles, sessions, private libraries and chat in SQLite, independently of the content API
+- `community/server.mjs` persists profiles, sessions, private libraries and social data in SQLite, independently of the content API
 - Search and chat expose only public profile fields. Never return another user’s private history or credentials
-- Chat holds reads open for up to 20 seconds and resumes at the last committed message identifier
+- Chat is direct between devices. See [[decisions/2026-12-29 - Device chat]] for the separation of signaling and message storage
+- SocialPanel fetches server-checked profiles, episode comments, rankings, friends and clans. Admin status comes from verified identity. Sharing library titles requires explicit opt-in and public mode
 
 ## Yumi
 

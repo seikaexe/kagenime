@@ -22,6 +22,33 @@ import org.json.JSONObject
 
 class MainActivity : TauriActivity() {
     private val account by lazy { KagenimeAccount(this) }
+    private var imageRequest: NativeModule.PluginCall? = null
+    private val chooseImage = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
+        val call = imageRequest
+        imageRequest = null
+        if (call != null && uri == null) call.resolve()
+        if (call != null && uri != null) Thread {
+            try {
+                require(uri.scheme == "content")
+                val mime = contentResolver.getType(uri)
+                require(mime in listOf("image/jpeg","image/png","image/webp"))
+                val output = java.io.ByteArrayOutputStream()
+                requireNotNull(contentResolver.openInputStream(uri)).use { stream ->
+                    val buffer = ByteArray(16384)
+                    while (true) {
+                        val size = stream.read(buffer)
+                        if (size <= 0) break
+                        require(output.size() + size <= 8 * 1024 * 1024)
+                        output.write(buffer, 0, size)
+                    }
+                }
+                val text = android.util.Base64.encodeToString(output.toByteArray(), android.util.Base64.NO_WRAP)
+                call.resolve(JSONObject().put("image","data:$mime;base64,$text"))
+            } catch (_: Exception) {
+                call.reject("Pilih JPG, PNG atau WebP maksimal 8 MB")
+            }
+        }.start()
+    }
     private var view: WebView? = null
     private var legacy: WebView? = null
     private val downloads = NativeDownloadStoragePlugin()
@@ -101,8 +128,26 @@ class MainActivity : TauriActivity() {
             notifications.connect(reply)
             try {
                 when (request.getString("method")) {
-                    "accountLogin", "accountLogout", "accountState", "accountProfile", "findUsers", "librarySave", "libraryRead", "chatSend", "chatRead" ->
+                    "accountLogin", "accountLogout", "accountState", "accountProfile", "findUsers", "librarySave", "libraryRead", "social" ->
                         account.runAction(request.getString("method"), call)
+                    "pickProfileImage" -> {
+                        if (imageRequest != null) call.reject("Pemilih gambar sudah terbuka")
+                        else {
+                            imageRequest = call
+                            try { chooseImage.launch("image/*") }
+                            catch (e: Exception) { imageRequest = null; call.reject("Galeri tidak tersedia") }
+                        }
+                    }
+                    "contactAdmin" -> {
+                        val mail = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:kagenimeofficial@gmail.com"))
+                        try { startActivity(mail.setPackage("com.google.android.gm")) }
+                        catch (_: android.content.ActivityNotFoundException) { startActivity(mail.setPackage(null)) }
+                        call.resolve()
+                    }
+                    "joinTelegram" -> {
+                        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/kagenime")))
+                        call.resolve()
+                    }
                     "ready" -> { ready = true; route(intent); call.resolve() }
                     "setNavigationBarColor" -> {
                         val color = if (call.getBoolean("sheet", false)) Color.rgb(18, 19, 24) else Color.BLACK

@@ -2,7 +2,7 @@ import {createServer} from 'node:http'
 import {randomBytes,createHash} from 'node:crypto'
 import {DatabaseSync} from 'node:sqlite'
 import {pathToFileURL} from 'node:url'
-import {EventEmitter} from 'node:events'
+import {createSocial} from './social.mjs'
 
 const random=()=>randomBytes(32).toString('base64url')
 const hash=s=>createHash('sha256').update(s).digest('hex')
@@ -17,9 +17,15 @@ function validate(input){
     for(const v of [color,border])check(typeof v==='string' && /^#[\da-fA-F]{6}$/.test(v))
     check(['aurora','dusk','marine','ink'].includes(background))
     check(['Auto','360p','480p','720p','1080p','1440p','2160p'].includes(quality) && typeof skip==='boolean')
-    return {nickname:nickname.trim(),username,avatar,border,background,color,quality,skip}
+    const {banner='',privateProfile=true,shareLibrary=false,autoNext=true,intro=0,brightness=100,volume=100,animeUpdates=true,language=''}=input
+    check(typeof banner==='string' && banner.length<=220000 && (!banner||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(banner)))
+    check([privateProfile,shareLibrary,autoNext,animeUpdates].every(v=>typeof v==='boolean'))
+    for(const [n,min,max] of [[intro,0,300],[brightness,15,100],[volume,0,100]])check(Number.isInteger(n)&&n>=min&&n<=max)
+    check(['','id','en'].includes(language))
+    return {nickname:nickname.trim(),username,avatar,border,background,color,quality,skip,
+        banner,privateProfile,shareLibrary,autoNext,intro,brightness,volume,animeUpdates,language}
 }
-export function createCommunity({dbFile,clientId}){
+export function createCommunity({dbFile,clientId,now}){
     const db=new DatabaseSync(dbFile)
     db.exec(`
       PRAGMA foreign_keys=ON;
@@ -36,22 +42,16 @@ export function createCommunity({dbFile,clientId}){
         digest TEXT PRIMARY KEY, uid TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires INTEGER NOT NULL
       );
       CREATE TABLE IF NOT EXISTS challenges(nonce TEXT PRIMARY KEY, expires INTEGER NOT NULL);
-      CREATE TABLE IF NOT EXISTS messages(
-        id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL REFERENCES users(id), body TEXT NOT NULL,
-        created INTEGER NOT NULL, watch TEXT
-      );
-      CREATE INDEX IF NOT EXISTS msg_owner ON messages(uid,id);
     `)
-    const events=new EventEmitter()
-    events.setMaxListeners(0)
     const get=(sql,...args)=>db.prepare(sql).get(...args)
     const run=(sql,...args)=>db.prepare(sql).run(...args)
     function account(uid){
         const row=get('SELECT profile,created FROM users WHERE id=?',uid)
-        return {uid,created:new Date(row.created).toISOString(),profile:JSON.parse(row.profile)}
+        return {uid,created:new Date(row.created).toISOString(),profile:JSON.parse(row.profile),
+            admin:!!get('SELECT uid FROM admins WHERE uid=?',uid)}
     }
     // Only called after Google's signed identity and the server-issued nonce have been verified.
-    function login({sub,name,picture}){
+    function login({sub,name,picture,email,email_verified}){
         check(typeof sub==='string'&&sub.length>0,401)
         let uid=get('SELECT id FROM users WHERE google=?',sub)?.id
         if(!uid){
@@ -60,19 +60,14 @@ export function createCommunity({dbFile,clientId}){
                 avatar:picture&&avatarOk(picture)?picture:'/cid.webp',border:'#8066ff',color:'#c3b5ff',background:'aurora',skip:true,quality:'Auto'})
             run('INSERT INTO users VALUES(?,?,?,?,?)',uid,sub,profile.username,JSON.stringify(profile),Date.now())
         }
+        if(email_verified===true && typeof email==='string' && email.trim().toLowerCase()==='kagenimeofficial@gmail.com')
+            run('INSERT OR IGNORE INTO admins VALUES(?)',uid)
+        else run('DELETE FROM admins WHERE uid=?',uid)
         const token=random()
         run('INSERT INTO sessions VALUES(?,?,?)',hash(token),uid,Date.now()+30*86400000)
         return {token,account:account(uid)}
     }
-    function feed(after){
-        const query=after?'WHERE m.id>? ORDER BY m.id ASC LIMIT 30':'ORDER BY m.id DESC LIMIT 30'
-        const rows=db.prepare('SELECT m.*,u.profile FROM messages m JOIN users u ON m.uid=u.id '+query).all(...(after?[after]:[]))
-        if(!after)rows.reverse()
-        return rows.map(({id,uid,body,created,profile,watch})=>{
-            const {nickname,username,avatar,border,color}=JSON.parse(profile)
-            return {id,uid,body,created,nickname,username,avatar,border,color,watch:watch?JSON.parse(watch):undefined}
-        })
-    }
+    const social=createSocial({db,get,run,check,allow,account,now})
     const limits=new Map()
     function allow(key,interval,max){
         const now=Date.now()
@@ -81,6 +76,7 @@ export function createCommunity({dbFile,clientId}){
         check(++row.count<=max,429)
     }
     function clean(){
+        social.prune()
         run('DELETE FROM challenges WHERE expires<=?',Date.now())
         run('DELETE FROM sessions WHERE expires<=?',Date.now())
         for(const [key,row] of limits)if(row.expires<Date.now())limits.delete(key)
@@ -135,7 +131,7 @@ export function createCommunity({dbFile,clientId}){
             allow(uid,60000,150)
             if(action==='POST /v1/logout'){
                 run('DELETE FROM sessions WHERE digest=?',digest)
-                events.emit('change')
+                social.revoke(digest)
                 return send({})
             }
             if(action==='GET /v1/me')return send({account:account(uid)})
@@ -147,7 +143,7 @@ export function createCommunity({dbFile,clientId}){
                   : db.prepare("SELECT id,created,profile FROM users WHERE instr(lower(json_extract(profile,'$.nickname')),lower(?))>0 OR instr(handle,lower(?))>0 ORDER BY created DESC LIMIT ?").all(query,query,Math.max(1,Math.min(24,limit)))
                 const users=rows.map(row=>{
                     const {avatar,nickname,username,border,background,color}=JSON.parse(row.profile)
-                    return {uid:row.id,displayName:nickname,username,avatar,border,background,color,creationTime:new Date(row.created).toISOString(),
+                    return {uid:row.id,admin:account(row.id).admin,displayName:nickname,username,avatar,border,background,color,creationTime:new Date(row.created).toISOString(),
                         email:'',banner:null,profileCardBackground:null,watchList:[],readList:[],continueWatching:[],continueReading:[],
                         episodeHistory:{},chapterHistory:{},animeWatchTime:{},animeWatchTimeTotalSeconds:0,animeGenreCache:{},
                         animeCompletionCache:{},mangaCompletionCache:{},mangaGenreCache:{},activityHistory:{},favoriteAnime:[],favoriteManga:[]}
@@ -167,39 +163,16 @@ export function createCommunity({dbFile,clientId}){
                 return send({saved:true})
             }
             if(action==='POST /v1/profile'){
-                const profile=validate(await body())
+                const profile=validate(await body(256000))
                 check(user()===uid,401)
                 check(!get('SELECT id FROM users WHERE handle=? AND id!=?',profile.username,uid),409)
                 run('UPDATE users SET handle=?,profile=? WHERE id=?',profile.username,JSON.stringify(profile),uid)
-                const {nickname,username,avatar,border,color}=profile
-                events.emit('change',{uid,nickname,username,avatar,border,color})
                 return send({account:account(uid)})
             }
-            if(action==='POST /v1/messages'){
+            if(action==='POST /v1/social'){
                 const data=await body()
                 check(user()===uid,401)
-                const text=typeof data.body==='string' && data.body.trim()
-                check(text&&text.length<=500)
-                const w=data.watch
-                if(w)check(typeof w.label==='string'&&w.label.length<=240&&typeof w.route==='string'&&w.route.length<=512&&/^\/anime\//.test(w.route))
-                check((get('SELECT created FROM messages WHERE uid=? ORDER BY id DESC LIMIT 1',uid)?.created??0)<Date.now()-750,429)
-                const result=run('INSERT INTO messages(uid,body,created,watch) VALUES(?,?,?,?)',uid,text,Date.now(),w?JSON.stringify({label:w.label,route:w.route}):null)
-                events.emit('change')
-                return send({id:result.lastInsertRowid},201)
-            }
-            if(action==='GET /v1/messages'){
-                const after=Number(url.searchParams.get('after')||0)
-                check(Number.isSafeInteger(after)&&after>=0)
-                const messages=feed(after)
-                if(messages.length||!after&&!url.searchParams.has('wait'))return send({messages})
-                check(events.listenerCount('change')<2000,503)
-                // Hold the request until an insert commits, a session is revoked or the idle window ends.
-                const finish=profile=>{unbind();if(user()!==uid)return send({},401);send({messages:feed(after),profile})}
-                const timer=setTimeout(finish,20000)
-                function unbind(){clearTimeout(timer);events.off('change',finish)}
-                events.once('change',finish)
-                res.once('close',unbind)
-                return
+                return send(social.act(uid,digest,data))
             }
             send({},404)
         }catch(e){send({error:'Permintaan tidak dapat diproses'},e.status||500)}

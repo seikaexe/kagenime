@@ -1,3 +1,4 @@
+import { androidCall, tauriAndroid } from '../../platform/tauri/android'
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { isNativeMobile, isTauri } from '../../platform/runtime';
@@ -28,6 +29,7 @@ export default function DiscordInviteModal({ isOpen, onClose }: DiscordInviteMod
     const handleJoinTelegram = async () => {
         onClose();
         try {
+            if(tauriAndroid())return await androidCall('joinTelegram')
             if (isTauri()) {
                 const { openUrl } = await import('@tauri-apps/plugin-opener');
                 await openUrl(TELEGRAM_INVITE_URL);

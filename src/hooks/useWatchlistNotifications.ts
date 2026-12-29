@@ -108,7 +108,9 @@ const parseChapterNum = (raw: unknown): number => {
     return match ? Math.floor(Number(match[1])) : 0;
 };
 
+import {useAuth} from '../context/AuthContext'
 export function useWatchlistNotifications() {
+    const {prefs:{animeUpdates}}=useAuth()
     const { watchList } = useWatchList();
     const { continueWatchingList } = useContinueWatching();
     const { readList } = useReadList();
@@ -288,7 +290,7 @@ export function useWatchlistNotifications() {
         const items: WatchlistEpisodeNotification[] = [];
 
         // 1. Anime episode updates
-        for (const media of mediaList) {
+        for (const media of (animeUpdates ? mediaList : [])) {
             const latestEpisode = media.nextAiringEpisode
                 ? media.nextAiringEpisode.episode - 1
                 : media.status === 'RELEASING'
@@ -408,7 +410,7 @@ export function useWatchlistNotifications() {
             if (a.unread !== b.unread) return a.unread ? -1 : 1;
             return (a.nextAiringAt || Infinity) - (b.nextAiringAt || Infinity);
         });
-    }, [continueWatchingList, continueReadingList, continueLNList, mediaList, readingMediaList, readList, lnReadList, seenMap]);
+    }, [continueWatchingList, continueReadingList, continueLNList, animeUpdates, mediaList, readingMediaList, readList, lnReadList, seenMap]);
 
     const unreadCount = useMemo(
         () => notifications.filter((n) => n.unread).length,

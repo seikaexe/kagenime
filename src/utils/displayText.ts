@@ -1,3 +1,4 @@
+import {language,translate} from './language.ts'
 // Keep machine-readable values intact. Only normalize the rendered copy.
 export function displayText(value:string) {
     if (!value.includes('.')) return value
@@ -9,19 +10,22 @@ export function displayText(value:string) {
 }
 
 export function installTextPolicy(root:HTMLElement){
-    const skip='script,style,noscript,code,pre,kbd,samp,input,textarea,svg,[contenteditable],[data-verbatim],.vjs-text-track-display'
+    let lang=language()
+    document.documentElement.lang=lang
+    const localize=(s:string)=>translate(displayText(s),lang)
+    const skip='script,style,noscript,code,pre,kbd,samp,input,textarea,option,svg,[contenteditable],[data-verbatim],.vjs-text-track-display'
     const attrs=['title','aria-label','placeholder','alt']
     const clean=(node:Node)=>{
         const element=node.nodeType===Node.TEXT_NODE?node.parentElement:node as Element
         if(!element?.closest || element.closest(skip))return
         if(node.nodeType===Node.TEXT_NODE){
             const original=node.nodeValue||''
-            const next=displayText(original)
+            const next=localize(original)
             if(next!==original)node.nodeValue=next
         }else if(node instanceof HTMLElement){
             for(const name of attrs){
                 const v=node.getAttribute(name)
-                if(v && v!==displayText(v))node.setAttribute(name,displayText(v))
+                if(v && v!==localize(v))node.setAttribute(name,localize(v))
             }
         }
     }
@@ -39,5 +43,12 @@ export function installTextPolicy(root:HTMLElement){
         }
     })
     observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs})
-    return ()=>observer.disconnect()
+    const refresh=()=>{
+        if(lang===language())return
+        lang=language()
+        document.documentElement.lang=lang
+        apply(root)
+    }
+    window.addEventListener('kagenime-language',refresh)
+    return ()=>{observer.disconnect();window.removeEventListener('kagenime-language',refresh)}
 }

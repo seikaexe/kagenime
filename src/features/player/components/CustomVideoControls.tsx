@@ -1,3 +1,4 @@
+import {useAuth} from '../../../context/AuthContext'
 import MobilePlayerSettings from './MobilePlayerSettings';
 import AnimeAudioPicker from '../../../components/ui/AnimeAudioPicker';
 import { useEffect, useState, useRef, useCallback } from 'react';
@@ -142,7 +143,8 @@ export default function CustomVideoControls({
     const [isPlaying, setIsPlaying] = useState(false);
     const [currentTime, setCurrentTime] = useState(0);
     const [duration, setDuration] = useState(initialDuration || 0);
-    const [volume, setVolume] = useState(1);
+    const {prefs:audioPrefs}=useAuth()
+    const [volume, setVolume] = useState(audioPrefs.volume/100);
     const [isMuted, setIsMuted] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
     const [showControls, setShowControls] = useState(true);

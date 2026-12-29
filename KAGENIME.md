@@ -1,6 +1,6 @@
 # Kagenime 1.0.0 untuk Android
 
-Kagenime memakai React, Tauri dan Rust untuk katalog, player, unduhan, pembaca manga serta novel. Layanan akun dan percakapan dijalankan terpisah. Saat layanan belum dikonfigurasi, pengguna tetap bisa memakai fitur lokal. Ketersediaan streaming dan chapter bergantung pada sumber yang dipilih
+Kagenime memakai React, Tauri dan Rust untuk katalog, player, unduhan, pembaca manga serta novel. Login Google diperlukan saat pemasangan pertama. Setelah sesi berhasil diverifikasi, profil terenkripsi dapat dipulihkan selama 24 jam jika jaringan terputus. Ketersediaan streaming dan chapter bergantung pada sumber yang dipilih
 
 ## Memasang aplikasi
 
@@ -15,13 +15,23 @@ Kagenime memakai React, Tauri dan Rust untuk katalog, player, unduhan, pembaca m
 3. Pertahankan instalasi lama hingga koleksi selesai dipindahkan. Pada Yorumi, buka **Data and storage** dan ekspor cadangan JSON. Pada Kagenime buka menu yang sama, impor berkas dari perangkat sendiri, lalu periksa riwayat dan daftar bacaan
 4. ID aplikasi berbeda, sehingga berkas video, gambar offline, sesi dan data privat instalasi lama tidak berpindah otomatis. Unduh ulang media yang diperlukan. Jangan hapus data lama sebelum memeriksa hasil impor
 
-## Pengaturan
+## Masuk dan memakai aplikasi
 
-- Buka **Pengaturan Kagenime** dari menu aplikasi. Tekan foto untuk memilih JPG, PNG atau WebP maksimum 8 MB. Foto dipotong persegi dan dikompresi di perangkat
-- Masukkan nickname sepanjang 1–30 karakter dan username sepanjang 3–24 karakter memakai huruf kecil, angka atau garis bawah. Simpan profil
-- Pilih warna nama, bingkai, latar profil, kualitas video atau sakelar lewati intro. Pilihan resolusi berlaku bila sumber menyediakan kualitas tersebut. Pemutar memakai mode Auto ketika pilihan tidak tersedia. Lewati intro memerlukan informasi waktu episode
-- Preferensi tamu tersimpan di perangkat. Setelah masuk, profil diambil dari akun. Aktifkan sinkronisasi koleksi secara terpisah melalui **Data and storage**. Lakukan ekspor sebelum beralih akun di perangkat bersama
-- Global Chat memakai server yang sama dengan akun. Pesan, nama, foto dan warna terlihat oleh pengguna yang masuk. Jangan masukkan informasi sensitif. Komunitas Telegram tersedia di [t.me/kagenime](https://t.me/kagenime)
+Geser ke atas melewati dua panel pengenalan awal dan satu panel komunitas. Pilih ID atau EN. Jika alamat layanan belum disetel di build, masukkan origin HTTPS tepercaya di panel terakhir dan ketuk panah sebelum menekan tombol Google. Tidak ada tombol login di pengaturan. Keluar dari akun mengembalikan layar ini
+
+- Tekan foto profil atau pilih Banner 16:9 di Pengaturan Kagenime. Pilih JPG, PNG atau WebP hingga 8 MB. Aplikasi memotong dari tengah lalu mengompres foto ke 128 × 128 dan banner ke 640 × 360
+- Simpan nickname 1–30 karakter dan username 3–24 karakter dengan huruf kecil, angka dan garis bawah. Atur warna nama, bingkai dan latar
+- Profil privat aktif secara bawaan. Foto, nickname, username, peringkat EXP dan komentar pada anime tetap terlihat oleh pengguna lain. Banner, statistik, komentar di profil dan daftar koleksi disembunyikan. Untuk membagikan judul favorit dan riwayat, aktifkan sinkronisasi di Data dan penyimpanan, nonaktifkan profil privat lalu pilih berbagi koleksi. Hanya judul yang dibagikan. Koleksi lokal lama tetap milik instalasi sehingga gunakan perangkat pribadi
+- Setel putar episode berikutnya, kualitas, volume dan kecerahan video. Sumber embed eksternal dapat mengendalikan pemutarnya sendiri. Jika waktu intro tidak tersedia, durasi cadangan 1–300 detik akan dihitung dari awal video. Nilai 0 mematikan cadangan. Update anime mengendalikan notifikasi daftar tontonan
+- Buka judul untuk melihat semua komentar atau pilih episode dan ketuk Komentar. Tekan nama untuk membuka profil dan mengirim permintaan teman. Kelola permintaan, cari atau buat clan dan lihat peringkat di Sosial
+- Pemutar video mengirim sampel aktivitas setiap 15 detik tanpa judul saat akun tersambung dan mode samaran mati. Layanan menghitung 10 EXP per menit aktif dan 1 level per 100 EXP. Pemutaran yang dijeda atau terputus tidak memberi poin tambahan. Statistik lokal bisa berbeda dari peringkat
+- Label ADMIN hanya berasal dari email Google terverifikasi kagenimeofficial@gmail.com. Hubungi admin membuka draf Gmail dengan penerima tersebut, atau aplikasi email lain bila Gmail tidak tersedia. [Join Telegram](https://t.me/kagenime)
+
+## Global Chat langsung
+
+Saat memilih Gabung percakapan, layanan akun mempertemukan perangkat melalui deskripsi koneksi sementara. STUN membantu pencarian alamat jaringan. WebRTC mengirim isi percakapan langsung antarperangkat yang sedang terhubung. Peserta dapat melihat alamat IP satu sama lain. Server tidak menyimpan atau meneruskan isi chat. Tiap akun menyimpan maksimal 300 pesan terakhir di IndexedDB perangkat itu. Hapus riwayat lewat menu chat. Perangkat yang sedang offline tidak menerima pesan susulan
+
+Gunakan satu proses untuk layanan akun. Maksimum 64 perangkat aktif dan 3 perangkat per akun. Koneksi langsung bisa gagal pada NAT atau firewall ketat. Tidak ada relay TURN. Data sosial seperti komentar anime, EXP, clan dan teman memerlukan database bersama. Jika meningkatkan versi server lama, buat cadangan SQLite lebih dulu. Tabel pesan lama tidak dibaca, ditulisi atau dihapus oleh versi ini
 
 ## Menyiapkan Google OAuth
 
@@ -35,11 +45,11 @@ Kagenime memakai React, Tauri dan Rust untuk katalog, player, unduhan, pembaca m
 ```
 
 4. Bila Play App Signing digunakan, daftarkan SHA-1 sertifikat aplikasi dari Play Console untuk pemasangan melalui Play. Sertifikat upload dapat berbeda. Sertifikat Debug pada runner sementara juga dapat berubah di setiap build
-5. Buka **Pengaturan Kagenime**, masukkan origin HTTPS server tepercaya dan tekan tombol panah. Ketuk **Masuk atau daftar dengan Google**. Login pertama membuat akun, login selanjutnya memakai akun dengan Google sub yang sama
+5. Di GitHub buka Settings → Secrets and variables → Actions → Variables dan isi VITE_KAGENIME_API dengan origin HTTPS layanan akun lalu jalankan ulang build. Alternatifnya, isi origin pada pengenalan di aplikasi. Ketuk **Lanjutkan dengan Google**. Login pertama membuat akun, login selanjutnya memakai akun dengan Google sub yang sama
 
 Android menggunakan Credential Manager. Server memvalidasi ID token Google, audience, verifikasi email dan nonce sekali pakai yang berlaku tiga menit. Token sesi disimpan terenkripsi memakai Android Keystore. Server menyimpan digest sesi selama maksimal 30 hari. Logout menghapus sesi lokal dan meminta pencabutan di server. Jika koneksi putus, sesi di server dapat tetap berlaku hingga kedaluwarsa
 
-## Menjalankan server akun dan chat
+## Menjalankan server akun dan sosial
 
 Gunakan Node.js 22.13 atau lebih baru yang mendukung node:sqlite. Jalankan satu proses dengan direktori data privat dan persisten. Pasang dependensi sekali dan simpan lockfile hasil instalasi di lingkungan deployment
 
@@ -68,15 +78,15 @@ chat.example.org {
 }
 ```
 
-Gunakan HTTPS dengan sertifikat valid, tanpa prefiks path dan tanpa redirect. Biarkan reverse proxy menunggu respons minimal 35 detik. Jangan simpan header Authorization dalam log. Gunakan backup konsisten SQLite termasuk WAL. Hindari disk sementara dan replika tambahan karena notifikasi long polling berada dalam satu proses
+Gunakan HTTPS dengan sertifikat valid, tanpa prefiks path dan tanpa redirect. Biarkan reverse proxy menunggu respons minimal 35 detik. Jangan simpan header Authorization dalam log. Gunakan backup konsisten SQLite termasuk WAL. Hindari disk sementara dan replika tambahan karena informasi koneksi antarpeserta berada di memori satu proses
 
-Masukkan origin server di aplikasi atau tentukan `VITE_KAGENIME_API` sebelum build. Jangan menaruh password, client secret atau kredensial server pada variabel VITE. Tanpa server dan klien Google yang terdaftar, chat dan sinkronisasi online belum aktif
+Masukkan origin server di aplikasi atau tentukan `VITE_KAGENIME_API` sebelum build. Jangan menaruh password, client secret atau kredensial server pada variabel VITE. Tanpa layanan akun dan klien Google yang terdaftar, login pertama belum dapat dilakukan
 
 ## Verifikasi dua perangkat
 
 1. Masuk memakai dua akun Google berbeda. Buka chat lalu kirim pesan dari masing-masing akun
 2. Ubah nickname, foto dan warna. Periksa pesan baru di perangkat kedua. Pengiriman dibatasi hingga 500 karakter per pesan
-3. Mulai ulang server dan buka kembali chat. Pastikan riwayat masih tersedia. Keluar lalu periksa bahwa fitur akun meminta login lagi
+3. Mulai ulang server dan buka kembali chat. Pastikan riwayat masih tersedia hanya di perangkat penerima dan pengirim. Keluar lalu periksa bahwa fitur akun meminta login lagi
 4. Uji episode dengan beberapa pilihan kualitas dan timestamp intro. Unduh satu chapter manga dan buka saat offline. Buka kembali aplikasi untuk memastikan preferensi dipulihkan
 5. Gunakan [panduan build dan signing](MOBILE_RELEASE.md) untuk membuat serta memverifikasi paket baru
 

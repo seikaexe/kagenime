@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import {Admin, showProfile} from "../components/shared/SocialPanel"
 import { useNavigate } from 'react-router-dom';
 import { Search, Users, Cat, Book, Clock } from 'lucide-react';
 import { userSearchService, type PublicUserProfile } from '../services/userService';
@@ -172,7 +173,7 @@ export default function UserSearchPage() {
                                 return (
                                     <button
                                         key={user.uid}
-                                        onClick={() => navigate(`/user/${user.uid}`)}
+                                        onClick={() => showProfile(user.uid)}
                                         className="group bg-[#1c1c1c] hover:bg-[#222222] border border-white/5 hover:border-yorumi-accent/30 rounded-2xl p-5 text-left transition-all duration-300 relative overflow-hidden"
                                     >
                                         {/* Subtle accent glow on hover */}
@@ -193,7 +194,7 @@ export default function UserSearchPage() {
                                             {/* Info */}
                                             <div className="flex-1 min-w-0">
                                                 <div className="text-white font-bold text-base truncate group-hover:text-yorumi-accent transition-colors">
-                                                    {user.displayName}
+                                                    {user.displayName}<Admin active={user.admin}/>
                                                 </div>
 
                                                 {/* Quick Stats */}
@@ -249,7 +250,7 @@ export default function UserSearchPage() {
                                 {discoverUsers.map((user) => (
                                     <button
                                         key={user.uid}
-                                        onClick={() => navigate(`/user/${user.uid}`)}
+                                        onClick={() => showProfile(user.uid)}
                                         className="group flex flex-col items-center p-2 transition-all duration-300"
                                     >
                                         <div className="w-full aspect-square rounded-xl overflow-hidden border-2 border-white/10 group-hover:border-yorumi-accent/50 transition-colors mb-3 bg-[#2a2a2a]">
@@ -264,7 +265,7 @@ export default function UserSearchPage() {
                                         
                                         <div className="w-full text-center">
                                             <div className="text-white font-bold text-sm md:text-base truncate px-1 group-hover:text-yorumi-accent transition-colors">
-                                                {user.displayName}
+                                                {user.displayName}<Admin active={user.admin}/>
                                             </div>
                                         </div>
                                     </button>
