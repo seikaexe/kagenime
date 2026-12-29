@@ -1,0 +1,129 @@
+// Mobile React regression test. Substitute only the Android boundary with a test
+// transport and run the actual community service against an isolated SQLite DB.
+import assert from 'node:assert/strict'
+import {readFileSync,mkdirSync} from 'node:fs'
+import {createServer} from 'node:http'
+import {once} from 'node:events'
+import {build} from 'esbuild'
+import puppeteer from 'puppeteer-core'
+import {createCommunity} from '../community/server.mjs'
+
+const {outputFiles}=await build({
+    stdin:{contents:`
+        import React from 'react'
+        import {createRoot} from 'react-dom/client'
+        import {HashRouter} from 'react-router-dom'
+        import {AuthProvider} from './src/context/AuthContext'
+        import {Welcome} from './src/components/shared/Welcome'
+        import {SocialPanel} from './src/components/shared/SocialPanel'
+        import Settings from './src/components/shared/KageSettings'
+        import {installTextPolicy} from './src/utils/displayText'
+        installTextPolicy(document.body)
+        createRoot(document.getElementById('root')).render(
+            <HashRouter><AuthProvider><Welcome><Settings/><SocialPanel/></Welcome></AuthProvider></HashRouter>
+        )
+    `,resolveDir:process.cwd(),loader:'tsx'},
+    define:{'import.meta.env':'{}','process.env.NODE_ENV':'"production"'},
+    bundle:true,jsx:'automatic',platform:'browser',write:false,format:'esm'
+})
+const logo=readFileSync('public/kagenime.webp')
+const css=readFileSync('src/kagenime.css','utf8')
+const ui=createServer((req,res)=>{
+    if(req.url==='/app.js'){res.setHeader('Content-Type','text/javascript');return res.end(outputFiles[0].contents)}
+    if(req.url==='/kagenime.webp'||req.url==='/cid.webp'){res.setHeader('Content-Type','image/webp');return res.end(logo)}
+    res.setHeader('Content-Type','text/html;charset=utf-8')
+    res.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#09090a;color:white;font:14px/1.5 system-ui}button,select{border:0;font:inherit;color:inherit;background:none}'+css+'</style><div id="root"></div><script type="module" src="/app.js"></script>')
+})
+const {server,login}=createCommunity({dbFile:':memory:',clientId:'test.apps.googleusercontent.com'})
+for(const s of [server,ui]){
+    s.listen(0,'127.0.0.1')
+    await once(s,'listening')
+    s.unref()
+}
+const url='http://127.0.0.1:'+server.address().port+'/v1/'
+const browser=await puppeteer.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',args:['--no-sandbox']})
+const page=await browser.newPage()
+page.on('pageerror',err=>console.log(err.message))
+page.setDefaultTimeout(15000)
+mkdirSync('snapshots',{recursive:true})
+let token,attempt=0
+async function request(path,body){
+    const r=await fetch(url+path,{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:body?JSON.stringify(body):undefined})
+    assert.equal(r.status,200)
+    return r.json()
+}
+try{
+    await page.setUserAgent('Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/140 Mobile')
+    await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true})
+    await page.exposeFunction('nativeTest',async({method,args})=>{
+        if(method==='accountState')return token?request('me'):{}
+        if(method==='accountLogin'){
+            if(!attempt++)throw Error('Login dibatalkan')
+            const verified=login({sub:'test',name:'Kage',email_verified:true,email:'kagenimeofficial@gmail.com'})
+            token=verified.token
+            return {account:verified.account}
+        }
+        if(method==='pickProfileImage')return {image:'data:image/webp;base64,'+logo.toString('base64')}
+        if(method==='accountProfile')return request('profile',args.profile)
+        if(method==='social')return request('social',args.data)
+        if(method==='accountLogout'){await request('logout',{});token=null;return {revoked:true}}
+        throw Error('Unexpected method '+method)
+    })
+    await page.evaluateOnNewDocument(()=>{
+        window.__TAURI_INTERNALS__={}
+        window.YorumiAndroid={async postMessage(raw){
+            const obj=JSON.parse(raw)
+            const reply={id:obj.id}
+            try{reply.data=await window.nativeTest(obj)}catch(e){reply.error=e.message}
+            this.onmessage({data:JSON.stringify(reply)})
+        }}
+        if(!localStorage.getItem('kagenime.lang'))localStorage.setItem('kagenime.lang','id')
+    })
+    await page.goto('http://127.0.0.1:'+ui.address().port+'/#/menu/settings')
+    await page.waitForSelector('.kg-google')
+    assert.equal(await page.$$eval('.kg-slide',els=>els.length),3)
+    assert.equal(await page.$('.kg-settings'),null)
+    assert(await page.$eval('.kg-google',el=>el.disabled&&el.getBoundingClientRect().top>innerHeight))
+    await page.screenshot({path:'snapshots/welcome.png'})
+    await page.click('.kg-scroll')
+    await page.waitForFunction(()=>document.querySelector('.kg-google').getBoundingClientRect().bottom<=innerHeight)
+    await page.type('.kg-connect input','https://accounts.example.test')
+    await page.click('.kg-connect button')
+    await page.waitForSelector('.kg-google:enabled')
+    await page.click('.kg-google')
+    await page.waitForSelector('[role=alert]')
+    assert.equal(await page.$('.kg-settings'),null)
+    await page.click('.kg-google')
+    await page.waitForSelector('.kg-settings .kg-admin')
+    assert.equal(await page.$('.kg-google'),null)
+    await page.click('.kg-tabs label')
+    await page.waitForSelector('.kg-settings [role=status]')
+    const photo=(await request('me')).account.profile.banner
+    assert(photo.startsWith('data:image/jpeg;base64,'))
+    assert.deepEqual(await page.evaluate(async src=>{const image=new Image();image.src=src;await image.decode();return [image.width,image.height]},photo),[640,360])
+    await page.select('.kg-row select[aria-label="Bahasa"]','en')
+    await page.waitForFunction(()=>document.body.innerText.includes('Video brightness'))
+    await page.click('button[aria-label="Autoplay next episode"]')
+    await page.waitForFunction(()=>document.querySelector('button[aria-label="Autoplay next episode"]').getAttribute('aria-checked')==='false')
+    for(let i=0;i<25&&(await request('me')).account.profile.autoNext;i++)await new Promise(r=>setTimeout(r,100))
+    assert.equal((await request('me')).account.profile.autoNext,false)
+    await page.reload()
+    await page.waitForSelector('.kg-settings .kg-admin')
+    assert.equal(await page.$('.kg-google'),null)
+    assert.equal(await page.$eval('button[aria-label="Autoplay next episode"]',b=>b.getAttribute('aria-checked')),'false')
+    await page.screenshot({path:'snapshots/settings.png'})
+    await page.click('.kg-tabs button')
+    await page.waitForSelector('.kg-panel .kg-stats')
+    await page.screenshot({path:'snapshots/profile.png'})
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('.kg-panel',{hidden:true})
+    await page.click('button[aria-label="Sign out"]')
+    await page.waitForSelector('.kg-welcome')
+    assert.equal(await page.$('.kg-settings'),null)
+    console.log('PASS: mobile onboarding, cancellation, profile banner, language, playback persistence, admin role, stats, logout')
+}finally{
+    await page.screenshot({path:'snapshots/end.png'})
+    await browser.close()
+    ui.close()
+    server.close()
+}
