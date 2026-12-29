@@ -18,7 +18,14 @@ function Mark(){
 }
 
 export function Welcome({children}:{children:ReactNode}){
-    const {loggedIn,error,user}=useAuth()
+    const {loggedIn,user}=useAuth()
+    if(!tauriAndroid()||loggedIn)return <section key={user.uid} style={{display:'contents'}}>{children}</section>
+    return <Introduction/>
+}
+
+// Logging out remounts the introduction at the first slide in the current language.
+function Introduction(){
+    const {error}=useAuth()
     const container=useRef<HTMLElement>(null)
     const [step,setStep]=useState(0)
     const [lang,setLang]=useState(()=>localStorage.getItem('kagenime.lang')||(navigator.language.startsWith('id')?'id':'en'))
@@ -28,11 +35,8 @@ export function Welcome({children}:{children:ReactNode}){
         if(el)el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
     }
     useEffect(()=>{
-        if(loggedIn||!tauriAndroid())return
         const track=container.current
         if(!track)return
-        setStep(0)
-        setLang(localStorage.getItem('kagenime.lang')||(navigator.language.startsWith('id')?'id':'en'))
         const slides=Array.from(track.querySelectorAll<HTMLElement>('.kg-slide'))
         function current(){
             if(!track)return 0
@@ -51,8 +55,7 @@ export function Welcome({children}:{children:ReactNode}){
             track.removeEventListener('scroll',move)
             window.removeEventListener('yorumi-native-back',back)
         }
-    },[loggedIn])
-    if(!tauriAndroid()||loggedIn)return <section key={user.uid} style={{display:'contents'}}>{children}</section>
+    },[])
     const labels=en?['Welcome','About the app','Sign in']:['Sambutan','Tentang aplikasi','Masuk']
     const next=(to:number)=><button className="kg-scroll" onClick={()=>go(to)}>
         <ChevronUp size={20}/>{en?'Swipe up':'Geser ke atas'}

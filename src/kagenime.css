@@ -88,7 +88,7 @@
 /* One swipe advances one screen, with native scrolling for large text. */
 .kg-welcome{
     --violet:#987fff;
-    --top:max(14px,env(safe-area-inset-top,0px));
+    --top:max(26px,env(safe-area-inset-top,0px));
     --bottom:max(20px,env(safe-area-inset-bottom,0px));
     position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;
     scroll-snap-type:y mandatory;scrollbar-width:none;color:#f9f8ff;background:#090911;

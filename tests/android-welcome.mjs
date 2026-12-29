@@ -162,6 +162,8 @@ try{
     await page.click('.kg-logout')
     await page.waitForSelector('.kg-welcome')
     assert.equal(await page.$('.kg-settings'),null)
+    await at(0)
+    assert.equal(await page.$eval('.kg-steps [aria-current]',el=>el.getAttribute('aria-label')),'Welcome')
     await page.reload()
     await page.waitForSelector('.kg-google:enabled')
     await at(0)
