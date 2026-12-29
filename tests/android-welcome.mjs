@@ -1,7 +1,7 @@
 // Mobile React regression test. Substitute only the Android boundary with a test
 // transport and run the actual community service against an isolated SQLite DB.
 import assert from 'node:assert/strict'
-import {readFileSync,mkdirSync} from 'node:fs'
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
 import {build} from 'esbuild'
@@ -87,6 +87,21 @@ try{
     await page.waitForSelector('.kg-google:enabled')
     assert.equal(await page.$('input[type=url],.kg-connect'),null)
     assert(await page.$eval('.kg-google',el=>el.getBoundingClientRect().top>=innerHeight*2))
+    // Capture the actual scroll only, before triggering any identity action.
+    const capture=process.env.KAGENIME_PREVIEW==='1'?await page.createCDPSession():null
+    async function settle(){
+        if(capture)await new Promise(resolve=>setTimeout(resolve,1700))
+    }
+    if(capture){
+        mkdirSync('snapshots/swipes',{recursive:true})
+        let index=0
+        capture.on('Page.screencastFrame',({data,sessionId,metadata})=>{
+            void capture.send('Page.screencastFrameAck',{sessionId}).catch(()=>{})
+            writeFileSync('snapshots/swipes/'+index+++'-'+Math.round(metadata.timestamp*1000)+'.jpg',Buffer.from(data,'base64'))
+        })
+        await capture.send('Page.startScreencast',{format:'jpeg',quality:96})
+    }
+    await settle()
     await page.screenshot({path:'snapshots/welcome.png'})
     async function at(index){
         await page.waitForFunction(i=>Math.abs(document.querySelectorAll('.kg-slide')[i].getBoundingClientRect().top)<2,{},index)
@@ -102,9 +117,12 @@ try{
     }
     await swipe()
     await at(1)
+    await settle()
     await page.screenshot({path:'snapshots/information.png'})
     await swipe()
     await at(2)
+    await settle()
+    if(capture)await capture.send('Page.stopScreencast')
     await page.screenshot({path:'snapshots/login.png'})
     await page.evaluate(()=>window.dispatchEvent(new Event('yorumi-native-back')))
     await at(1)
@@ -144,6 +162,26 @@ try{
     await page.click('.kg-logout')
     await page.waitForSelector('.kg-welcome')
     assert.equal(await page.$('.kg-settings'),null)
+    await page.reload()
+    await page.waitForSelector('.kg-google:enabled')
+    await at(0)
+    assert.equal(await page.$('.kg-settings'),null)
+    await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}])
+    for(const [width,height] of [[360,640],[320,568],[740,360]]){
+        await page.setViewport({width,height,isMobile:true,hasTouch:true})
+        for(const index of [0,1,2]){
+            await page.click('.kg-steps button:nth-child('+(index+1)+')')
+            await at(index)
+        }
+        await page.$eval('.kg-google',b=>b.scrollIntoView({block:'center'}))
+        assert(await page.$eval('.kg-google',b=>{
+            const box=b.getBoundingClientRect()
+            return box.left>=0&&box.right<=innerWidth&&box.top>=0&&box.bottom<=innerHeight
+        }))
+        await page.click('.kg-steps button:first-child')
+        await at(0)
+    }
+    console.log('PASS: compact portrait, landscape, reduced motion, logout survives restart')
     console.log('PASS: mobile onboarding, cancellation, profile banner, language, playback persistence, admin role, stats, logout')
 }finally{
     await page.screenshot({path:'snapshots/end.png'})

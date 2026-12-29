@@ -25,10 +25,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts --no-audit
+      - run: npx tsc -p tsconfig.app.json --noEmit
       - run: node tests/android-welcome.mjs
+        env:
+          KAGENIME_PREVIEW: '1'
+      - run: npx eslint src/components/shared/Welcome.tsx
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: Android-UI-test
-          path: snapshots/*.png
+          path: snapshots/
           retention-days: 3
