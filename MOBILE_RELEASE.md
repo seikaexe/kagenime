@@ -41,7 +41,7 @@ find "$out" -type f \( -name '*.apk' -o -name '*.aab' \)
 
 Jalankan setiap varian pada ruang kerja bersih jika hasil sebelumnya bercampur. Berkas di src-tauri/gen/android dibuat ulang oleh skrip persiapan. Ubah sumber di src-tauri/mobile/android, android/app/src/main dan scripts/prepare-tauri-android.mjs
 
-Workflow GitHub Actions Kagenime Android menguji metadata versi dan empat ABI. Unduh ketiga artefak dari run yang sama dan cocokkan SHA-256 arsip sebelum ekstraksi. APK Debug ditandatangani memakai sertifikat pengembangan. Kedua berkas Release di Actions masih memerlukan signing lokal
+Workflow GitHub Actions Kagenime Android menguji metadata versi dan empat ABI. Unduh ketiga artefak dari run yang sama dan cocokkan SHA-256 arsip sebelum ekstraksi. APK Debug ditandatangani memakai sertifikat pengembangan. CI juga memeriksa alignment ELF 16 KiB untuk kedua ABI 64-bit, memvalidasi AAB melalui bundletool dan meluncurkan kedua APK serta split APK dari AAB di emulator API 35. Proses ini memakai kunci sementara khusus pengujian yang tidak diunggah. Kedua berkas Release di Actions masih memerlukan signing lokal
 
 ## Signing lokal
 

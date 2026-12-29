@@ -95,6 +95,18 @@ jobs:
           for arch in arm64-v8a armeabi-v7a x86 x86_64; do
             grep -E "^lib/$arch/lib[a-z_]+_lib.so$" "$RUNNER_TEMP/entries"
           done
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          readelf="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          for arch in arm64-v8a x86_64; do
+            unzip -p "$apk" "lib/$arch/libyorumi_lib.so" > "$RUNNER_TEMP/$arch.so"
+            "$readelf" -lW "$RUNNER_TEMP/$arch.so" > "$RUNNER_TEMP/$arch.phdr"
+            loads=$(awk '$1=="LOAD" {print $NF}' "$RUNNER_TEMP/$arch.phdr")
+            test -n "$loads"
+            for alignment in $loads; do
+              if (( alignment < 16384 )); then echo "Insufficient alignment for $arch"; exit 1; fi
+            done
+            echo "$arch supports 16 KiB page alignment"
+          done
           mkdir -p artifacts
           if [ "$MODE" = release ]; then
             grep -F "package: name='com.kagenime.app'" "$RUNNER_TEMP/metadata"
