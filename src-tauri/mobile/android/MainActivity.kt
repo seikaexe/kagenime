@@ -21,7 +21,8 @@ import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 
 class MainActivity : TauriActivity() {
-    private val account by lazy { KagenimeAccount(this) }
+    private val google = DeviceGoogle(this)
+    private val account by lazy { KagenimeAccount(this, google) }
     private var imageRequest: NativeModule.PluginCall? = null
     private val chooseImage = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
         val call = imageRequest

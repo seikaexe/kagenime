@@ -14,7 +14,7 @@ source_paths:
 
 Both Android variants ship via Tauri. `scripts/prepare-tauri-android.mjs` prepares Android resources and copies native templates. Keep the legacy source directory layout and IPC names to preserve the adapters
 
-The main-frame WebView channel forwards account calls to `KagenimeAccount.kt`. Credentials and encrypted sessions stay in Android. Community requests use a configured HTTPS origin. Local media and the native Rust transport remain independent of this server
+The main-frame WebView channel forwards account calls to `KagenimeAccount.kt`. Credentials and encrypted sessions stay in Android. DeviceGoogle uses Google Play services to select an account and get its verified profile. The account grant stays in memory. Only builds with VITE_KAGENIME_API set at compile time use the Credential Manager and community service path. Never take an origin from user input. Local media and the native Rust transport remain independent of this server
 
 ### Live Development & Instant HMR (No Rebuilding Debug APK)
 - Run `npm run dev:tauri:android` to launch the app on a connected device/emulator in development mode.

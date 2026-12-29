@@ -37,7 +37,7 @@ export interface PublicUserProfile {
 // User search only returns the public identity. Private libraries stay on the owning account.
 import {androidCall,tauriAndroid} from '../platform/tauri/android'
 async function profiles(query:string,limit:number,uid?:string):Promise<PublicUserProfile[]>{
-    const server=localStorage.getItem('kagenime.community')||import.meta.env.VITE_KAGENIME_API
+    const server=import.meta.env.VITE_KAGENIME_API
     if(!server || !tauriAndroid())return []
     try{
         const result=await androidCall<{users:PublicUserProfile[]}>('findUsers',{server,query,limit,uid})

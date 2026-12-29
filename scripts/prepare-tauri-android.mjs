@@ -14,6 +14,16 @@ const put = (path, content) => writeFileSync(path, content);
 const java = main + '/java/com/kagenime/app';
 mkdirSync(java, {recursive:true});
 cpSync('src-tauri/mobile/android', java, {recursive:true});
+// Pin the optional account-service origin at build time, outside the WebView.
+const configuredOrigin = process.env.VITE_KAGENIME_API?.trim();
+let origin = '';
+if (configuredOrigin) {
+  const url = new URL(configuredOrigin);
+  if (url.protocol !== 'https:' || url.pathname !== '/' || url.username || url.password || url.search || url.hash ||
+      !/^[a-z0-9.-]+(:[0-9]+)?$/.test(url.host)) throw new Error('Expected a valid Kagenime API origin');
+  origin = url.origin;
+}
+put(java + '/AccountOrigin.kt', 'package com.kagenime.app\ninternal const val ACCOUNT_ORIGIN = ' + JSON.stringify(origin) + '\n');
 for (const name of ['DownloadNotificationService', 'UpdateInstalledReceiver']) {
   copyFileSync(original + pkg + '/' + name + '.java', java + '/' + name + '.java');
 }
@@ -65,6 +75,7 @@ const gradle = app + '/build.gradle.kts';
 const build = read(gradle);
 const deps = [
   'com.squareup.okhttp3:okhttp:4.12.0',
+  'com.google.android.gms:play-services-auth:21.5.0',
   'androidx.credentials:credentials:1.3.0',
   'androidx.credentials:credentials-play-services-auth:1.3.0',
   'com.google.android.libraries.identity.googleid:googleid:1.1.1',

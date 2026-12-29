@@ -39,8 +39,17 @@ function Slider({label,min,max,unit,value,save}:{label:string,min:number,max:num
             onPointerUp={e=>save(Number(e.currentTarget.value))} onKeyUp={e=>save(Number(e.currentTarget.value))}/>
     </label>
 }
+export function LogoutButton(){
+    const {loggedIn,logout,isLoading}=useAuth()
+    const navigate=useNavigate()
+    if(!loggedIn)return null
+    return <button className="kg-logout" data-verbatim type="button" disabled={isLoading} onClick={async()=>{
+        await logout()
+        navigate('/',{replace:true})
+    }}><LogOut size={19}/>Logout</button>
+}
 export default function KageSettings(){
-    const {prefs:p,update,admin,syncEnabled,loggedIn,logout,error,user,isLoading}=useAuth()
+    const {prefs:p,update,admin,syncEnabled,loggedIn,error,user,server}=useAuth()
     const [nickname,name]=useState(p.nickname)
     const [username,handle]=useState(p.username)
     const navigate=useNavigate()
@@ -48,7 +57,7 @@ export default function KageSettings(){
     useEffect(()=>{name(p.nickname);handle(p.username)},[p.nickname,p.username,user.uid])
     async function change(next:Parameters<typeof update>[0]){
         say('')
-        try{await update(next);say(loggedIn?'Perubahan tersimpan':'Tersimpan di perangkat ini')}
+        try{await update(next);say(loggedIn&&server?'Perubahan tersimpan':'Tersimpan di perangkat ini')}
         catch(e){say(explain(e))}
     }
     function choose(e:React.MouseEvent,banner:boolean){
@@ -82,7 +91,6 @@ export default function KageSettings(){
                 <strong style={{color:p.color}}>{nickname||p.nickname}<Admin active={admin}/></strong>
                 <div>{username?'@'+username:'Profil lokal'}</div>
             </div>
-            {loggedIn && <button aria-label="Keluar" disabled={isLoading} onClick={()=>void logout()}><LogOut size={20}/></button>}
         </div>
         <div className="kg-tabs">
             <button onClick={()=>showProfile(user.uid)}>Lihat profil</button>
@@ -105,7 +113,7 @@ export default function KageSettings(){
                 {p[field]===v&&<Check size={14} color={field==='background'?'white':'black'}/>}</button>)}</div></div>)}
         <h3>Privasi</h3>
         {toggle('privateProfile','Profil privat')}
-        {!p.privateProfile&&<>{(syncEnabled||p.shareLibrary)&&toggle('shareLibrary','Bagikan favorit dan riwayat tersinkron')}
+        {server&&!p.privateProfile&&<>{(syncEnabled||p.shareLibrary)&&toggle('shareLibrary','Bagikan favorit dan riwayat tersinkron')}
             <p className="kg-note">Atur sinkronisasi di Data dan penyimpanan</p></>}
         <h3>Pemutar</h3>
         {toggle('autoNext','Putar episode berikutnya otomatis')}

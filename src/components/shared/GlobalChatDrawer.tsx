@@ -114,7 +114,7 @@ export default function GlobalChatDrawer({isOpen,onClose,asPage=false}:GlobalCha
             <h2>Global Chat</h2>
             <p>Pesan dikirim langsung ke perangkat yang tersambung dan disimpan di HP masing-masing</p>
             <p>Koneksi langsung dapat memperlihatkan alamat IP kamu kepada peserta lain</p>
-            <button className="kg-save" disabled={!loggedIn} onClick={()=>accept(true)}>Gabung percakapan</button>
+            {server?<button className="kg-save" disabled={!loggedIn} onClick={()=>accept(true)}>Gabung percakapan</button>:<p>Layanan komunitas belum terhubung</p>}
         </div>:<>
             <details className="kg-share"><summary>Riwayat di perangkat ini</summary>
                 <button onClick={()=>{if(confirm('Hapus riwayat chat di perangkat ini?'))void archive(key,undefined,true).then(()=>setRows([])).catch(()=>setError('Gagal menghapus riwayat'))}}>Hapus riwayat</button>

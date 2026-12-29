@@ -30,7 +30,6 @@ const defaults: Preferences = {
     autoNext:true,intro:0,brightness:100,volume:100,animeUpdates:true,
     banner:'',language:'',privateProfile:true,shareLibrary:false,
 }
-const serverKey = 'kagenime.community'
 const guestKey = 'kagenime.preferences.guest'
 const oldUid = 'local-desktop-user'
 const skipKey = 'yorumi:auto-skip-enabled'
@@ -51,11 +50,11 @@ export const backgrounds:Record<string,string> = {
 }
 const message = (e:unknown) => e instanceof Error ? e.message : 'Koneksi terputus'
 function useAccount() {
-    const [server,setServer] = useState(() => localStorage.getItem(serverKey) || String(import.meta.env.VITE_KAGENIME_API || '').replace(/\/$/,''))
+    const server=String(import.meta.env.VITE_KAGENIME_API||'').trim().replace(/\/$/,'')
     const [identity,setIdentity] = useState<Identity|null>(null)
     const [prefs,setPrefs] = useState<Preferences>(guest)
     const [error,setError] = useState('')
-    const [isLoading,setLoading] = useState(()=>!!server&&tauriAndroid())
+    const [isLoading,setLoading] = useState(()=>tauriAndroid())
     const [assetTick,refreshAssets] = useState(0)
     const generation = useRef(0)
     const current = useRef(prefs)
@@ -74,7 +73,6 @@ function useAccount() {
         apply(value ? {...defaults,...value.profile} : guest())
     }
     const request = useCallback(async <T,>(method:string,data:Record<string,unknown>={}) => {
-        if (!server) throw Error('Masukkan alamat layanan akun terlebih dahulu')
         if (!tauriAndroid()) throw Error('Masuk melalui aplikasi Android Kagenime')
         try { return await androidCall<T>(method,{...data,server}) }
         catch(e) {
@@ -83,7 +81,7 @@ function useAccount() {
         }
     },[server])
     useEffect(()=>{
-        if(!server || !tauriAndroid()) return
+        if(!tauriAndroid()) return
         let alive=true
         setLoading(true)
         request<Current>('accountState').then(data=>{
@@ -93,7 +91,7 @@ function useAccount() {
     },[request,server])
     const syncKey='kagenime.sync.'+server+'/'+uid
     const [syncId,setSyncId]=useState('')
-    const syncEnabled=!!identity && syncId===syncKey
+    const syncEnabled=!!server && !!identity && syncId===syncKey
     function enableSync(value:boolean) {
         if(value)localStorage.setItem(syncKey,'yes')
         else localStorage.removeItem(syncKey)
@@ -104,15 +102,6 @@ function useAccount() {
         bindSync(syncEnabled ? {user:{id:server+'/'+uid}, request} : null)
         return ()=>bindSync(null)
     },[syncEnabled,server,uid,request])
-    function configure(value:string) {
-        if(identity) throw Error('Keluar terlebih dahulu sebelum mengganti server')
-        const url=new URL(value.trim())
-        if(url.protocol!=='https:' || url.pathname!=='/' || url.username || url.password || url.search || url.hash)
-            throw Error('Gunakan alamat HTTPS tanpa path')
-        localStorage.setItem(serverKey,url.origin)
-        setServer(url.origin)
-        setError('')
-    }
     async function login() {
         setLoading(true); setError('')
         try {
@@ -165,7 +154,7 @@ function useAccount() {
     }
     return {social,admin:identity?.admin===true,user:{uid,displayName:prefs.nickname,email:null as string|null,photoURL:prefs.avatar,metadata:{creationTime:identity?.created}},
         avatar:prefs.avatar,banner:prefs.banner||asset('banner',DEFAULT_BANNER_URL),profileCardBackground:asset('profile_card_bg',null),
-        prefs,update,server,configure,syncEnabled,enableSync,loggedIn:!!identity,login,logout,isLoading,error,request,
+        prefs,update,server,syncEnabled,enableSync,loggedIn:!!identity,login,logout,isLoading,error,request,
         updateName:(name:string)=>update({nickname:name}),updateAvatar:(avatar:string)=>update({avatar:resolveStaticAssetUrl(avatar)||avatar}),
         updateBanner:(path:string)=>writeAsset('banner',path),updateProfileCardBackground:(path:string)=>writeAsset('profile_card_bg',path)}
 }

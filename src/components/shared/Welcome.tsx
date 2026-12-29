@@ -1,71 +1,116 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { ArrowDown, ChevronRight, Play, UsersRound, BookOpen } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ChevronUp, Play, BookOpen, UsersRound, CloudOff, ShieldCheck, Mail, ChevronDown, Globe2, AlertCircle } from 'lucide-react'
 import {translate} from '../../utils/language'
 import { useAuth } from '../../context/AuthContext'
 import { androidCall, tauriAndroid } from '../../platform/tauri/android'
 
 function GoogleButton({en}:{en:boolean}){
-    const {isLoading,login,server}=useAuth()
-    return <button type="button" className="kg-google" disabled={isLoading||!server} onClick={()=>void login()}>
+    const {isLoading,login}=useAuth()
+    return <button type="button" className="kg-google" disabled={isLoading} onClick={()=>void login()}>
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden><path fill="#4285f4" d="M22.6 12.3c0-.8-.1-1.6-.2-2.3H12v4.3h6c-.3 1.3-1 2.4-2.2 3.2l3.6 2.8c2-1.9 3.2-4.6 3.2-8"/><path fill="#34a853" d="M12 23c3 0 5.5-1 7.4-2.7l-3.6-2.8c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.6L2 16.8C3.8 20.5 7.6 23 12 23"/><path fill="#fbbc05" d="M5.7 14a6.6 6.6 0 0 1 0-4L2 7.2a11 11 0 0 0 0 9.6Z"/><path fill="#ea4335" d="M12 5.4c1.7 0 3.2.6 4.3 1.7l3.2-3.2A10.7 10.7 0 0 0 12 1C7.6 1 3.8 3.5 2 7.2L5.7 10c.9-2.6 3.4-4.6 6.3-4.6"/></svg>
         {isLoading?(en?'Connecting…':'Menghubungkan…'):(en?'Continue with Google':'Lanjutkan dengan Google')}</button>
 }
 
+function Mark(){
+    return <div className="kg-mark" aria-hidden="true">
+        <i/><img src="/kagenime.webp" alt="" width="106" height="106"/>
+    </div>
+}
+
 export function Welcome({children}:{children:ReactNode}){
-    const {server,configure,loggedIn,isLoading,error,user}=useAuth()
-    const [origin,setOrigin]=useState(server)
-    const [invalid,setInvalid]=useState('')
+    const {loggedIn,error,user}=useAuth()
+    const container=useRef<HTMLElement>(null)
+    const [step,setStep]=useState(0)
     const [lang,setLang]=useState(()=>localStorage.getItem('kagenime.lang')||(navigator.language.startsWith('id')?'id':'en'))
+    const en=lang==='en'
+    const go=(index:number)=>{
+        const el=container.current?.querySelectorAll<HTMLElement>('.kg-slide')[index]
+        if(el)el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    }
     useEffect(()=>{
         if(loggedIn||!tauriAndroid())return
-        function minimize(){void androidCall('minimize').catch(()=>{})}
-        window.addEventListener('yorumi-native-back',minimize)
-        return ()=>window.removeEventListener('yorumi-native-back',minimize)
+        const track=container.current
+        if(!track)return
+        setStep(0)
+        setLang(localStorage.getItem('kagenime.lang')||(navigator.language.startsWith('id')?'id':'en'))
+        const slides=Array.from(track.querySelectorAll<HTMLElement>('.kg-slide'))
+        function current(){
+            if(!track)return 0
+            const middle=track.scrollTop+track.clientHeight/2
+            return Math.max(0,slides.findIndex(el=>el.offsetTop+el.offsetHeight>middle))
+        }
+        function move(){setStep(current())}
+        function back(){
+            const at=current()
+            if(at)go(at-1)
+            else void androidCall('minimize').catch(()=>{})
+        }
+        track.addEventListener('scroll',move,{passive:true})
+        window.addEventListener('yorumi-native-back',back)
+        return ()=>{
+            track.removeEventListener('scroll',move)
+            window.removeEventListener('yorumi-native-back',back)
+        }
     },[loggedIn])
     if(!tauriAndroid()||loggedIn)return <section key={user.uid} style={{display:'contents'}}>{children}</section>
-    const en=lang==='en'
-    return <main className="kg-welcome" data-verbatim>
-        <div className="kg-welcome-inner">
-            <header><img src="/kagenime.webp" alt="" width="38" height="38"/> Kagenime
-                <select aria-label="Language" value={lang} onChange={e=>{
-                    setLang(e.target.value)
-                    localStorage.setItem('kagenime.lang',e.target.value)
-                    window.dispatchEvent(new Event('kagenime-language'))
-                }}><option value="id">ID</option><option value="en">EN</option></select>
-            </header>
-            <section className="kg-slide kg-first">
-                <div><Play fill="currentColor" size={24}/><small>01 / 03</small></div>
-                <h1>{en?'Find your next favorite anime':'Temukan anime favoritmu'}</h1>
-                <p>{en?'Choose a show, set your quality and pick up where you stopped':'Pilih tontonan, atur kualitas dan lanjutkan dari menit terakhir'}</p>
-            </section>
-            <section className="kg-slide kg-second">
-                <div><BookOpen size={25}/><small>02 / 03</small></div>
-                <h2>{en?'One library for every story':'Satu koleksi untuk semua cerita'}</h2>
-                <p>{en?'Save manga, novels and episodes for offline reading and watching':'Simpan manga, novel dan episode untuk dinikmati tanpa internet'}</p>
-            </section>
-            <button className="kg-scroll" onClick={()=>document.getElementById('kg-sign-in')?.scrollIntoView({behavior:'smooth',block:'end'})}>
-                <ArrowDown size={17}/>{en?'Swipe up to continue':'Geser ke atas untuk melanjutkan'}
-            </button>
-            <section className="kg-slide kg-third">
-                <div><UsersRound size={26}/><small>03 / 03</small></div>
-                <h2>{en?'Meet other fans':'Temukan teman baru'}</h2>
-                <p>{en?'Comment on episodes, join a clan and level up as you watch':'Bahas episode, gabung clan dan naik level sambil menonton'}</p>
-            </section>
-            <footer id="kg-sign-in">
-                <h2>{en?'Welcome to Kagenime':'Selamat datang di Kagenime'}</h2>
-                <p>{en?'Sign in with Google to continue':'Masuk dengan Google untuk melanjutkan'}</p>
-                {(!import.meta.env.VITE_KAGENIME_API||error)&&<details className="kg-connect" open={!server}>
-                    <summary>{en?'Account service':'Layanan akun'}</summary>
-                    <p>{en?'Use the trusted Kagenime HTTPS address':'Gunakan alamat HTTPS Kagenime tepercaya'}</p>
-                    <div><input aria-label="HTTPS" type="url" placeholder="https://" value={origin} onChange={e=>setOrigin(e.target.value)}/>
-                        <button aria-label={en?'Save':'Simpan'} disabled={isLoading} onClick={()=>{
-                            try{configure(origin);setInvalid('')}
-                            catch{setInvalid(en?'Enter a valid HTTPS address':'Masukkan alamat HTTPS yang valid')}
-                        }}><ChevronRight/></button></div>
-                </details>}
-                {(invalid||error)&&<p role="alert">{invalid||translate(error,lang)}</p>}
+    const labels=en?['Welcome','About the app','Sign in']:['Sambutan','Tentang aplikasi','Masuk']
+    const next=(to:number)=><button className="kg-scroll" onClick={()=>go(to)}>
+        <ChevronUp size={20}/>{en?'Swipe up':'Geser ke atas'}
+    </button>
+    const info=[
+        {Icon:ShieldCheck,title:en?'Independent app':'Aplikasi independen',body:en?'Kagenime is a community project and is not affiliated with studios or publishers':'Kagenime dikembangkan oleh komunitas tanpa afiliasi dengan studio atau penerbit'},
+        {Icon:CloudOff,title:en?'Where titles come from':'Sumber tayangan',body:en?'Titles come from third-party sources and may change at any time':'Tayangan dan bacaan berasal dari pihak ketiga dan bisa berubah sewaktu-waktu'},
+        {Icon:Mail,title:en?'Report a problem':'Laporkan masalah',body:en?'For content or copyright concerns, contact':'Untuk kendala konten atau hak cipta, hubungi'}
+    ]
+    return <main className="kg-welcome" ref={container} data-verbatim lang={lang}>
+        <button className="kg-lang" aria-label={en?'Switch to Indonesian':'Ganti ke bahasa Inggris'} onClick={()=>{
+            const value=en?'id':'en'
+            setLang(value)
+            localStorage.setItem('kagenime.lang',value)
+            window.dispatchEvent(new Event('kagenime-language'))
+        }}><Globe2 size={15}/>{en?'EN':'ID'}</button>
+        {step>0&&<button className="kg-welcome-back" aria-label={en?'Previous slide':'Slide sebelumnya'} onClick={()=>go(step-1)}><ChevronDown size={19}/></button>}
+        <nav className="kg-steps" aria-label={en?'Introduction':'Pengenalan'}>
+            {labels.map((title,i)=><button key={i} aria-label={title} aria-current={step===i?'step':undefined} onClick={()=>go(i)}><i/></button>)}
+        </nav>
+        <section className="kg-slide kg-first" aria-label={labels[0]}>
+            <div className="kg-hero">
+                <Mark/>
+                <p>{en?'Welcome to':'Selamat datang di'}</p>
+                <h1>Kage<span>nime</span></h1>
+                <p>{en?'Watch anime, read manga and share the moments you love':'Nonton anime, baca manga, dan ceritakan momen favoritmu'}</p>
+                <div className="kg-genres">
+                    <span><Play size={13} fill="currentColor"/>Anime</span>
+                    <span><BookOpen size={14}/>Manga</span>
+                    <span><UsersRound size={15}/>{en?'Community':'Komunitas'}</span>
+                </div>
+            </div>
+            {next(1)}
+        </section>
+        <section className="kg-slide kg-second" aria-label={labels[1]}>
+            <div className="kg-explainer">
+                <div className="kg-kicker">{en?'About Kagenime':'Tentang Kagenime'}</div>
+                <h2>{en?'Before you start':'Sebelum mulai'}</h2>
+                <div className="kg-notices">
+                    {info.map(({Icon,title,body},index)=><article key={index}>
+                        <div><Icon size={19}/></div>
+                        <div><h3>{title}</h3><p>{body}{index===2&&<> <button className="kg-contact" onClick={()=>void androidCall('contactAdmin').catch(()=>location.href='mailto:kagenimeofficial@gmail.com')}>kagenimeofficial@gmail.com</button></>}</p></div>
+                    </article>)}
+                </div>
+            </div>
+            {next(2)}
+        </section>
+        <section className="kg-slide kg-third" id="kg-sign-in" aria-label={labels[2]}>
+            <div className="kg-hero">
+                <Mark/>
+                <h2>{en?'Ready to watch?':'Siap mulai nonton?'}</h2>
+                <p>{en?'Choose a Google account to save your profile and preferences':'Pilih akun Google untuk menyimpan profil dan pengaturanmu'}</p>
+            </div>
+            <footer>
+                {error&&<div role="alert"><AlertCircle size={17}/><span>{translate(error,lang)}</span></div>}
                 <GoogleButton en={en}/>
+                <small>{en?'New to Kagenime? Your profile is created automatically when you sign in':'Baru di Kagenime? Profil otomatis dibuat saat kamu masuk pertama kali'}</small>
             </footer>
-        </div>
+        </section>
     </main>
 }

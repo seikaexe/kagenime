@@ -30,7 +30,7 @@ source_paths:
 
 ## Profiles
 
-- `src/context/AuthContext.tsx` owns local and Google-authenticated preferences
+- `src/context/AuthContext.tsx` restores encrypted device profiles or community sessions and handles sign-out at the bottom of Settings
 - `community/server.mjs` persists profiles, sessions, private libraries and social data in SQLite, independently of the content API
 - Search and chat expose only public profile fields. Never return another user’s private history or credentials
 - Chat is direct between devices. See [[decisions/2026-12-29 - Device chat]] for the separation of signaling and message storage

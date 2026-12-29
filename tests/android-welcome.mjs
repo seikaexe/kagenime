@@ -16,11 +16,11 @@ const {outputFiles}=await build({
         import {AuthProvider} from './src/context/AuthContext'
         import {Welcome} from './src/components/shared/Welcome'
         import {SocialPanel} from './src/components/shared/SocialPanel'
-        import Settings from './src/components/shared/KageSettings'
+        import Settings, {LogoutButton} from './src/components/shared/KageSettings'
         import {installTextPolicy} from './src/utils/displayText'
         installTextPolicy(document.body)
         createRoot(document.getElementById('root')).render(
-            <HashRouter><AuthProvider><Welcome><Settings/><SocialPanel/></Welcome></AuthProvider></HashRouter>
+            <HashRouter><AuthProvider><Welcome><Settings/><LogoutButton/><SocialPanel/></Welcome></AuthProvider></HashRouter>
         )
     `,resolveDir:process.cwd(),loader:'tsx'},
     define:{'import.meta.env':'{}','process.env.NODE_ENV':'"production"'},
@@ -58,6 +58,7 @@ try{
     await page.exposeFunction('nativeTest',async({method,args})=>{
         if(method==='accountState')return token?request('me'):{}
         if(method==='accountLogin'){
+            assert.equal(args.server,'')
             if(!attempt++)throw Error('Login dibatalkan')
             const verified=login({sub:'test',name:'Kage',email_verified:true,email:'kagenimeofficial@gmail.com'})
             token=verified.token
@@ -83,16 +84,36 @@ try{
     await page.waitForSelector('.kg-google')
     assert.equal(await page.$$eval('.kg-slide',els=>els.length),3)
     assert.equal(await page.$('.kg-settings'),null)
-    assert(await page.$eval('.kg-google',el=>el.disabled&&el.getBoundingClientRect().top>innerHeight))
-    await page.screenshot({path:'snapshots/welcome.png'})
-    await page.click('.kg-scroll')
-    await page.waitForFunction(()=>document.querySelector('.kg-google').getBoundingClientRect().bottom<=innerHeight)
-    await page.type('.kg-connect input','https://accounts.example.test')
-    await page.click('.kg-connect button')
     await page.waitForSelector('.kg-google:enabled')
+    assert.equal(await page.$('input[type=url],.kg-connect'),null)
+    assert(await page.$eval('.kg-google',el=>el.getBoundingClientRect().top>=innerHeight*2))
+    await page.screenshot({path:'snapshots/welcome.png'})
+    async function at(index){
+        await page.waitForFunction(i=>Math.abs(document.querySelectorAll('.kg-slide')[i].getBoundingClientRect().top)<2,{},index)
+        assert(await page.evaluate(()=>document.querySelector('.kg-welcome').scrollWidth<=innerWidth))
+    }
+    async function swipe(){
+        const finger=await page.touchscreen.touchStart(180,670)
+        for(const y of [600,520,410,335,251,150]){
+            await finger.move(180,y)
+            await new Promise(r=>setTimeout(r,42))
+        }
+        await finger.end()
+    }
+    await swipe()
+    await at(1)
+    await page.screenshot({path:'snapshots/information.png'})
+    await swipe()
+    await at(2)
+    await page.screenshot({path:'snapshots/login.png'})
+    await page.evaluate(()=>window.dispatchEvent(new Event('yorumi-native-back')))
+    await at(1)
+    await page.click('.kg-second .kg-scroll')
+    await at(2)
     await page.click('.kg-google')
     await page.waitForSelector('[role=alert]')
     assert.equal(await page.$('.kg-settings'),null)
+    await at(2)
     await page.click('.kg-google')
     await page.waitForSelector('.kg-settings .kg-admin')
     assert.equal(await page.$('.kg-google'),null)
@@ -117,7 +138,10 @@ try{
     await page.screenshot({path:'snapshots/profile.png'})
     await page.keyboard.press('Escape')
     await page.waitForSelector('.kg-panel',{hidden:true})
-    await page.click('button[aria-label="Sign out"]')
+    await page.$eval('.kg-logout',b=>b.scrollIntoView({block:'end'}))
+    assert(await page.$eval('.kg-logout',b=>!b.nextElementSibling && getComputedStyle(b).backgroundColor==='rgb(203, 38, 63)'))
+    await page.screenshot({path:'snapshots/logout.png'})
+    await page.click('.kg-logout')
     await page.waitForSelector('.kg-welcome')
     assert.equal(await page.$('.kg-settings'),null)
     console.log('PASS: mobile onboarding, cancellation, profile banner, language, playback persistence, admin role, stats, logout')

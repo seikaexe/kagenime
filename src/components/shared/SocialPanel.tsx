@@ -94,7 +94,7 @@ function readTitles(keys:string[]){
     })
 }
 function MemberProfile({target,close}:{target:string,close:()=>void}){
-    const {user,social}=useAuth()
+    const {user,social,prefs,server,admin}=useAuth()
     const navigate=useNavigate()
     const self=target===user.uid
     const [profile,setProfile]=useState<Profile>()
@@ -102,6 +102,12 @@ function MemberProfile({target,close}:{target:string,close:()=>void}){
     const [tab,select]=useState<'comments'|'favorites'|'history'>('comments')
     const [busy,setBusy]=useState(false)
     async function load(op?:string){
+        if(!server&&self){
+            const minutes=Math.floor(storage.getAnimeWatchTimeTotalSeconds()/60)
+            setProfile({...prefs,uid:user.uid,admin,hidden:false,created:user.metadata.creationTime||new Date().toISOString(),
+                comments:[],total:0,minutes,xp:minutes*10,level:1+Math.floor(minutes/10)})
+            return
+        }
         setBusy(true);say('')
         try{setProfile(await social<Profile>({action:op?'friend':'profile',target,op}))}
         catch(e){say((e as Error).message)}
@@ -191,7 +197,7 @@ function Directory({action}:{action:'friends'|'ranking'|'clans'}){
 }
 const labels={profile:'Profil',ranking:'Leaderboard EXP',friends:'Teman',clans:'Clan',comments:'Komentar'}
 export function SocialPanel(){
-    const {loggedIn}=useAuth()
+    const {loggedIn,server,user}=useAuth()
     const [stack,push]=useState<View[]>([])
     const view=stack[stack.length-1]
     const back=()=>push(s=>s.slice(0,-1))
@@ -217,7 +223,7 @@ export function SocialPanel(){
     return createPortal(<section className="kg-panel" role="dialog" aria-modal="true" aria-label={labels[view.action]} key={JSON.stringify(view)}>
         <header><button aria-label="Kembali" onClick={back}><ArrowLeft size={22}/></button>{labels[view.action]}</header>
         <div className="kg-body">
-            {view.action==='profile'?<MemberProfile target={view.target} close={()=>push([])}/>:view.action==='comments'?<Thread view={view}/>:<Directory action={view.action}/>}
+            {!server&&!(view.action==='profile'&&view.target===user.uid)?<p>Layanan komunitas belum terhubung</p>:view.action==='profile'?<MemberProfile target={view.target} close={()=>push([])}/>:view.action==='comments'?<Thread view={view}/>:<Directory action={view.action}/>}
         </div>
     </section>,document.body)
 }

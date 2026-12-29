@@ -155,4 +155,12 @@ jobs:
           merge-multiple: true
           path: inputs
       - name: Verify AAB, install both APKs and exercise bundle splits on Android 15
+        env:
+          KAGE_TEST_WELCOME: '1'
         run: bash scripts/ci-android-test.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Android-onboarding
+          path: onboarding/*.png
+          retention-days: 3

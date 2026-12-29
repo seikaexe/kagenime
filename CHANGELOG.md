@@ -4,7 +4,8 @@
 
 ### Kagenime 1.0.0 for Android
 
-- Require Google sign-in after three welcome panels, keep short offline access for a verified session and support English and Indonesian controls
+- Swipe up twice to open Android's Google account picker from the third screen, with no address fields or manual setup in the app
+- Keep a device profile under Android Keystore when there is no community service. Use the red Logout button at the bottom of Settings to switch accounts
 - Add private profiles, gallery banners, social and player preferences, activity EXP, clans, friends and episode discussions
 - Replace the stored chat feed with direct WebRTC delivery and per-account IndexedDB history
 

@@ -1,5 +1,5 @@
 import { androidCall,tauriAndroid } from '../platform/tauri/android'
-import KageSettings, {ContactAdmin} from '../components/shared/KageSettings'
+import KageSettings, {ContactAdmin,LogoutButton} from '../components/shared/KageSettings'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -1030,7 +1030,7 @@ export function DataStoragePage() {
     const { downloads: lnDownloads } = useLNDownloads();
     const [storageEstimate, setStorageEstimate] = useState<{ usage: number; quota: number } | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
-    const {loggedIn, syncEnabled, enableSync} = useAuth();
+    const {loggedIn, syncEnabled, enableSync, server} = useAuth();
     const [syncingNow, setSyncingNow] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     useEffect(() => {
@@ -1136,9 +1136,9 @@ export function DataStoragePage() {
                 <section className="rounded-2xl border border-white/10 bg-[#17151f] p-4">
                     <h3 className="text-sm font-semibold text-white">Sinkronisasi Kagenime</h3>
                     <p className="my-3 text-sm text-zinc-300">
-                        {loggedIn ? 'Simpan koleksi, favorit, dan riwayat di server akun Google yang terhubung' : 'Masuk untuk menyinkronkan koleksi'}
+                        {!server ? 'Koleksi tersimpan di perangkat ini' : loggedIn ? 'Simpan koleksi, favorit, dan riwayat di server akun Google yang terhubung' : 'Masuk untuk menyinkronkan koleksi'}
                     </p>
-                    {loggedIn && <label className="flex items-center gap-3 text-sm">
+                    {server && loggedIn && <label className="flex items-center gap-3 text-sm">
                         <input type="checkbox" checked={syncEnabled} onChange={e=>enableSync(e.target.checked)} />
                         Sinkronisasi otomatis
                     </label>}
@@ -1420,6 +1420,7 @@ export function SettingsPage() {
                         Check for new episodes now
                     </button>
                 </div>
+                <LogoutButton/>
             </div>
         </MenuPageShell>
     );

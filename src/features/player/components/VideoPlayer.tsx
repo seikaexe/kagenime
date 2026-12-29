@@ -307,7 +307,7 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         };
     }, [props.animeTitle, props.episodeNumber, props.episodeTitle, props.animeImage]);
 
-    const {prefs:{quality:preferredQuality,brightness,volume,intro},loggedIn,social}=useAuth()
+    const {prefs:{quality:preferredQuality,brightness,volume,intro},loggedIn,social,server:accountService}=useAuth()
     const skipTimestamps=useMemo<SkipTimestamp[]>(()=>{
         if(!intro||skipTimestampsLoading||suppliedSkips.some(ts=>ts.skipType==='intro'))return suppliedSkips
         return [...suppliedSkips,{start:0,end:intro,type:'op',episode:props.episodeNumber||1,skipType:'intro'}]
@@ -867,7 +867,7 @@ export default function VideoPlayer(props: VideoPlayerProps) {
     },[volume,resolvedStreamUrl,shouldUseNativeVideo])
     useEffect(()=>{
         const video=videoRef.current
-        if(!loggedIn||!video||!resolvedStreamUrl||!props.animeId)return
+        if(!accountService||!loggedIn||!video||!resolvedStreamUrl||!props.animeId)return
         let last=-1,started=false
         function sample(){
             if(!video||video.paused||video.seeking||video.ended||video.readyState<2||isIncognitoMode()||video.currentTime===last){
@@ -883,7 +883,7 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         video.addEventListener('playing',sample)
         const timer=setInterval(sample,15000)
         return ()=>{clearInterval(timer);video.removeEventListener('pause',stop);video.removeEventListener('playing',sample)}
-    },[loggedIn,social,resolvedStreamUrl,props.animeId,episodeSession])
+    },[accountService,loggedIn,social,resolvedStreamUrl,props.animeId,episodeSession])
     const runAutoSkipCheck = useCallback((video: HTMLVideoElement) => {
         if (!autoSkipEnabled || skipTimestamps.length === 0) return;
         if (video.paused || video.ended) return;

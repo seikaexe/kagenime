@@ -1,6 +1,6 @@
 # Kagenime 1.0.0 untuk Android
 
-Kagenime memakai React, Tauri dan Rust untuk katalog, player, unduhan, pembaca manga serta novel. Login Google diperlukan saat pemasangan pertama. Setelah sesi berhasil diverifikasi, profil terenkripsi dapat dipulihkan selama 24 jam jika jaringan terputus. Ketersediaan streaming dan chapter bergantung pada sumber yang dipilih
+Kagenime memakai React, Tauri dan Rust untuk katalog, player, unduhan, pembaca manga serta novel. Login Google diperlukan saat pemasangan pertama. Mode perangkat menyimpan sesi lokal hingga 30 hari. Mode komunitas dapat memulihkan profil terenkripsi selama 24 jam saat layanan tidak terjangkau. Ketersediaan streaming dan chapter bergantung pada sumber yang dipilih
 
 ## Memasang aplikasi
 
@@ -17,7 +17,9 @@ Kagenime memakai React, Tauri dan Rust untuk katalog, player, unduhan, pembaca m
 
 ## Masuk dan memakai aplikasi
 
-Geser ke atas melewati dua panel pengenalan awal dan satu panel komunitas. Pilih ID atau EN. Jika alamat layanan belum disetel di build, masukkan origin HTTPS tepercaya di panel terakhir dan ketuk panah sebelum menekan tombol Google. Tidak ada tombol login di pengaturan. Keluar dari akun mengembalikan layar ini
+Pilih ID atau EN. Geser ke atas dua kali untuk berpindah dari sambutan ke informasi lalu masuk. Di bagian bawah layar ketiga, ketuk **Lanjutkan dengan Google** lalu pilih akun Android. Pengguna tidak perlu mengisi alamat apa pun. Untuk berganti akun, buka Pengaturan lalu ketuk **Logout** berwarna merah di bagian paling bawah
+
+Secara bawaan, profil dan preferensi akun disimpan di perangkat. Fitur lintas perangkat seperti komentar, profil publik, peringkat, clan, teman dan koordinasi koneksi chat memerlukan build dengan layanan komunitas. Dokumen ini menandai pengaturan layanan tersebut sebagai opsional
 
 - Tekan foto profil atau pilih Banner 16:9 di Pengaturan Kagenime. Pilih JPG, PNG atau WebP hingga 8 MB. Aplikasi memotong dari tengah lalu mengompres foto ke 128 × 128 dan banner ke 640 × 360
 - Simpan nickname 1–30 karakter dan username 3–24 karakter dengan huruf kecil, angka dan garis bawah. Atur warna nama, bingkai dan latar
@@ -36,7 +38,7 @@ Gunakan satu proses untuk layanan akun. Maksimum 64 perangkat aktif dan 3 perang
 ## Menyiapkan Google OAuth
 
 1. Buka [Google Auth Platform](https://console.cloud.google.com/auth/overview) pada proyek milik pengelola. Atur branding, audiens dan pengguna penguji jika aplikasi masih dalam tahap pengujian
-2. Buat klien **Web application** untuk audience server. Simpan Client ID publik yang berakhiran `.apps.googleusercontent.com` di variabel server `GOOGLE_WEB_CLIENT_ID`. Tidak perlu mengirim client secret ke ponsel
+2. Untuk mode perangkat, kosongkan `VITE_KAGENIME_API`. Aplikasi menggunakan Google Play services untuk meminta akses ke identitas, email dan profil. Token akses hanya digunakan di memori untuk membaca profil terverifikasi dari [Google UserInfo](https://developers.google.com/identity/openid-connect/openid-connect). Android Keystore melindungi sesi lokal dan profil per akun. Logout menghapus sesi, tanpa menghapus akun Google dari ponsel
 3. Buat klien **Android** di proyek Google yang sama untuk setiap pasangan ID paket dan SHA-1 sertifikat APK. Lihat sidik jari dengan perintah berikut
 
 ```sh
@@ -45,11 +47,15 @@ Gunakan satu proses untuk layanan akun. Maksimum 64 perangkat aktif dan 3 perang
 ```
 
 4. Bila Play App Signing digunakan, daftarkan SHA-1 sertifikat aplikasi dari Play Console untuk pemasangan melalui Play. Sertifikat upload dapat berbeda. Sertifikat Debug pada runner sementara juga dapat berubah di setiap build
-5. Di GitHub buka Settings → Secrets and variables → Actions → Variables dan isi VITE_KAGENIME_API dengan origin HTTPS layanan akun lalu jalankan ulang build. Alternatifnya, isi origin pada pengenalan di aplikasi. Ketuk **Lanjutkan dengan Google**. Login pertama membuat akun, login selanjutnya memakai akun dengan Google sub yang sama
+5. Instal APK dan pilih akun pada layar ketiga. Untuk rilis langsung dari proyek ini, paketnya `com.kagenime.app` dan SHA-1 sertifikat rilis `55:88:83:5A:FB:8E:22:2F:C5:86:86:E0:1C:D6:D6:75:2A:ED:F2:AD`
 
-Android menggunakan Credential Manager. Server memvalidasi ID token Google, audience, verifikasi email dan nonce sekali pakai yang berlaku tiga menit. Token sesi disimpan terenkripsi memakai Android Keystore. Server menyimpan digest sesi selama maksimal 30 hari. Logout menghapus sesi lokal dan meminta pencabutan di server. Jika koneksi putus, sesi di server dapat tetap berlaku hingga kedaluwarsa
+## Mode komunitas opsional
 
-## Menjalankan server akun dan sosial
+Buat klien **Web application** pada proyek OAuth yang sama dan isi `GOOGLE_WEB_CLIENT_ID` hanya di layanan komunitas. Di GitHub buka Settings → Secrets and variables → Actions → Variables dan isi `VITE_KAGENIME_API` dengan origin HTTPS layanan akun lalu buat ulang APK
+
+Pada mode ini, Android menggunakan Credential Manager. Server memvalidasi ID token Google, audience, verifikasi email dan nonce sekali pakai yang berlaku tiga menit. Token sesi disimpan terenkripsi memakai Android Keystore. Server menyimpan digest sesi selama maksimal 30 hari. Logout menghapus sesi lokal dan meminta pencabutan di server. Jika koneksi putus, sesi di server dapat tetap berlaku hingga kedaluwarsa
+
+### Menjalankan server akun dan sosial
 
 Gunakan Node.js 22.13 atau lebih baru yang mendukung node:sqlite. Jalankan satu proses dengan direktori data privat dan persisten. Pasang dependensi sekali dan simpan lockfile hasil instalasi di lingkungan deployment
 
@@ -80,7 +86,7 @@ chat.example.org {
 
 Gunakan HTTPS dengan sertifikat valid, tanpa prefiks path dan tanpa redirect. Biarkan reverse proxy menunggu respons minimal 35 detik. Jangan simpan header Authorization dalam log. Gunakan backup konsisten SQLite termasuk WAL. Hindari disk sementara dan replika tambahan karena informasi koneksi antarpeserta berada di memori satu proses
 
-Masukkan origin server di aplikasi atau tentukan `VITE_KAGENIME_API` sebelum build. Jangan menaruh password, client secret atau kredensial server pada variabel VITE. Tanpa layanan akun dan klien Google yang terdaftar, login pertama belum dapat dilakukan
+Alamat layanan diatur saat kompilasi. Jangan menaruh password, client secret atau kredensial server pada variabel VITE. Aplikasi dengan layanan yang sudah ditentukan memerlukan koneksi ke layanan tersebut saat masuk
 
 ## Verifikasi dua perangkat
 

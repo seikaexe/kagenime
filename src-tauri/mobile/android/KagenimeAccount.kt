@@ -16,7 +16,11 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import okhttp3.HttpUrl.Companion.toHttpUrl
+import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import org.json.JSONObject
 import java.security.KeyStore
 import java.util.concurrent.TimeUnit
@@ -27,7 +31,7 @@ import javax.crypto.spec.GCMParameterSpec
 
 // Only the origin-checked top-level Tauri document can invoke these operations.
 // Google ID tokens and bearer sessions never enter WebView storage or JS responses.
-internal class KagenimeAccount(private val host: Activity) {
+internal class KagenimeAccount(private val host: Activity, private val google: DeviceGoogle) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val prefs = host.getSharedPreferences("kagenime.session.v1", Context.MODE_PRIVATE)
     private val http = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
@@ -97,13 +101,69 @@ internal class KagenimeAccount(private val host: Activity) {
                 JSONObject(response.body?.string() ?: "{}")
             }
         }
+    // Local sessions are separate from both the server namespace and synced collections.
+    private val localKey = "device.google.session"
+    private fun deviceState(): JSONObject {
+        val state = read(localKey)?.let { JSONObject(it) } ?: return JSONObject()
+        if (state.optLong("until") <= System.currentTimeMillis()) {
+            forget(localKey)
+            return JSONObject()
+        }
+        val uid = state.getString("uid")
+        val account = read("device.profile." + uid)?.let { JSONObject(it) } ?: return JSONObject()
+        return JSONObject().put("account", account)
+    }
+
+    private suspend fun deviceAction(method: String, call: NativeModule.PluginCall): JSONObject {
+        return when (method) {
+            "accountLogin" -> {
+                val info = google.profile(http)
+                val hash = MessageDigest.getInstance("SHA-256").digest(("kagenime:" + info.getString("sub")).toByteArray())
+                val uid = hash.joinToString("") { "%02x".format(it) }.take(32)
+                val profileKey = "device.profile." + uid
+                val created = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
+                    timeZone = TimeZone.getTimeZone("UTC")
+                }.format(Date())
+                val account = read(profileKey)?.let { JSONObject(it) } ?: run {
+                    val photo = info.optString("picture").takeIf { it.startsWith("https://lh3.googleusercontent.com/") }
+                    val profile = JSONObject()
+                        .put("nickname", info.optString("name").trim().ifEmpty { "Kagenime" }.take(30))
+                        .put("username", "kage_" + uid.take(12))
+                        .put("avatar", photo ?: "/cid.webp")
+                    JSONObject().put("uid", uid).put("created", created).put("profile", profile)
+                }
+                account.put("admin", info.getString("email").equals("kagenimeofficial@gmail.com", ignoreCase = true))
+                save(profileKey, account.toString())
+                save(localKey, JSONObject().put("uid", uid).put("until", System.currentTimeMillis() + 30L * 86400000L).toString())
+                JSONObject().put("account", account)
+            }
+            "accountState" -> deviceState()
+            "accountProfile" -> {
+                val state = deviceState()
+                val account = state.optJSONObject("account") ?: throw Notice("Sesi berakhir, masuk kembali")
+                val profile = call.getObject("profile") ?: throw Notice("Profil tidak valid")
+                if (profile.toString().length > 256000) throw Notice("Pilih gambar yang lebih kecil")
+                account.put("profile", profile)
+                save("device.profile." + account.getString("uid"), account.toString())
+                state
+            }
+            "accountLogout" -> {
+                check(prefs.edit().remove(localKey).commit())
+                runCatching { credentials.clearCredentialState(ClearCredentialStateRequest()) }
+                JSONObject().put("revoked", true)
+            }
+            else -> throw Notice("Layanan komunitas belum terhubung")
+        }
+    }
+
     internal fun runAction(method: String, call: NativeModule.PluginCall) {
         scope.launch {
             try {
-                val url = call.getString("server", "").toHttpUrl()
-                if (!url.isHttps || url.username.isNotEmpty() || url.password.isNotEmpty() ||
-                    url.query != null || url.fragment != null || url.encodedPath != "/") throw Notice("Alamat server HTTPS tidak valid")
-                val origin = url.toString().trimEnd('/')
+                val origin = ACCOUNT_ORIGIN
+                if (origin.isEmpty()) {
+                    call.resolve(deviceAction(method, call))
+                    return@launch
+                }
                 val token = read(origin)
                 val result = when (method) {
                     "accountLogin" -> {
@@ -144,6 +204,8 @@ internal class KagenimeAccount(private val host: Activity) {
                 call.resolve(result)
             } catch (e: GetCredentialCancellationException) {
                 call.reject("Login dibatalkan")
+            } catch (e: DeviceGoogle.Failure) {
+                call.reject(e.message)
             } catch (e: Notice) {
                 call.reject(e.message)
             } catch (e: CancellationException) {
