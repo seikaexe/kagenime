@@ -18,6 +18,8 @@ The shared Java sources live under android/app/src/main/java/com/kagenime/app. T
 
 The Android templates contain ReaderTranslation.kt for OCR, language identification and Indonesian translation. EpisodeAds.kt checks UMP consent, loads only on request and returns a completion flag. The debug package has its own OAuth registration and Google sample ad IDs. Release serving stays disabled until both ad IDs are present at sync time
 
+Keep the WorkDatabase and WorkDatabase_Impl reflection entry points from src-tauri/mobile/room-rules.pro when optimizing the release build. An install can succeed while WorkManager initialization fails before MainActivity starts
+
 CI checks the four ABIs, prints the public Debug certificate fingerprint, verifies 16 KiB alignment and starts the installed variants and bundle splits on API 35. Release signing materials stay outside CI
 
 Both Android variants ship via Tauri. `scripts/prepare-tauri-android.mjs` prepares Android resources and copies native templates. Keep the Java source path, WebView channel and native adapters in sync

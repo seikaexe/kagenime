@@ -20,6 +20,7 @@
 - Apply profile colors, photos, borders, backgrounds, default quality and automatic intro skipping
 - Build debug APK, release APK and release AAB, then sign release files outside CI
 - Validate 16 KiB native library alignment, offline media paths and Android 15 installation via CI
+- Preserve WorkManager Room database constructors during release optimization so AndroidX Startup can initialize before the first activity
 - Keep the earlier upstream release history below
 
 ## [5.1.1] - 2026-12-19

@@ -92,6 +92,10 @@ if (!manifest.includes('DownloadNotificationService')) {
 }
 const gradle = app + '/build.gradle.kts';
 const build = read(gradle);
+// WorkManager (from Mobile Ads) uses Room reflection before MainActivity starts.
+// Preserve the generated implementation and its constructor under R8 full mode.
+const roomRules='kagenime-room-rules.txt';
+copyFileSync('src-tauri/mobile/room-rules.pro', app+'/'+roomRules);
 const deps = [
   'com.squareup.okhttp3:okhttp:4.12.0',
   'com.google.android.gms:play-services-auth:21.5.0',
@@ -110,7 +114,12 @@ const deps = [
   'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1',
   'androidx.appcompat:appcompat:1.7.0'
 ].filter(id => !build.includes(id)).map(id => '    implementation("' + id + '")');
-if (deps.length) put(gradle, build.replace('dependencies {',['dependencies {', ...deps].join('\n')));
+let synced=build.replace(/^[ \t]+implementation\("com\.google\.android\.gms:play-services-ads:25\.6\.0"\)\r?\n/gm, '');
+if (deps.length) synced=synced.replace('dependencies {',['dependencies {', ...deps].join('\n'));
+if (!synced.includes(roomRules)) {
+  synced += '\nandroid.buildTypes.getByName("release").proguardFile("' + roomRules + '")\n';
+}
+if (synced !== build) put(gradle,synced);
 put(main+'/res/values/strings.xml',read(main+'/res/values/strings.xml').replace(/(<string name="(?:app_name|main_activity_title)">)[^<]*/g,'$1Kagenime'));
 mkdirSync(app+'/src/debug/res/values',{recursive:true});
 put(app+'/src/debug/res/values/strings.xml','<resources><string name="app_name">Kagenime Debug</string><string name="main_activity_title">Kagenime Debug</string></resources>');

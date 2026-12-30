@@ -51,6 +51,10 @@ Jalankan setiap varian pada ruang kerja bersih jika hasil sebelumnya bercampur. 
 
 Workflow GitHub Actions Kagenime Android menguji metadata versi dan empat ABI. Unduh ketiga artefak dari run yang sama dan cocokkan SHA-256 arsip sebelum ekstraksi. APK Debug ditandatangani memakai sertifikat pengembangan. CI juga memeriksa alignment ELF 16 KiB untuk kedua ABI 64-bit, memvalidasi AAB melalui bundletool dan meluncurkan kedua APK serta split APK dari AAB di emulator API 35. Proses ini memakai kunci sementara khusus pengujian yang tidak diunggah. Kedua berkas Release di Actions masih memerlukan signing lokal
 
+## Pemeriksaan saat aplikasi dibuka
+
+WorkManager memuat implementasi database Room melalui refleksi saat proses dimulai. Skrip android:sync menyertakan src-tauri/mobile/room-rules.pro di varian Release. Pertahankan aturan ini saat memperbarui SDK iklan. Periksa bahwa proses tetap hidup setelah startup pada APK Release dan hasil instalasi AAB
+
 ## Signing lokal
 
 Simpan satu berkas PKCS12 terenkripsi di luar folder proyek. Gunakan alias kagenime dan rahasia yang sama untuk kontainer dan key. Pertahankan kunci yang sama untuk pembaruan. Hanya jika belum memiliki identitas untuk rilis pertama, buat kunci baru dengan prompt interaktif
