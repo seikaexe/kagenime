@@ -1,10 +1,10 @@
 {
-    "name": "yorumi-backend",
+    "name": "kagenime-backend",
     "version": "1.0.1",
-    "description": "Backend for Yorumi",
+    "description": "Backend for Kagenime",
     "main": "dist/index.js",
     "bin": {
-        "yorumi-cli": "dist/cli.js"
+        "kagenime-cli": "dist/cli.js"
     },
     "scripts": {
         "start": "node dist/bundle.cjs",

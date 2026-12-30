@@ -1,44 +1,31 @@
 <div align="center">
-  <img src="./public/yorumi-icon.png" alt="Yorumi" width="100" />
-
-  # Y O R U M I &nbsp; ヨルミ
-
-  **A N I M E &nbsp; · &nbsp; M A N G A &nbsp; · &nbsp; L I G H T &nbsp; N O V E L S**
-
-  *Your all-in-one cross-platform companion for Windows, macOS, Linux, and Android.*
-
-  <br />
-
-  <a href="https://yorumi.cloud"><img src="https://img.shields.io/badge/WEBSITE-yorumi.cloud-0596FF?style=for-the-badge&logo=vercel&logoColor=white" alt="Website" /></a>
-  <a href="https://github.com/davenarchives/Yorumi/releases"><img src="https://img.shields.io/github/v/release/davenarchives/Yorumi?style=for-the-badge&color=22C55E" alt="Latest Release" /></a>
-  <a href="https://github.com/davenarchives/Yorumi/releases"><img src="https://img.shields.io/github/downloads/davenarchives/Yorumi/total?style=for-the-badge&color=0EA5E9" alt="Total Downloads" /></a>
-  <a href="https://discord.gg/3xzCQvfanb"><img src="https://img.shields.io/badge/DISCORD-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
-
-  <br />
-
-  <img src="https://img.shields.io/badge/REACT%2019-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 19" />
-  <img src="https://img.shields.io/badge/TYPESCRIPT-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/TAURI%20V2-24C8DB?style=for-the-badge&logo=tauri&logoColor=white" alt="Tauri v2" />
-  <img src="https://img.shields.io/badge/ANDROID%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=black" alt="Android" />
-  <img src="https://img.shields.io/badge/EXPRESS.JS-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express" />
-  <img src="https://img.shields.io/badge/NEON%20POSTGRES-00E599?style=for-the-badge&logo=postgresql&logoColor=black" alt="Neon Postgres" />
+  <img src="./public/kagenime.webp" alt="Kagenime" width="100" />
 </div>
 
-<br />
+# Kagenime 1.0.0
+
+Aplikasi Android untuk menonton anime, membaca manga dan novel, serta mengelola koleksi offline
+
+- [Instalasi, Google OAuth, terjemahan, AdMob dan pengaturan](KAGENIME.md)
+- [Build dan signing Android](MOBILE_RELEASE.md)
+- [Join Telegram](https://t.me/kagenime)
+- [Proyek GitHub](https://github.com/seikaexe/kagenime)
+
+Dikembangkan dari Yorumi oleh davenarchives. Lisensi dan atribusi asli dipertahankan. Bagian referensi di bawah memuat contoh tampilan dari proyek asal
 
 > [!CAUTION]
 > ## ⚠️ Educational Purpose Only — Disclaimer
 >
 > **Please read carefully before using or contributing:**
 >
-> 1. **No Content Ownership**: Yorumi does **NOT** host, store, or distribute any copyrighted media files (videos, images, or text). All content is fetched in real time from publicly available third-party sources.
+> 1. **No Content Ownership**: Kagenime does **NOT** host, store, or distribute any copyrighted media files (videos, images, or text). All content is fetched in real time from publicly available third-party sources.
 > 2. **Educational Use**: This repository is strictly for **educational and research purposes** demonstrating cross-platform desktop/mobile app architecture, streaming players, and reader interfaces.
 > 3. **Legal Liability**: The developers and contributors assume **no liability** for any misuse of this software. Users are solely responsible for complying with local laws and third-party Terms of Service.
 > 4. **No Commercial Use**: This project is free, open-source, and not for sale.
 
 <br />
 
-![Yorumi Desktop Spotlight](./website/public/previews/desktop/anime-spotlight.jpg)
+![Desktop Spotlight](./website/public/previews/desktop/anime-spotlight.jpg)
 
 ## ✨ Features
 
@@ -47,12 +34,11 @@
 - **📚 Manga & Manhwa Reader**: Browse trending & Top 100 manga/manhwa with full chapter search, vertical strip or paged reading modes, zoom controls, and fast preloading.
 - **📖 Light & Web Novel Reader**: Read Japanese light novels alongside Korean and Chinese web novels with customizable typography, font sizing, spacing, and dark themes.
 - **📥 Offline Downloads**: Download anime episodes, manga chapters, and light novel chapters directly to your computer or Android phone to enjoy without Wi-Fi.
-- **☁️ Discord Cloud Sync**: Sign in with Discord to sync your continue-watching progress, episode/chapter history, custom library categories, favorites, and watch time seamlessly between PC and Android (powered by Neon Postgres).
+- **Android** — Google sign-in with a device profile, Indonesian translation for manga and novels, a custom quality picker up to 1080p and optional rewarded video before playback
 - **📊 Personal Library & Stats**: Track your activity heatmap, daily streaks, accurate watch hours, top genres, and custom lists — plus public profiles and Global Chat.
 - **💻 True Cross-Platform**:
   - **Desktop**: Native **Tauri v2** app for Windows (`.exe`), macOS (`.dmg`), and Linux (`.AppImage`).
-  - **Mobile**: Native **Capacitor** Android app (`.apk`) with immersive landscape playback and native HTTP/download support.
-  - **Terminal**: Standalone **[Yorumi CLI](./yorumi-cli)** (`yorumi-cli`) for watching anime directly from your terminal with zero backend setup.
+  - **Mobile**: Native **Tauri** Android app (`.apk`) with immersive landscape playback and native HTTP/download support.
 
 ## 📸 Screenshots
 
@@ -128,7 +114,7 @@
 graph TD
     subgraph Clients [Client Targets]
         Desktop[Tauri v2 Desktop<br/>Windows / macOS / Linux]
-        Android[Capacitor Android APK]
+        Android[Tauri Android APK]
         Web[Web App]
     end
 
@@ -148,7 +134,7 @@ graph TD
     subgraph External [Metadata & Auth]
         AniList[AniList GraphQL]
         TMDB[TMDB Artwork & Logos]
-        Discord[Discord OAuth & Chat Bridge]
+        Community[Google Identity and Kagenime SQLite]
     end
 
     Desktop --> UI
@@ -165,29 +151,29 @@ graph TD
     API --> DB
     API --> AniList
     API --> TMDB
-    API --> Discord
+    Android --> Community
 ```
 
 ## 🛠️ Tech Stack
 
 - **Frontend**: React 19, TypeScript, Vite (Rolldown), Tailwind CSS, Framer Motion, React Router v7, HLS.js, Embla Carousel, Lucide React
 - **Desktop**: Tauri v2 (Rust), native window chrome & Discord Rich Presence
-- **Mobile**: Capacitor 8 (Android), native HTTP/proxy bridge, immersive orientation & status/nav bar controls
+- **Mobile**: Tauri 2 (Android), native HTTP/proxy bridge, immersive orientation & status/nav bar controls
 - **Backend**: Node.js, Express 5, TypeScript, Neon Postgres (`@neondatabase/serverless`), Upstash Redis, Cheerio, Puppeteer Core, Fuzzball
-- **Metadata & Media**: AniList GraphQL API, TMDB API (backdrops, episode stills, official logos), Discord OAuth
+- **Metadata & Media**: AniList GraphQL API, TMDB API (backdrops, episode stills, official logos), Google Identity
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 - **Node.js 18+** and **npm**
 - **Rust toolchain** (only required for building the Tauri desktop app)
-- **Android Studio / JDK 17+** (only required for building the Android APK)
+- **Android Studio / JDK 21** (only required for building the Android APK)
 
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/davenarchives/Yorumi.git
-cd Yorumi
+git clone https://github.com/seikaexe/kagenime.git
+cd kagenime
 npm install
 npm install --prefix backend
 ```
@@ -223,14 +209,10 @@ npm run android:build:release
 npm run build --prefix website
 ```
 
-### 4. Standalone Terminal CLI (`yorumi-cli`)
-
-Want to watch anime straight from your terminal without running any backend? Check out [yorumi-cli](./yorumi-cli) or the [CLI docs](https://yorumi-cli.vercel.app/docs.html).
-
 ## 📁 Project Structure
 
 ```text
-Yorumi/
+kagenime/
 ├── src/                  # Shared React 19 + TypeScript frontend
 │   ├── components/       # Layout, modals, and shared UI
 │   ├── features/         # Anime, Manga, LN, Explore, Player, Library
@@ -240,9 +222,8 @@ Yorumi/
 │   └── services/         # API clients, cloud sync, TMDB, AniList
 ├── backend/              # Express API, scrapers, and Neon sync routes
 ├── src-tauri/            # Tauri v2 desktop wrapper (Rust)
-├── android/              # Capacitor Android project
+├── android/              # Shared native Android sources
 ├── website/              # Landing page & documentation site
-├── yorumi-cli/           # Standalone anime streaming CLI
 └── package.json          # Workspace scripts & dependencies
 ```
 

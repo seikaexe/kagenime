@@ -1,8 +1,8 @@
 {
-  "name": "yorumi",
+  "name": "kagenime",
   "private": true,
-  "version": "5.1.1",
-  "description": "Yorumi - Anime & Manga Streamer",
+  "version": "1.0.0",
+  "description": "Kagenime - Anime & Manga Streamer",
   "author": "davenarchives",
   "type": "module",
   "scripts": {

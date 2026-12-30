@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: yorumi-backend
+    name: kagenime-backend
     env: node
     rootDir: backend
     buildCommand: npm install && npm run build

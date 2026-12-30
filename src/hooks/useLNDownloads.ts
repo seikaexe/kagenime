@@ -56,11 +56,11 @@ export function useLNDownloads() {
         };
 
         listeners.add(handleGlobalProgress);
-        window.addEventListener('yorumi-ln-downloads-updated', handleUpdate);
+        window.addEventListener('kagenime-ln-downloads-updated', handleUpdate);
 
         return () => {
             listeners.delete(handleGlobalProgress);
-            window.removeEventListener('yorumi-ln-downloads-updated', handleUpdate);
+            window.removeEventListener('kagenime-ln-downloads-updated', handleUpdate);
         };
     }, [loadDownloads]);
 

@@ -1,3 +1,4 @@
+import {Portrait} from '../shared/RankArt'
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -11,15 +12,16 @@ import {
     EyeOff,
     HardDrive,
     Info,
-    MessageCircle,
     Settings,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext'
+import { Admin,showProfile } from '../shared/SocialPanel'
 import { useAppPrefs } from '../../utils/appPrefs';
 import { useDownloads } from '../../hooks/useDownloads';
 import { useMangaDownloads } from '../../hooks/useMangaDownloads';
 import { useLNDownloads } from '../../hooks/useLNDownloads';
 import { useWatchlistNotifications } from '../../hooks/useWatchlistNotifications';
-import { DiscordBrandIcon } from '../shared/DiscordInviteModal';
+import { TelegramIcon } from '../shared/DiscordInviteModal';
 import { resetMobileShellShift, shiftMobileShell } from '../../utils/screenShift';
 import { isMobileShell } from '../../platform/runtime';
 import {
@@ -52,7 +54,6 @@ interface MobileMenuDrawerProps {
     isOpen: boolean;
     onClose: () => void;
     onOpenDiscord: () => void;
-    onOpenChat?: () => void;
     pendingSubpage?: PendingMenuSubpage | null;
 }
 
@@ -67,11 +68,11 @@ export default function MobileMenuDrawer({
     isOpen,
     onClose,
     onOpenDiscord,
-    onOpenChat,
     pendingSubpage,
 }: MobileMenuDrawerProps) {
     const navigate = useNavigate();
     const location = useLocation();
+    const {loggedIn,user,prefs,admin}=useAuth()
     const { downloadedOnly, setDownloadedOnly, incognitoMode, setIncognitoMode } = useAppPrefs();
     const { activeDownloads: activeAnimeDownloads } = useDownloads();
     const { activeDownloads: activeMangaDownloads } = useMangaDownloads();
@@ -343,12 +344,16 @@ export default function MobileMenuDrawer({
                     {/* Transparent App Icon Header */}
                     <div className="flex items-center justify-center py-7 border-b border-white/[0.08]">
                         <img
-                            src="/yorumi-logo-mark.png"
-                            alt="Yorumi"
+                            src="/kagenime.webp"
+                            alt="Kagenime"
                             className="h-14 w-14 object-contain"
                         />
                     </div>
 
+                    {loggedIn&&<button className="kg-person" onClick={()=>{onClose();showProfile(user.uid)}}>
+                        <Portrait src={prefs.avatar} border={prefs.border} size={42}/>
+                        <div data-verbatim><b style={{color:prefs.color}}>{prefs.nickname}<Admin active={admin}/></b><small>@{prefs.username}</small></div>
+                    </button>}
                     {/* Modes Section */}
                     <div className="py-1.5">
                         <ToggleRow
@@ -407,23 +412,11 @@ export default function MobileMenuDrawer({
                         {(!isDesktopViewport || isMobileShell()) && (
                             <>
                                 <MenuRow
-                                    icon={DiscordBrandIcon}
-                                    label="Join us"
+                                    icon={TelegramIcon}
+                                    label="Join Telegram"
                                     onClick={() => {
                                         onClose();
                                         onOpenDiscord();
-                                    }}
-                                />
-                                <MenuRow
-                                    icon={MessageCircle}
-                                    label="Global chat"
-                                    onClick={() => {
-                                        if (isDesktopViewport && onOpenChat) {
-                                            onClose();
-                                            onOpenChat();
-                                        } else {
-                                            goToPage('/menu/chat');
-                                        }
                                     }}
                                 />
                             </>
@@ -531,7 +524,7 @@ function ToggleRow({
             onClick={() => onChange(!checked)}
             className="flex w-full items-center gap-4 px-5 py-3.5 text-left hover:bg-white/[0.06] active:bg-white/[0.08] transition-colors cursor-pointer"
         >
-            <Icon className={`h-[20px] w-[20px] shrink-0 ${checked ? 'text-yorumi-accent' : 'text-white/90'}`} />
+            <Icon className={`h-[20px] w-[20px] shrink-0 ${checked ? 'text-kagenime-accent' : 'text-white/90'}`} />
             <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-medium text-white">{label}</p>
                 <p className="mt-0.5 truncate text-[12px] text-zinc-400">{subtitle}</p>
@@ -539,7 +532,7 @@ function ToggleRow({
             <span
                 className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
                     checked
-                        ? 'border-yorumi-accent bg-yorumi-accent'
+                        ? 'border-kagenime-accent bg-kagenime-accent'
                         : 'border-white/25 bg-[#262626]'
                 }`}
             >

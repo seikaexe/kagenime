@@ -97,7 +97,7 @@ export default function ReadingCardArtwork({
                         aria-label={inList ? 'Remove from List' : 'Add to List'}
                         className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all shadow-md active:scale-95 cursor-pointer border ${
                             inList
-                                ? 'bg-yorumi-manga text-white border-transparent'
+                                ? 'bg-kagenime-manga text-white border-transparent'
                                 : 'bg-black/60 hover:bg-black/80 text-white border-white/10'
                         }`}
                     >

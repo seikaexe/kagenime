@@ -1,5 +1,5 @@
 /**
- * Default Discord Application Client ID for Yorumi Rich Presence.
+ * Default Discord Application Client ID for Kagenime Rich Presence.
  * Storing the Client ID publicly in the application is safe and standard practice
  * for Discord Rich Presence apps (like VS Code, Spotify, PreMiD, MPV, etc.).
  */

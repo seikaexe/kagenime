@@ -328,7 +328,7 @@ const patchEmbedHtml = (req: any, html: string, origin: string, embedReferer: st
 
   // Block pointer lock to prevent cursor capture by third-party players
   Element.prototype.requestPointerLock = function() {
-    console.warn("Pointer lock blocked by Yorumi proxy script.");
+    console.warn("Pointer lock blocked by Kagenime proxy script.");
     return Promise.resolve();
   };
   document.exitPointerLock = function() {};

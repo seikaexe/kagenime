@@ -2,13 +2,13 @@ import { isNativeMobile } from './runtime';
 
 declare global {
     interface Window {
-        __YORUMI_ONLINE__?: boolean;
+        __KAGENIME_ONLINE__?: boolean;
     }
 }
 
 const listeners = new Set<() => void>();
 const browserOnline = () => typeof navigator === 'undefined' || navigator.onLine !== false;
-const nativeStatus = () => typeof window === 'undefined' ? undefined : window.__YORUMI_ONLINE__;
+const nativeStatus = () => typeof window === 'undefined' ? undefined : window.__KAGENIME_ONLINE__;
 let online = nativeStatus() ?? browserOnline();
 let probe: AbortController | undefined;
 let pendingProbe: Promise<boolean> | undefined;
@@ -83,7 +83,7 @@ function sync() {
 function onNative(event: Event) {
     const value = (event as CustomEvent<{ online?: boolean }>).detail?.online;
     if (typeof value !== 'boolean') return;
-    window.__YORUMI_ONLINE__ = value;
+    window.__KAGENIME_ONLINE__ = value;
     update(value);
 }
 
@@ -96,7 +96,7 @@ export function subscribeConnectivity(notify: () => void) {
     if (listeners.size === 1) {
         window.addEventListener('online', sync);
         window.addEventListener('offline', sync);
-        window.addEventListener('yorumi-network-change', onNative);
+        window.addEventListener('kagenime-network-change', onNative);
         document.addEventListener('visibilitychange', onVisibility);
         sync();
         if (!isNativeMobile() && browserOnline()) void probeOnlineStatus();
@@ -106,7 +106,7 @@ export function subscribeConnectivity(notify: () => void) {
         if (listeners.size) return;
         window.removeEventListener('online', sync);
         window.removeEventListener('offline', sync);
-        window.removeEventListener('yorumi-network-change', onNative);
+        window.removeEventListener('kagenime-network-change', onNative);
         document.removeEventListener('visibilitychange', onVisibility);
         window.clearTimeout(losingConnection);
         window.clearTimeout(retry);

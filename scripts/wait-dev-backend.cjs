@@ -12,6 +12,6 @@ const { checkBackend } = require('./check-dev-backend.cjs');
     }
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  console.error('[Tauri dev] The Yorumi backend did not become ready within 60 seconds.');
+  console.error('[Tauri dev] The Kagenime backend did not become ready within 60 seconds.');
   process.exitCode = 1;
 })();

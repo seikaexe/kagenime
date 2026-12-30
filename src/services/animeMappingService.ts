@@ -3,7 +3,7 @@ import type { AnimeEpisodeSegment } from '../utils/animeEpisodeMapping';
 import type { MappingStatus } from '../utils/contentIdentity';
 
 export interface CanonicalAnimeMapping {
-    yorumiId: string;
+    kagenimeId: string;
     anilistId: number;
     malId?: number;
     tmdbShowId?: number;

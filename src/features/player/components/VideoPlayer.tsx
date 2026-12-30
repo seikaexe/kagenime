@@ -1,3 +1,7 @@
+import {addTime,notifyScore} from '../../../services/experience'
+import {elapsed,type Sample,type Score} from '../../../utils/watchExperience'
+import EpisodeGate from './EpisodeGate'
+import { tauriAndroid } from '../../../platform/tauri/android'
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
 import Hls from 'hls.js';
 import { Maximize, X } from 'lucide-react';
@@ -7,7 +11,9 @@ import { API_ORIGIN } from '../../../config/api';
 import CustomVideoControls from './CustomVideoControls';
 import type { StreamServerKey } from '../../../hooks/useStreams';
 import { shouldSkipIntro, shouldSkipOutro, type SkipTimestamp } from '../../../services/skipTimestamps';
-import sleepingGif from '../../../assets/sleeping.gif';
+import KageLoader from '../../../components/shared/KageLoader';
+import {isIncognitoMode} from '../../../utils/appPrefs'
+import { useAuth } from '../../../context/AuthContext';
 import discordRPCService from '../../../services/discordRPCService';
 import { getRuntimePlatform } from '../../../platform/runtime';
 import { fetchSubtitleText, normalizeSubtitleTracks, resolveSubtitleFetchUrl } from '../../../utils/subtitles';
@@ -233,6 +239,14 @@ export interface VideoPlayerProps {
 }
 
 export default function VideoPlayer(props: VideoPlayerProps) {
+    if(!tauriAndroid()||!props.animeId)return <Playback {...props}/>
+    const episode=Number.isFinite(props.episodeNumber)?props.episodeNumber:(props.episodeSession??1)
+    return <EpisodeGate key={[props.animeId,props.seasonNumber,episode].join('/')}>
+        <Playback {...props}/>
+    </EpisodeGate>
+}
+
+function Playback(props: VideoPlayerProps) {
     const {
         streamUrl,
         episodeSession,
@@ -254,7 +268,7 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         onAutoNextChange,
         autoSkipEnabled = true,
         onAutoSkipChange,
-        skipTimestamps = [],
+        skipTimestamps: suppliedSkips = [],
         selectedAudio,
         availableAudios,
         onAudioChange,
@@ -305,6 +319,13 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         };
     }, [props.animeTitle, props.episodeNumber, props.episodeTitle, props.animeImage]);
 
+    const {prefs:{quality:preferredQuality,brightness,volume,intro},loggedIn,user:{uid},social,server:accountService}=useAuth()
+    const skipTimestamps=useMemo<SkipTimestamp[]>(()=>{
+        if(!intro||skipTimestampsLoading||suppliedSkips.some(ts=>ts.skipType==='intro'))return suppliedSkips
+        return [...suppliedSkips,{start:0,end:intro,type:'op',episode:props.episodeNumber||1,skipType:'intro'}]
+    },[intro,suppliedSkips,skipTimestampsLoading,props.episodeNumber])
+    const wanted = useRef(preferredQuality)
+    useEffect(()=>{wanted.current=preferredQuality},[preferredQuality])
     const handleHlsQualitySelect = useCallback((quality: string) => {
         if (!hlsRef.current) return false;
         const hls = hlsRef.current;
@@ -320,9 +341,10 @@ export default function VideoPlayer(props: VideoPlayerProps) {
 
         let bestIndex = -1;
         let minDiff = Infinity;
-        hls.levels.forEach((lvl: any, idx: number) => {
+        hls.levels.forEach((lvl, idx) => {
             const h = lvl.height || 0;
-            const diff = Math.abs(h - targetHeight);
+            if(h>1080)return;
+            const diff = Math.abs(h - Math.min(targetHeight,1080));
             if (diff < minDiff) {
                 minDiff = diff;
                 bestIndex = idx;
@@ -335,6 +357,10 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         }
         return false;
     }, []);
+
+    useEffect(() => {
+        if (!handleHlsQualitySelect(preferredQuality)) handleHlsQualitySelect('Auto')
+    }, [preferredQuality,handleHlsQualitySelect])
 
     useEffect(() => {
         const handleFullscreenChange = () => {
@@ -744,7 +770,10 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         });
         hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
             const parsed = (data?.levels || hls.levels || []).map((lvl: any) => lvl.height).filter(Boolean);
-            setHlsLevels(parsed);
+            setHlsLevels(parsed.filter((h:number)=>h<=1080));
+            const cap=hls.levels.reduce((last:number,lvl,idx)=>lvl.height>0 && lvl.height<=1080 ? idx : last,-1);
+            if(cap>=0)hls.autoLevelCapping=cap;
+            if (wanted.current!=='Auto') handleHlsQualitySelect(wanted.current);
 
             const getValidHlsStart = () => {
                 const isSameEpisode = lastTimeRef.current.session === episodeSession;
@@ -847,6 +876,61 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         }, 650);
     }, [autoNextEnabled, episodeSession, hasNextEpisode, onNextEpisode, resolvedStreamUrl]);
 
+    useEffect(()=>{
+        const video=videoRef.current
+        if(video)video.volume=volume/100
+    },[volume,resolvedStreamUrl,shouldUseNativeVideo])
+    useEffect(()=>{
+        const video=videoRef.current
+        if(!loggedIn||!video||!resolvedStreamUrl||!props.animeId||!shouldUseNativeVideo)return
+        let last:Sample|undefined
+        let accrued=0
+        let started=false
+        let inFlight=false
+        function flush(){
+            if(!accountService){
+                if(accrued>0){
+                    try{addTime(uid,accrued);accrued=0}
+                    catch{console.warn('Cannot save viewing time')}
+                }
+                return
+            }
+            if(inFlight||started&&accrued<1000)return
+            const start=!started
+            const seconds=Math.floor(accrued/1000)
+            accrued-=seconds*1000
+            inFlight=true
+            started=true
+            void social<Score>({action:'watch',start,seconds}).then(score=>notifyScore(uid,score))
+                .catch(()=>{started=false}).finally(()=>{inFlight=false})
+        }
+        const reset=()=>{
+            if(last)flush()
+            started=false
+            last=undefined
+        }
+        const sample=()=>{
+            if(video.paused||video.ended||video.seeking||video.readyState<2||isIncognitoMode()||
+                (document.hidden&&document.pictureInPictureElement!==video)){reset();return}
+            const current={at:performance.now(),position:video.currentTime,rate:video.playbackRate}
+            if(last)accrued+=elapsed(last,current)
+            last=current
+            if((accountService&&!started)||accrued>=(accountService?12000:1000))flush()
+        }
+        const stops=['pause','seeking','waiting','ended','emptied','ratechange']
+        stops.forEach(name=>video.addEventListener(name,reset))
+        video.addEventListener('playing',sample)
+        document.addEventListener('visibilitychange',sample)
+        sample()
+        const timer=setInterval(sample,500)
+        return ()=>{
+            clearInterval(timer)
+            stops.forEach(name=>video.removeEventListener(name,reset))
+            video.removeEventListener('playing',sample)
+            document.removeEventListener('visibilitychange',sample)
+            reset()
+        }
+    },[uid,accountService,loggedIn,social,resolvedStreamUrl,props.animeId,episodeSession,shouldUseNativeVideo])
     const runAutoSkipCheck = useCallback((video: HTMLVideoElement) => {
         if (!autoSkipEnabled || skipTimestamps.length === 0) return;
         if (video.paused || video.ended) return;
@@ -856,7 +940,7 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         const skipBuffer = 0.1;
 
         const introTarget = shouldSkipIntro(currentTime, skipTimestamps);
-        if (introTarget !== null) {
+        if (introTarget !== null && duration>introTarget+1) {
             const nextTime = Math.min(duration || introTarget, introTarget + skipBuffer);
             if (Number.isFinite(nextTime) && nextTime > currentTime + 0.01) {
                 video.currentTime = nextTime;
@@ -915,15 +999,15 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         <div className={`watch-player-shell w-full max-w-full h-full max-h-full relative bg-black group transition-all duration-300 overflow-hidden rounded-none shadow-none outline-none ${displayMode === 'mini' ? 'rounded-xl shadow-2xl shadow-black/70' : (props.mobilePageLayout ? '' : 'md:rounded-2xl')}`}>
 
             {(resolvedStreamUrl || (props.mobilePageLayout && (isLoading || isServerSwitching) && !streamExhausted)) ? (
-                <div className={`yorumi-player-surface relative z-10 flex h-full w-full max-w-full items-center justify-center overflow-hidden bg-black rounded-none ${props.mobilePageLayout ? '' : 'md:rounded-2xl'}`}>
-                    <div className={`yorumi-player-surface flex h-full w-full max-h-full max-w-full items-center justify-center overflow-hidden bg-black rounded-none ${props.mobilePageLayout ? '' : 'md:rounded-2xl'}`}>
+                <div className={`kagenime-player-surface relative z-10 flex h-full w-full max-w-full items-center justify-center overflow-hidden bg-black rounded-none ${props.mobilePageLayout ? '' : 'md:rounded-2xl'}`}>
+                    <div className={`kagenime-player-surface flex h-full w-full max-h-full max-w-full items-center justify-center overflow-hidden bg-black rounded-none ${props.mobilePageLayout ? '' : 'md:rounded-2xl'}`}>
                         {(shouldUseNativeVideo || !resolvedStreamUrl) ? (
                             <>
                                 <video
                                     ref={videoRef}
                                     src={!resolvedStreamUrl || isHls || /\.m3u8/i.test(resolvedStreamUrl) ? undefined : resolvedStreamUrl}
-                                    className={`yorumi-player-video block w-full max-w-none bg-black cursor-pointer object-contain ${'h-full min-h-full'}`}
-                                    style={{ clipPath: 'inset(0 0 3px 0)' }}
+                                    className={`kagenime-player-video block w-full max-w-none bg-black cursor-pointer object-contain ${'h-full min-h-full'}`}
+                                    style={{ clipPath: 'inset(0 0 3px 0)',filter:brightness===100?undefined:'brightness('+brightness+'%)' }}
                                     onClick={() => {
                                         if (!videoRef.current || !resolvedStreamUrl) return;
                                         if (videoRef.current.paused) videoRef.current.play().catch(() => {});
@@ -950,7 +1034,7 @@ export default function VideoPlayer(props: VideoPlayerProps) {
                                             rejectedMediaUrlRef.current = resolvedStreamUrl;
                                             event.currentTarget.pause();
                                             console.warn(
-                                                `[Yorumi] Rejected mismatched episode duration from ${selectedServer}: expected about ${expectedDuration}s, received ${Math.round(actualDuration)}s.`
+                                                `[Kagenime] Rejected mismatched episode duration from ${selectedServer}: expected about ${expectedDuration}s, received ${Math.round(actualDuration)}s.`
                                             );
                                             onErrorRef.current?.();
                                         }
@@ -1063,33 +1147,13 @@ export default function VideoPlayer(props: VideoPlayerProps) {
                     {/* Non-destructive loading overlay: keep video mounted underneath so buffering/playback is not aborted */}
                     {(isLoading || isServerSwitching) && !streamExhausted && (
                         <div className="absolute inset-0 bg-black/75 z-30 flex items-center justify-center pointer-events-none transition-opacity duration-200">
-                            <style>{`
-                                @keyframes animeSubtleFloat {
-                                    0%, 100% { transform: translateY(0); }
-                                    50% { transform: translateY(-8px); }
-                                }
-                            `}</style>
-                            <div className="flex flex-col items-center" style={{ animation: 'animeSubtleFloat 2s ease-in-out infinite' }}>
-                                <img src={sleepingGif} alt="fetching player..." className="w-24 h-24 object-contain opacity-90" />
-                                <p className="mt-3 text-white/70 text-xs font-medium tracking-wide">
-                                    {isServerSwitching ? 'switching server...' : 'buffering stream...'}
-                                </p>
-                            </div>
+                            <KageLoader label={isServerSwitching ? 'Mengganti server' : 'Menyiapkan pemutar'} />
                         </div>
                     )}
                 </div>
             ) : (!resolvedStreamUrl || isLoading || isServerSwitching) && !streamExhausted ? (
                 <div className="absolute inset-0 bg-black z-20 flex items-center justify-center">
-                    <style>{`
-                        @keyframes animeSubtleFloat {
-                            0%, 100% { transform: translateY(0); }
-                            50% { transform: translateY(-8px); }
-                        }
-                    `}</style>
-                    <div className="flex flex-col items-center" style={{ animation: 'animeSubtleFloat 2s ease-in-out infinite' }}>
-                        <img src={sleepingGif} alt="fetching player..." className="w-28 h-28 object-contain opacity-90" />
-                        <p className="mt-4 text-white/70 text-sm font-medium tracking-wide">fetching anime player...</p>
-                    </div>
+                    <KageLoader label={isServerSwitching ? 'Mengganti server' : 'Menyiapkan pemutar'} />
                 </div>
             ) : !hasPlayableSource || streamExhausted ? (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 z-20">

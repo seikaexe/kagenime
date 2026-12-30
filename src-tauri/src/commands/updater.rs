@@ -12,7 +12,7 @@ pub struct UpdateDownloadProgress {
 }
 
 fn is_allowed_update_url(url: &str) -> bool {
-    url.starts_with("https://github.com/davenarchives/Yorumi/")
+    url.starts_with("https://github.com/seikaexe/kagenime/")
         || url.starts_with("https://objects.githubusercontent.com/")
         || url.starts_with("https://release-assets.githubusercontent.com/")
 }
@@ -23,7 +23,7 @@ fn sanitize_filename(name: &str) -> String {
         .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
         .collect();
     if cleaned.is_empty() {
-        "Yorumi-Setup.exe".to_string()
+        "Kagenime-Setup.exe".to_string()
     } else {
         cleaned
     }
@@ -40,7 +40,7 @@ pub async fn install_desktop_update(
     }
 
     let safe_name = sanitize_filename(&filename);
-    let update_dir: PathBuf = std::env::temp_dir().join("yorumi-updates");
+    let update_dir: PathBuf = std::env::temp_dir().join("kagenime-updates");
     tokio::fs::create_dir_all(&update_dir)
         .await
         .map_err(|e| format!("Failed to prepare update directory: {e}"))?;
@@ -49,7 +49,7 @@ pub async fn install_desktop_update(
     let _ = tokio::fs::remove_file(&part_path).await;
 
     let client = reqwest::Client::builder()
-        .user_agent("Yorumi-Updater/1.0")
+        .user_agent("Kagenime-Updater/1.0")
         .build()
         .map_err(|e| format!("Failed to build HTTP client: {e}"))?;
 
@@ -127,7 +127,7 @@ pub async fn install_desktop_update(
         let esc = |s: &str| s.replace('\'', "''");
         let lower = safe_name.to_lowercase();
 
-        // Wait for this exact Yorumi process (and WebView2 file locks) to exit before
+        // Wait for this exact Kagenime process (and WebView2 file locks) to exit before
         // running the installer. If silent install fails (e.g. UAC/lock), fall back to
         // launching the interactive installer so the update never vanishes silently.
         let silent_block = if lower.ends_with(".msi") {
@@ -169,9 +169,9 @@ pub async fn install_desktop_update(
              $exe = '{exe}'\r\n\
              if (-not $exe -or -not (Test-Path $exe)) {{\r\n\
                $candidates = @(\r\n\
-                 (Join-Path $env:LOCALAPPDATA 'Yorumi\\Yorumi.exe'),\r\n\
-                 (Join-Path $env:LOCALAPPDATA 'Programs\\Yorumi\\Yorumi.exe'),\r\n\
-                 (Join-Path $env:ProgramFiles 'Yorumi\\Yorumi.exe')\r\n\
+                 (Join-Path $env:LOCALAPPDATA 'Kagenime\\Kagenime.exe'),\r\n\
+                 (Join-Path $env:LOCALAPPDATA 'Programs\\Kagenime\\Kagenime.exe'),\r\n\
+                 (Join-Path $env:ProgramFiles 'Kagenime\\Kagenime.exe')\r\n\
                )\r\n\
                $exe = $candidates | Where-Object {{ Test-Path $_ }} | Select-Object -First 1\r\n\
              }}\r\n\

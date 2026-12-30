@@ -1,3 +1,3 @@
-name = "yorumi-tmdb-proxy"
+name = "kagenime-tmdb-proxy"
 main = "worker.js"
 compatibility_date = "2025-01-01"

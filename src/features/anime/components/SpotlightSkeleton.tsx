@@ -17,15 +17,15 @@ const variantStyles: Record<
         chipWidth: 'w-14',
     },
     manga: {
-        primary: 'bg-yorumi-manga',
-        chipBg: 'bg-yorumi-manga/20',
-        chipBorder: 'border-yorumi-manga/30',
+        primary: 'bg-kagenime-manga',
+        chipBg: 'bg-kagenime-manga/20',
+        chipBorder: 'border-kagenime-manga/30',
         chipWidth: 'w-16',
     },
     ln: {
-        primary: 'bg-yorumi-ln',
-        chipBg: 'bg-yorumi-ln/20',
-        chipBorder: 'border-yorumi-ln/30',
+        primary: 'bg-kagenime-ln',
+        chipBg: 'bg-kagenime-ln/20',
+        chipBorder: 'border-kagenime-ln/30',
         chipWidth: 'w-24',
     },
 };

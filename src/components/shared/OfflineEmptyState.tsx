@@ -8,7 +8,7 @@ interface OfflineEmptyStateProps {
     description?: string;
 }
 
-/** Sleepy Yorumi Moon Cat — curled up on a crescent moon with disconnected Wi-Fi */
+/** Sleepy Kagenime Moon Cat — curled up on a crescent moon with disconnected Wi-Fi */
 function SleepyMoonCatIllustration() {
     return (
         <svg viewBox="0 0 220 185" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-48 h-40 sm:w-56 sm:h-48 select-none" aria-hidden="true">
@@ -99,7 +99,7 @@ export default function OfflineEmptyState({
                 <button
                     type="button"
                     onClick={() => navigate('/library')}
-                    className="inline-flex items-center gap-2 rounded-full bg-yorumi-accent hover:bg-yorumi-accent/90 active:scale-95 px-5 py-2.5 text-sm font-bold text-white transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-full bg-kagenime-accent hover:bg-kagenime-accent/90 active:scale-95 px-5 py-2.5 text-sm font-bold text-white transition-all cursor-pointer"
                 >
                     <Library className="w-4 h-4" />
                     <span>Open Library</span>

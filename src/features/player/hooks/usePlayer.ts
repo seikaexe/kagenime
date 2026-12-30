@@ -1,3 +1,4 @@
+import { useAuth } from '../../../context/AuthContext';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useAnime } from '../../../hooks/useAnime';
@@ -10,8 +11,8 @@ import { fetchSkipTimestamps, type SkipTimestamp } from '../../../services/skipT
 import { downloadService } from '../../../services/downloadService';
 import { isNativeMobile } from '../../../platform/runtime';
 
-const AUTO_NEXT_STORAGE_KEY = 'yorumi:auto-next-enabled';
-const AUTO_SKIP_STORAGE_KEY = 'yorumi:auto-skip-enabled';
+
+
 
 export function usePlayer(animeId: string | undefined, animeSlugTitle?: string, fallbackEpisode?: Episode | null, overrideAnime?: Anime | null) {
     const navigate = useNavigate();
@@ -88,20 +89,7 @@ export function usePlayer(animeId: string | undefined, animeSlugTitle?: string, 
     const [streamExhausted, setStreamExhausted] = useState(false);
     const [startAtOverrideSeconds, setStartAtOverrideSeconds] = useState<number | null>(null);
     const [episodeDurationSeconds, setEpisodeDurationSeconds] = useState<number | null>(null);
-    const [autoNextEnabled, setAutoNextEnabledState] = useState(() => {
-        try {
-            return localStorage.getItem(AUTO_NEXT_STORAGE_KEY) !== 'false';
-        } catch {
-            return true;
-        }
-    });
-    const [autoSkipEnabled, setAutoSkipEnabledState] = useState(() => {
-        try {
-            return localStorage.getItem(AUTO_SKIP_STORAGE_KEY) !== 'false';
-        } catch {
-            return true;
-        }
-    });
+    const {prefs:{skip:autoSkipEnabled,autoNext:autoNextEnabled},update:updatePreferences}=useAuth()
     const [skipTimestamps, setSkipTimestamps] = useState<SkipTimestamp[]>([]);
     const [skipTimestampsLoading, setSkipTimestampsLoading] = useState(false);
     const [offlineEpisode, setOfflineEpisode] = useState<Episode | null>(null);
@@ -222,23 +210,13 @@ export function usePlayer(animeId: string | undefined, animeSlugTitle?: string, 
         streamRetryStateRef.current = { key: '', attempts: 0 };
     }, [clearScheduledStreamRetry]);
 
-    const setAutoNextEnabled = useCallback((enabled: boolean) => {
-        setAutoNextEnabledState(enabled);
-        try {
-            localStorage.setItem(AUTO_NEXT_STORAGE_KEY, enabled ? 'true' : 'false');
-        } catch {
-            // Ignore storage errors; the in-memory setting still applies for this session.
-        }
-    }, []);
+    const setAutoNextEnabled = (enabled:boolean) => {
+        void updatePreferences({autoNext:enabled}).catch(()=>{})
+    }
 
-    const setAutoSkipEnabled = useCallback((enabled: boolean) => {
-        setAutoSkipEnabledState(enabled);
-        try {
-            localStorage.setItem(AUTO_SKIP_STORAGE_KEY, enabled ? 'true' : 'false');
-        } catch {
-            // Ignore storage errors; the in-memory setting still applies for this session.
-        }
-    }, []);
+    const setAutoSkipEnabled = (enabled:boolean) => {
+        void updatePreferences({skip:enabled}).catch(()=>{})
+    }
 
     // --- Effects ---
 
@@ -684,7 +662,7 @@ export function usePlayer(animeId: string | undefined, animeSlugTitle?: string, 
             );
 
             if (nextServer) {
-                console.info(`[Yorumi] Server "${selectedServer}" failed — auto-switching to "${nextServer.key}"`);
+                console.info(`[Kagenime] Server "${selectedServer}" failed — auto-switching to "${nextServer.key}"`);
                 applyServerChange(nextServer.key);
                 return;
             }

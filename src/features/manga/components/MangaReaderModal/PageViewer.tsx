@@ -144,11 +144,11 @@ function MangaPageImage({
         <>
             {!loaded && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/[0.02]">
-                    <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/15 border-t-white/60" />
+                    <img width="64" height="64" src={sleepingGif} className="rounded-full" alt="Memuat manga"/>
                 </div>
             )}
             <img
-                ref={imgRef}
+                ref={imgRef} data-manga-page={pageNumber}
                 src={activeSrc}
                 alt={`Page ${pageNumber}`}
                 referrerPolicy="no-referrer"
@@ -488,8 +488,8 @@ export default function PageViewer({
             >
                 {isLoading ? (
                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 py-20 text-center">
-                        <img src={sleepingGif} alt="Loading..." className="w-32 h-32 object-contain animate-bounce" />
-                        <p className="text-yorumi-manga font-bold text-base tracking-wide animate-pulse">Loading chapter content...</p>
+                        <img src={sleepingGif} alt="Loading..." className="w-24 h-24 object-contain rounded-full" />
+                        <p className="text-kagenime-manga font-bold text-base tracking-wide animate-pulse">Loading chapter content...</p>
                     </div>
                 ) : pages.length > 0 ? (
                     isLongstripMode ? (
@@ -510,7 +510,7 @@ export default function PageViewer({
                                     >
                                         {segment.loading ? (
                                             <div className="w-full bg-black py-20 flex flex-col items-center justify-center gap-3">
-                                                <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/15 border-t-yorumi-manga" />
+                                                <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/15 border-t-kagenime-manga" />
                                                 <span className="text-xs text-zinc-400">Loading {segment.chapter.title}…</span>
                                             </div>
                                         ) : (

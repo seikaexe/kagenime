@@ -132,7 +132,9 @@ test('Test B: Consecutive sessions produce varied sequences without single-item 
 test('Test C: Personalization updates interest model and boosts relevant content', () => {
     const engine = new RecommendationEngine();
     const session = engine.createSession();
-    const prng = createPRNG(12345);
+    // Hold the variety term fixed so the comparison isolates affinity.
+    const variety = createPRNG(12345)();
+    const prng = () => variety;
 
     // Initial baseline
     const fantasyAnime = createMockCandidate(801, { genres: ['Fantasy', 'Magic'] });

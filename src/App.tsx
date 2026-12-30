@@ -88,8 +88,8 @@ function App() {
             const hidden = Boolean((e as CustomEvent<{ hidden?: boolean }>).detail?.hidden);
             setTabletSidebarHidden(hidden);
         };
-        window.addEventListener('yorumi-tablet-sidebar-change', onToggle);
-        return () => window.removeEventListener('yorumi-tablet-sidebar-change', onToggle);
+        window.addEventListener('kagenime-tablet-sidebar-change', onToggle);
+        return () => window.removeEventListener('kagenime-tablet-sidebar-change', onToggle);
     }, []);
 
     const queryParams = new URLSearchParams(location.search);
@@ -144,9 +144,9 @@ function App() {
                 navigate({ pathname: path, search: query ? `?${query}` : '' }, { replace: true });
                 return;
             }
-            const win = window as Window & { __yorumiCloseExploreDetails?: (() => void) | null };
-            if (typeof win.__yorumiCloseExploreDetails === 'function') {
-                win.__yorumiCloseExploreDetails();
+            const win = window as Window & { __kagenimeCloseExploreDetails?: (() => void) | null };
+            if (typeof win.__kagenimeCloseExploreDetails === 'function') {
+                win.__kagenimeCloseExploreDetails();
                 return;
             }
             if (path.startsWith('/anime/details/')) {
@@ -177,7 +177,7 @@ function App() {
         };
 
         if (isTauri()) {
-            window.addEventListener('yorumi-native-back', handleBack);
+            window.addEventListener('kagenime-native-back', handleBack);
         } else {
             void CapacitorApp.addListener('backButton', handleBack).then((handle) => {
                 if (disposed) void handle.remove();
@@ -186,7 +186,7 @@ function App() {
         }
         return () => {
             disposed = true;
-            window.removeEventListener('yorumi-native-back', handleBack);
+            window.removeEventListener('kagenime-native-back', handleBack);
             void listener?.remove();
         };
     }, [navigate]);
@@ -231,19 +231,19 @@ function App() {
     return (
         <LazyMotion features={domAnimation}>
             <MotionConfig reducedMotion={isMobileShell() ? 'always' : 'user'} transition={gentleTransition}>
-                <div className={`min-h-screen flex flex-col bg-yorumi-bg text-white font-sans ${activeTab === 'ln' ? 'selection:bg-yorumi-ln selection:text-black' : activeTab === 'manga' ? 'selection:bg-yorumi-manga selection:text-white' : 'selection:bg-yorumi-accent selection:text-white'} overflow-x-clip ${!isMobileShell() ? 'pt-8' : ''}`}>
+                <div className={`min-h-screen flex flex-col bg-kagenime-bg text-white font-sans ${activeTab === 'ln' ? 'selection:bg-kagenime-ln selection:text-black' : activeTab === 'manga' ? 'selection:bg-kagenime-manga selection:text-white' : 'selection:bg-kagenime-accent selection:text-white'} overflow-x-clip ${!isMobileShell() ? 'pt-8' : ''}`}>
                     {/* Custom Discord-style desktop title bar */}
                     {!isMobileShell() && <DesktopTitleBar />}
                     
                     <div className="fixed inset-0 pointer-events-none z-0 hidden md:block">
-                        <div className={`absolute top-[-10%] left-[-10%] w-[40%] h-[40%] ${activeTab === 'ln' ? 'bg-yorumi-ln/5' : activeTab === 'manga' ? 'bg-yorumi-manga/5' : 'bg-yorumi-accent/5'} rounded-full blur-[120px]`} />
-                        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-yorumi-main/5 rounded-full blur-[120px]" />
+                        <div className={`absolute top-[-10%] left-[-10%] w-[40%] h-[40%] ${activeTab === 'ln' ? 'bg-kagenime-ln/5' : activeTab === 'manga' ? 'bg-kagenime-manga/5' : 'bg-kagenime-accent/5'} rounded-full blur-[120px]`} />
+                        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-kagenime-main/5 rounded-full blur-[120px]" />
                     </div>
 
                     <Sidebar />
                     <MobilePullToRefresh onRefresh={refreshPage} />
 
-                    <div className={`yorumi-app-content relative flex ${isExploreRoute && !isMobileShell() ? 'min-h-[calc(100vh-2rem)]' : 'min-h-screen'} w-full flex-1 flex-col transition-[margin,width] duration-200 ease-out ${!isMobileShell() ? 'md:ml-[70px] md:w-[calc(100%-70px)]' : (!isReaderRoute && !tabletSidebarHidden) ? 'md:ml-[84px] md:w-[calc(100%-84px)]' : ''} md:pb-0 ${isImmersiveRoute ? 'pb-0' : 'pb-[calc(4rem+env(safe-area-inset-bottom))]'}`}>
+                    <div className={`kagenime-app-content relative flex ${isExploreRoute && !isMobileShell() ? 'min-h-[calc(100vh-2rem)]' : 'min-h-screen'} w-full flex-1 flex-col transition-[margin,width] duration-200 ease-out ${!isMobileShell() ? 'md:ml-[70px] md:w-[calc(100%-70px)]' : (!isReaderRoute && !tabletSidebarHidden) ? 'md:ml-[84px] md:w-[calc(100%-84px)]' : ''} md:pb-0 ${isImmersiveRoute ? 'pb-0' : 'pb-[calc(4rem+env(safe-area-inset-bottom))]'}`}>
                         <PersistentPlayerProvider>
                             <ScrollRestoration />
                             <AppRoutes pageRevision={pageRevision} />

@@ -201,7 +201,43 @@ export async function prefetchImages(urls: (string | undefined | null)[]): Promi
     }
 }
 
+// Sum stored payload bytes, including the fallback copy when both stores are in use.
+// Bundled effects are app resources and are never counted as disposable cache.
+export async function imageCacheSize(): Promise<number> {
+    const blobs = async () => {
+        if (typeof indexedDB === 'undefined') return 0
+        const db = await getIdb()
+        return new Promise<number>((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly')
+            const request = tx.objectStore(IDB_STORE).openCursor()
+            let size = 0
+            tx.onabort = () => reject(tx.error)
+            tx.oncomplete = () => resolve(size)
+            request.onsuccess = () => {
+                const cursor = request.result
+                if (!cursor) return
+                if (cursor.value instanceof Blob) size += cursor.value.size
+                cursor.continue()
+            }
+        })
+    }
+    const responses = async () => {
+        if (!('caches' in window) || !await window.caches.has(CACHE_NAME)) return 0
+        const cache = await window.caches.open(CACHE_NAME)
+        let size = 0
+        for (const key of await cache.keys()) {
+            const item = await cache.match(key)
+            if (item) size += (await item.blob()).size
+        }
+        return size
+    }
+    const sizes = await Promise.allSettled([blobs(), responses()])
+    if (sizes.every(r => r.status === 'rejected')) throw Error('Cache tidak tersedia')
+    return sizes.reduce((sum, r) => sum + (r.status === 'fulfilled' ? r.value : 0), 0)
+}
+
 export async function clearOfflineImageCache(): Promise<void> {
+    await Promise.allSettled([...cacheImagePending.values()])
     for (const objectUrl of memoryBlobUrlMap.values()) {
         try {
             URL.revokeObjectURL(objectUrl);

@@ -2,14 +2,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-yorumi-main: var(--color-main);
-  --color-yorumi-accent: var(--color-accent);
-  --color-yorumi-manga: var(--color-manga);
-  --color-yorumi-ln: var(--color-ln);
-  --color-yorumi-bg: var(--color-bg);
-  --color-yorumi-card: var(--color-card);
-  --color-yorumi-text: var(--color-text);
-  --color-yorumi-muted: var(--color-muted);
+  --color-kagenime-main: var(--color-main);
+  --color-kagenime-accent: var(--color-accent);
+  --color-kagenime-manga: var(--color-manga);
+  --color-kagenime-ln: var(--color-ln);
+  --color-kagenime-bg: var(--color-bg);
+  --color-kagenime-card: var(--color-card);
+  --color-kagenime-text: var(--color-text);
+  --color-kagenime-muted: var(--color-muted);
   --font-sans: 'Quicksand', 'Inter', sans-serif;
   --font-display: 'Baloo 2', 'Outfit', sans-serif;
 }
@@ -17,7 +17,7 @@
 @layer base {
   :root {
     --color-main: #0088DB;
-    /* Yorumi Blue */
+    /* Kagenime Blue */
     --color-accent: #0284C7;
     /* Anime Sky Blue */
     --color-manga: #9333EA;
@@ -36,7 +36,7 @@
 
   .dark {
     --color-main: #00A3FF;
-    /* Yorumi Vibrant Blue */
+    /* Kagenime Vibrant Blue */
     --color-accent: #3DB4F2;
     /* Anime Sky Blue */
     --color-manga: #C084FC;
@@ -44,7 +44,7 @@
     --color-ln: #FBBF24;
     /* Light Novel Yellow */
     --color-bg: #0A0A0A;
-    /* Yorumi Deep Dark */
+    /* Kagenime Deep Dark */
     --color-card: #141417;
     /* Flat dark surface */
     --color-text: #FFFFFF;

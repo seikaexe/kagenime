@@ -1,9 +1,9 @@
 use std::ops::Deref;
 use std::path::PathBuf;
-use yorumi_core::YorumiCore;
+use kagenime_core::KagenimeCore;
 
 pub struct AppState {
-    pub core: YorumiCore,
+    pub core: KagenimeCore,
 }
 
 impl AppState {
@@ -12,13 +12,13 @@ impl AppState {
         downloads_dir: Option<PathBuf>,
     ) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
         Ok(Self {
-            core: YorumiCore::new(db_path, downloads_dir)?,
+            core: KagenimeCore::new(db_path, downloads_dir)?,
         })
     }
 }
 
 impl Deref for AppState {
-    type Target = YorumiCore;
+    type Target = KagenimeCore;
 
     fn deref(&self) -> &Self::Target {
         &self.core

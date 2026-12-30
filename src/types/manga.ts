@@ -34,7 +34,7 @@ export interface Manga {
     countryOfOrigin?: string;
     synonyms?: string[];
     scraper_id?: string;
-    yorumiId?: string;
+    kagenimeId?: string;
     externalIds?: ExternalIds;
     mappingStatus?: MappingStatus;
     readingProvider?: string;

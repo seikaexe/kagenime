@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import {Admin, showProfile} from "../components/shared/SocialPanel"
 import { useNavigate } from 'react-router-dom';
 import { Search, Users, Cat, Book, Clock } from 'lucide-react';
 import { userSearchService, type PublicUserProfile } from '../services/userService';
@@ -73,28 +74,28 @@ export default function UserSearchPage() {
             {/* Hero Section */}
             <div className="relative w-full py-12 md:py-20 overflow-hidden">
                 <div className="absolute inset-0 z-0">
-                    <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[70%] bg-yorumi-accent/8 rounded-full blur-[140px]" />
-                    <div className="absolute bottom-[-20%] right-[-10%] w-[40%] h-[60%] bg-yorumi-manga/6 rounded-full blur-[120px]" />
+                    <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[70%] bg-kagenime-accent/8 rounded-full blur-[140px]" />
+                    <div className="absolute bottom-[-20%] right-[-10%] w-[40%] h-[60%] bg-kagenime-manga/6 rounded-full blur-[120px]" />
                 </div>
 
                 <div className="relative z-10 max-w-3xl mx-auto px-4 text-center">
                     <div className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-1.5 mb-6">
-                        <Users className="w-4 h-4 text-yorumi-accent" />
+                        <Users className="w-4 h-4 text-kagenime-accent" />
                         <span className="text-sm font-semibold text-gray-300">Community</span>
                     </div>
 
                     <h1 className="text-4xl md:text-6xl font-black text-white tracking-tight mb-4">
-                        Find <span className="text-yorumi-accent">Users</span>
+                        Find <span className="text-kagenime-accent">Users</span>
                     </h1>
                     <p className="text-gray-400 text-lg md:text-xl font-medium mb-10">
-                        Search for friends and explore their anime & manga profiles
+                        Find profiles by name or username
                     </p>
 
                     {/* Search Bar */}
                     <div className="relative max-w-xl mx-auto">
                         <div className="relative group">
-                            <div className="absolute inset-0 bg-gradient-to-r from-yorumi-accent/20 via-yorumi-manga/20 to-yorumi-accent/20 rounded-2xl blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500" />
-                            <div className="relative flex items-center bg-[#1c1c1c] border border-white/10 rounded-2xl overflow-hidden transition-all duration-300 group-focus-within:border-yorumi-accent/40">
+                            <div className="absolute inset-0 bg-gradient-to-r from-kagenime-accent/20 via-kagenime-manga/20 to-kagenime-accent/20 rounded-2xl blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500" />
+                            <div className="relative flex items-center bg-[#1c1c1c] border border-white/10 rounded-2xl overflow-hidden transition-all duration-300 group-focus-within:border-kagenime-accent/40">
                                 <Search className="w-5 h-5 text-gray-500 ml-5 shrink-0" />
                                 <input
                                     ref={inputRef}
@@ -118,7 +119,7 @@ export default function UserSearchPage() {
                         {/* Loading indicator */}
                         {isSearching && (
                             <div className="absolute -bottom-1 left-0 right-0 h-0.5 overflow-hidden rounded-full">
-                                <div className="h-full bg-gradient-to-r from-yorumi-accent to-yorumi-manga animate-pulse rounded-full" />
+                                <div className="h-full bg-gradient-to-r from-kagenime-accent to-kagenime-manga animate-pulse rounded-full" />
                             </div>
                         )}
                     </div>
@@ -172,15 +173,15 @@ export default function UserSearchPage() {
                                 return (
                                     <button
                                         key={user.uid}
-                                        onClick={() => navigate(`/user/${user.uid}`)}
-                                        className="group bg-[#1c1c1c] hover:bg-[#222222] border border-white/5 hover:border-yorumi-accent/30 rounded-2xl p-5 text-left transition-all duration-300 relative overflow-hidden"
+                                        onClick={() => showProfile(user.uid)}
+                                        className="group bg-[#1c1c1c] hover:bg-[#222222] border border-white/5 hover:border-kagenime-accent/30 rounded-2xl p-5 text-left transition-all duration-300 relative overflow-hidden"
                                     >
                                         {/* Subtle accent glow on hover */}
-                                        <div className="absolute inset-0 bg-gradient-to-br from-yorumi-accent/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                                        <div className="absolute inset-0 bg-gradient-to-br from-kagenime-accent/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
                                         <div className="relative z-10 flex items-center gap-4">
                                             {/* Avatar */}
-                                            <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white/10 group-hover:border-yorumi-accent/50 transition-colors shrink-0 bg-[#2a2a2a]">
+                                            <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white/10 group-hover:border-kagenime-accent/50 transition-colors shrink-0 bg-[#2a2a2a]">
                                                 {user.avatar ? (
                                                     <img src={user.avatar} alt={user.displayName} className="w-full h-full object-cover" />
                                                 ) : (
@@ -192,21 +193,21 @@ export default function UserSearchPage() {
 
                                             {/* Info */}
                                             <div className="flex-1 min-w-0">
-                                                <div className="text-white font-bold text-base truncate group-hover:text-yorumi-accent transition-colors">
-                                                    {user.displayName}
+                                                <div className="text-white font-bold text-base truncate group-hover:text-kagenime-accent transition-colors">
+                                                    {user.displayName}<Admin active={user.admin}/>
                                                 </div>
 
                                                 {/* Quick Stats */}
                                                 <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-500 font-semibold">
                                                     {stats.animeCount > 0 && (
                                                         <span className="flex items-center gap-1">
-                                                            <Cat className="w-3.5 h-3.5 text-yorumi-accent" />
+                                                            <Cat className="w-3.5 h-3.5 text-kagenime-accent" />
                                                             {stats.animeCount}
                                                         </span>
                                                     )}
                                                     {stats.mangaCount > 0 && (
                                                         <span className="flex items-center gap-1">
-                                                            <Book className="w-3.5 h-3.5 text-yorumi-manga" />
+                                                            <Book className="w-3.5 h-3.5 text-kagenime-manga" />
                                                             {stats.mangaCount}
                                                         </span>
                                                     )}
@@ -223,7 +224,7 @@ export default function UserSearchPage() {
                                             </div>
 
                                             {/* Arrow */}
-                                            <div className="text-gray-600 group-hover:text-yorumi-accent transition-colors shrink-0">
+                                            <div className="text-gray-600 group-hover:text-kagenime-accent transition-colors shrink-0">
                                                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                                                 </svg>
@@ -240,7 +241,7 @@ export default function UserSearchPage() {
                 {!hasSearched && !isSearching && !errorMsg && (
                     <div className="mt-8">
                         <div className="flex items-center gap-2 mb-6">
-                            <span className="w-1.5 h-6 bg-yorumi-accent rounded-full" />
+                            <span className="w-1.5 h-6 bg-kagenime-accent rounded-full" />
                             <h2 className="text-xl md:text-2xl font-black text-white">Community Members</h2>
                         </div>
                         
@@ -249,10 +250,10 @@ export default function UserSearchPage() {
                                 {discoverUsers.map((user) => (
                                     <button
                                         key={user.uid}
-                                        onClick={() => navigate(`/user/${user.uid}`)}
+                                        onClick={() => showProfile(user.uid)}
                                         className="group flex flex-col items-center p-2 transition-all duration-300"
                                     >
-                                        <div className="w-full aspect-square rounded-xl overflow-hidden border-2 border-white/10 group-hover:border-yorumi-accent/50 transition-colors mb-3 bg-[#2a2a2a]">
+                                        <div className="w-full aspect-square rounded-xl overflow-hidden border-2 border-white/10 group-hover:border-kagenime-accent/50 transition-colors mb-3 bg-[#2a2a2a]">
                                             {user.avatar ? (
                                                 <img src={user.avatar} alt={user.displayName} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                                             ) : (
@@ -263,8 +264,8 @@ export default function UserSearchPage() {
                                         </div>
                                         
                                         <div className="w-full text-center">
-                                            <div className="text-white font-bold text-sm md:text-base truncate px-1 group-hover:text-yorumi-accent transition-colors">
-                                                {user.displayName}
+                                            <div className="text-white font-bold text-sm md:text-base truncate px-1 group-hover:text-kagenime-accent transition-colors">
+                                                {user.displayName}<Admin active={user.admin}/>
                                             </div>
                                         </div>
                                     </button>

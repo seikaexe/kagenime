@@ -51,7 +51,7 @@ export default function GenrePage() {
         <div className="min-h-screen pb-20 pt-24">
             <div className="container mx-auto px-4">
                 {/* Header */}
-                <CatalogBackButton onBack={() => navigate(-1)}><span className="text-yorumi-accent">{genreName}</span> Anime</CatalogBackButton>
+                <CatalogBackButton onBack={() => navigate(-1)}><span className="text-kagenime-accent">{genreName}</span> Anime</CatalogBackButton>
 
                 {/* Content */}
                 {loading ? (

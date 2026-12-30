@@ -34,8 +34,8 @@ export function useContinueReading() {
 
     // Subscribe to local storage updates
     useEffect(() => {
-        window.addEventListener('yorumi-storage-updated', reload);
-        return () => window.removeEventListener('yorumi-storage-updated', reload);
+        window.addEventListener('kagenime-storage-updated', reload);
+        return () => window.removeEventListener('kagenime-storage-updated', reload);
     }, [reload]);
 
     const saveProgress = useCallback(async (manga: Manga, chapter: Chapter) => {

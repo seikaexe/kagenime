@@ -13,7 +13,7 @@ const MANGA_CLASSIFICATIONS: Array<{
     color: string;
 }> = [
         { key: 'all', label: 'All', color: 'bg-gray-400' },
-        { key: 'reading', label: 'Reading', color: 'bg-yorumi-manga' },
+        { key: 'reading', label: 'Reading', color: 'bg-kagenime-manga' },
         { key: 'completed', label: 'Completed', color: 'bg-[#46c72f]' },
         { key: 'plan_to_read', label: 'Planning', color: 'bg-[#ffbd4a]' },
         { key: 'dropped', label: 'Dropped', color: 'bg-[#dc38d2]' }

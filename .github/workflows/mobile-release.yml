@@ -1,86 +1,168 @@
-name: Build Android Release
-
+name: Kagenime Android
 on:
-  push:
-    branches:
-      - main
-    tags:
-      - 'v*'
   workflow_dispatch:
-
+  push:
+    branches: [main, feature/kagenime-1.0.0]
+    paths:
+      - 'src/**'
+      - 'src-tauri/**'
+      - 'crates/**'
+      - 'android/**'
+      - 'public/**'
+      - 'scripts/prepare-tauri-android.mjs'
+      - 'scripts/ci-android-test.sh'
+      - 'scripts/smoke-android.sh'
+      - 'community/**'
+      - 'tests/kagenime-text.mjs'
+      - 'tests/kagenime-reader.mjs'
+      - 'index.html'
+      - 'package*.json'
+      - 'Cargo.*'
+      - '.github/workflows/mobile-release.yml'
+    tags: ['v*']
 permissions:
-  contents: write
-
+  contents: read
 jobs:
-  android:
-    name: Build Android APK
+  checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --prefix community --ignore-scripts --no-audit
+      - working-directory: community
+        run: node --input-type=module -e "import { OAuth2Client } from 'google-auth-library'; new OAuth2Client()"
+      - run: node --experimental-strip-types --test community/test.mjs tests/kagenime-text.mjs
+      - run: npm ci --ignore-scripts --no-audit
+      - run: node --experimental-strip-types tests/kagenime-reader.mjs
+  android:
+    env:
+      VITE_KAGENIME_API: ${{ vars.VITE_KAGENIME_API }}
+      KAGENIME_ADMOB_APP_ID: ${{ vars.KAGENIME_ADMOB_APP_ID }}
+      KAGENIME_ADMOB_REWARDED_ID: ${{ vars.KAGENIME_ADMOB_REWARDED_ID }}
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [debug, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 105
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
           cache: gradle
-
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
-      - name: Prepare Android toolchain
+      - name: Prepare Android
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.1.12297006" "platforms;android-37.0" "build-tools;36.0.0"
           echo "NDK_HOME=$ANDROID_HOME/ndk/27.1.12297006" >> "$GITHUB_ENV"
       - run: npm ci
-      - name: Build Tauri APK
-        run: npm run android:build:release
-      - name: Verify and sign the current build
+      - run: npm ci --prefix backend --ignore-scripts --no-audit
+      - run: npm run build
+      - name: Generate Gradle project
+        run: npm run android:sync
+      - name: Make APK and release bundle
         env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          CARGO_PROFILE_DEV_DEBUG: '0'
+          CARGO_INCREMENTAL: '0'
+          MODE: ${{ matrix.mode }}
+        run: |
+          if [ "$MODE" = release ]; then
+            npm run tauri -- android build --ci --apk --aab
+          else
+            npm run tauri -- android build --ci --debug --apk
+          fi
+      - name: Verify application and ABI metadata
+        env:
+          MODE: ${{ matrix.mode }}
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/36.0.0"
-          apk=$(find src-tauri/gen/android/app/build/outputs/apk/universal/release -name '*-unsigned.apk' -print -quit)
+          outputs=src-tauri/gen/android/app/build/outputs
+          apk=$(find "$outputs/apk/universal/$MODE" -name '*.apk' -print -quit)
           test -s "$apk"
-          unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-files"
-          grep -qx 'lib/arm64-v8a/libyorumi_lib.so' "$RUNNER_TEMP/apk-files"
-          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
-          grep -F "package: name='com.yorumi.app'" "$RUNNER_TEMP/badging"
-          grep -F "versionName='$(node -p 'require("./package.json").version')'" "$RUNNER_TEMP/badging"
-          mkdir mobile-artifacts
-          if [[ -z "$KEYSTORE_BASE64" ]]; then
-            if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-              echo "::error::A signed Tauri APK is required for release."
-              exit 1
-            fi
-            cp "$apk" mobile-artifacts/unsigned.apk
-            exit 0
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/metadata"
+          head -n 5 "$RUNNER_TEMP/metadata"
+          grep -F "versionCode='1' versionName='1.0.0'" "$RUNNER_TEMP/metadata"
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/entries"
+          for arch in arm64-v8a armeabi-v7a x86 x86_64; do
+            grep -E "^lib/$arch/lib[a-z_]+_lib.so$" "$RUNNER_TEMP/entries"
+          done
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          readelf="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          for arch in arm64-v8a x86_64; do
+            unzip -p "$apk" "lib/$arch/libkagenime_lib.so" > "$RUNNER_TEMP/$arch.so"
+            "$readelf" -lW "$RUNNER_TEMP/$arch.so" > "$RUNNER_TEMP/$arch.phdr"
+            loads=$(awk '$1=="LOAD" {print $NF}' "$RUNNER_TEMP/$arch.phdr")
+            test -n "$loads"
+            for alignment in $loads; do
+              if (( alignment < 16384 )); then echo "Insufficient alignment for $arch"; exit 1; fi
+            done
+            echo "$arch supports 16 KiB page alignment"
+          done
+          mkdir -p artifacts
+          if [ "$MODE" = release ]; then
+            grep -F "package: name='com.kagenime.app'" "$RUNNER_TEMP/metadata"
+            bundle=$(find "$outputs/bundle" -name '*.aab' -print -quit)
+            test -s "$bundle"
+            unzip -tq "$bundle"
+            cp "$apk" artifacts/Kagenime-unsigned.apk
+            cp "$bundle" artifacts/Kagenime-unsigned.aab
+          else
+            grep -F "package: name='com.kagenime.app.debug'" "$RUNNER_TEMP/metadata"
+            "$tools/apksigner" verify --print-certs "$apk"
+            cp "$apk" artifacts/Kagenime-debug.apk
           fi
-          keystore="$RUNNER_TEMP/yorumi.keystore"
-          trap 'rm -f "$keystore"' EXIT
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
-          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out mobile-artifacts/Yorumi.apk "$apk"
-          cert() { "$tools/apksigner" verify --print-certs "$1" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p'; }
-          previous=$(cert release-assets/Yorumi.apk)
-          test -n "$previous" && test "$previous" = "$(cert mobile-artifacts/Yorumi.apk)" || exit 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
-          name: Yorumi Android
-          path: mobile-artifacts/*.apk
-      - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
+          name: Kagenime-${{ matrix.mode }}-apk
+          path: artifacts/*.apk
+          if-no-files-found: error
+          compression-level: 6
+      - uses: actions/upload-artifact@v6
+        if: matrix.mode == 'release'
         with:
-          files: mobile-artifacts/Yorumi.apk
-          fail_on_unmatched_files: true
-          body_path: RELEASE_NOTES_${{ github.ref_name }}.md
+          name: Kagenime-release-aab
+          path: artifacts/*.aab
+          if-no-files-found: error
+  install:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: Kagenime-*
+          merge-multiple: true
+          path: inputs
+      - name: Verify AAB, install both APKs and exercise bundle splits on Android 15
+        env:
+          KAGE_TEST_WELCOME: '1'
+        run: bash scripts/ci-android-test.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Android-onboarding
+          path: onboarding/*.png
+          retention-days: 3

@@ -290,7 +290,7 @@ const scoreCandidate = (candidate: TmdbSearchResult, titleTokens: string[], targ
     if (targetYear && year) score += Math.max(0, 30 - Math.abs(year - targetYear) * 6);
     if (candidate.origin_country?.includes('JP') || candidate.original_language === 'ja') score += 80;
     
-    // Yorumi is an anime app; heavily boost Animation genre (16) to prevent live-action dramas from winning
+    // Kagenime is an anime app; heavily boost Animation genre (16) to prevent live-action dramas from winning
     if (candidate.genre_ids?.includes(16)) score += 200;
 
     return score;

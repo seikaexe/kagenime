@@ -1,5 +1,5 @@
 /**
- * Yorumi TMDB Edge Proxy (Cloudflare Worker)
+ * Kagenime TMDB Edge Proxy (Cloudflare Worker)
  *
  * Deploy steps:
  *   1. cd cloudflare/tmdb-proxy

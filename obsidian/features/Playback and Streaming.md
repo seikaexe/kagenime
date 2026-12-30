@@ -1,7 +1,7 @@
 ---
 type: feature-map
 status: maintained
-last_verified: 2026-10-16
+last_verified: 2026-12-30
 source_paths:
   - src/features/player/context/PersistentPlayerContext.tsx
   - src/features/player/hooks/usePlayer.ts
@@ -12,6 +12,14 @@ source_paths:
 ---
 
 # Playback and Streaming
+
+## Kagenime for Android
+
+EpisodeGate surrounds playback once per series, season and episode. Switching sources or quality preserves that boundary. Rewarded viewing is optional, with a one-use pass for the next offer when the SDK confirms completion. A single rewarded placement can contain an AdMob video pod. On failure or missing consent, go straight to playback. Exercise both paths in tests/kagenime-reader.mjs
+
+VideoPlayer validates active HTML video progress against a monotonic clock. It excludes seeks, stalls, hidden playback outside picture-in-picture and incognito mode. Local journals and server-side watch_days use WIB dates, with Monday week boundaries. Six seconds earn one EXP, and 100 EXP earn one level. Online scores are capped by elapsed server time. Existing device-wide analytics remain separate
+
+The preferred quality sheet in KageSettings ranges from Auto to 1080p. The brightness and volume preference controls the sliders on mobile. Loading uses the same sleeping.gif as the two readers
 
 ## Frontend
 
@@ -69,3 +77,7 @@ When playback fails, inspect: route identity → episode owner → mapping → p
 
 Spotlight and anime details use local watch history via useWatchHistory and findWatchResume without fetching episode metadata. Both pass the saved episode and seconds through the existing ep and t parameters. Manga and novel Spotlight actions use autoRead and share the details chapter selection. When a saved chapter cannot be matched, stay on details instead of auto-opening the first chapter.
 Mobile settings and Explore episodes share useSheetDismiss for drag thresholds and scroll handling. The Tauri Android setNavigationBarColor call switches between the dark sheet and black with light controls.
+
+## Kagenime Android
+
+Auto-next, quality, volume, video brightness and automatic intro skipping use account preferences. A custom duration is used only when source timestamps have no intro and the video is longer. Active HTML video sends elapsed-time samples to the account service outside incognito mode. The details and watch screens share the same discussion series key

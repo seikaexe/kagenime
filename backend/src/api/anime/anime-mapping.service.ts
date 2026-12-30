@@ -13,7 +13,7 @@ export interface AnimeEpisodeSegment {
 }
 
 export interface CanonicalAnimeMapping {
-    yorumiId: string;
+    kagenimeId: string;
     anilistId: number;
     malId?: number;
     tmdbShowId?: number;
@@ -40,7 +40,7 @@ type MappingIndexes = {
 const DEFAULT_DATASET_URL = 'https://github.com/anibridge/anibridge-mappings/releases/download/v3/mappings.json';
 const DATASET_TTL_MS = 24 * 60 * 60 * 1000;
 const cachePath = process.env.YORUMI_ANIME_MAPPING_CACHE
-    || join(tmpdir(), 'yorumi', 'anibridge-v3-mappings.json');
+    || join(tmpdir(), 'kagenime', 'anibridge-v3-mappings.json');
 
 let indexesPromise: Promise<MappingIndexes> | null = null;
 
@@ -140,7 +140,7 @@ export const buildAnimeMappingIndexes = (payload: AniBridgePayload): MappingInde
             ? 'conflicting'
             : (tmdbMovieId || segments.length > 0 ? 'verified' : 'unresolved');
         const mapping: CanonicalAnimeMapping = {
-            yorumiId: `anime:anilist:${anilistId}`,
+            kagenimeId: `anime:anilist:${anilistId}`,
             anilistId,
             malId,
             tmdbShowId,
@@ -187,7 +187,7 @@ const isDatasetFresh = async () => {
 
 const downloadDataset = async (): Promise<AniBridgePayload> => {
     const response = await fetch(process.env.YORUMI_ANIME_MAPPING_URL || DEFAULT_DATASET_URL, {
-        headers: { Accept: 'application/json', 'User-Agent': 'Yorumi/4 anime-mapping-sync' },
+        headers: { Accept: 'application/json', 'User-Agent': 'Kagenime/4 anime-mapping-sync' },
         signal: AbortSignal.timeout(30_000),
     });
     if (!response.ok) throw new Error(`AniBridge mapping sync failed: ${response.status}`);

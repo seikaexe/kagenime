@@ -5,7 +5,7 @@ export type ContentAvailability = 'cataloged' | 'available' | 'readable' | 'unav
 export type ExternalIds = Record<string, string | number | undefined>;
 
 export interface CanonicalContentIdentity {
-    yorumiId: string;
+    kagenimeId: string;
     type: ContentType;
     canonicalTitle: string;
     externalIds: ExternalIds;
@@ -15,7 +15,7 @@ export interface CanonicalContentIdentity {
 
 const normalizeId = (value: unknown) => String(value ?? '').trim();
 
-export const buildYorumiId = (
+export const buildKagenimeId = (
     type: ContentType,
     provider: string,
     id: string | number,
@@ -38,7 +38,7 @@ export const getCanonicalIdentityKey = (
     for (const provider of precedence) {
         const value = externalIds[provider];
         if (value !== undefined && normalizeId(value)) {
-            return buildYorumiId(type, provider, value);
+            return buildKagenimeId(type, provider, value);
         }
     }
     return '';

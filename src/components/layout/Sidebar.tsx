@@ -12,10 +12,9 @@ import { getAnimeDetailsRouteId, getDirectScraperRouteId } from '../../utils/ani
 import { slugify } from '../../utils/slugify';
 import type { ReadListItem, WatchListItem } from '../../utils/storage';
 import type { LNReadListItem } from '../../types/ln';
-const yorumiIcon = '/yorumi-icon.png';
+const kagenimeIcon = '/kagenime.webp';
 import { isMobileShell, isTauri } from '../../platform/runtime';
 import { candidatePoolService } from '../../features/explore/recommendation/candidatePoolService';
-import GlobalChatDrawer from '../shared/GlobalChatDrawer';
 import DiscordInviteModal from '../shared/DiscordInviteModal';
 import MobileMenuDrawer, { type DesktopSubpageId, type PendingMenuSubpage } from './MobileMenuDrawer';
 import { useAppPrefs } from '../../utils/appPrefs';
@@ -87,7 +86,6 @@ export default function Sidebar() {
     const [searchType, setSearchType] = useState<'anime' | 'manga' | 'ln' | 'users'>('anime');
     const [hoveredCard, setHoveredCard] = useState<{ title: string, top: number } | null>(null);
     const [isExploreEpisodesOpen, setIsExploreEpisodesOpen] = useState(false);
-    const [isMobileChatOpen, setIsMobileChatOpen] = useState(false);
     const [isMobileDiscordOpen, setIsMobileDiscordOpen] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [pendingMenuSubpage, setPendingMenuSubpage] = useState<PendingMenuSubpage | null>(null);
@@ -97,7 +95,6 @@ export default function Sidebar() {
         const handleOpenSubpage = (event: Event) => {
             const detail = (event as CustomEvent<{ subpage?: DesktopSubpageId; tab?: string }>).detail;
             if (!detail?.subpage) return;
-            setIsMobileChatOpen(false);
             setPendingMenuSubpage({
                 subpage: detail.subpage,
                 tab: detail.tab,
@@ -105,13 +102,13 @@ export default function Sidebar() {
             });
             setIsMobileMenuOpen(true);
         };
-        window.addEventListener('yorumi-open-menu-subpage', handleOpenSubpage);
-        return () => window.removeEventListener('yorumi-open-menu-subpage', handleOpenSubpage);
+        window.addEventListener('kagenime-open-menu-subpage', handleOpenSubpage);
+        return () => window.removeEventListener('kagenime-open-menu-subpage', handleOpenSubpage);
     }, []);
 
     const toggleTabletSidebar = (nextHidden: boolean) => {
         setIsTabletSidebarHidden(nextHidden);
-        window.dispatchEvent(new CustomEvent('yorumi-tablet-sidebar-change', { detail: { hidden: nextHidden } }));
+        window.dispatchEvent(new CustomEvent('kagenime-tablet-sidebar-change', { detail: { hidden: nextHidden } }));
     };
 
     // Keep watchlist notifications polling active so Android posts native push notifications for new episodes
@@ -123,8 +120,8 @@ export default function Sidebar() {
             const detail = (event as CustomEvent<{ open?: boolean }>).detail;
             setIsExploreEpisodesOpen(Boolean(detail?.open));
         };
-        window.addEventListener('yorumi-explore-episodes-toggle', handler);
-        return () => window.removeEventListener('yorumi-explore-episodes-toggle', handler);
+        window.addEventListener('kagenime-explore-episodes-toggle', handler);
+        return () => window.removeEventListener('kagenime-explore-episodes-toggle', handler);
     }, []);
     const isExploreRoute = location.pathname === '/explore';
     const isImmersiveRoute =
@@ -278,7 +275,7 @@ export default function Sidebar() {
         <>
             {/* Desktop Left Sidebar (PC only, hidden in full-screen Manga/LN readers) */}
             {!isMobileShell() && !location.pathname.startsWith('/manga/read/') && !location.pathname.startsWith('/ln/read/') && (
-                <aside className="yorumi-desktop-sidebar fixed left-0 top-8 h-[calc(100vh-2rem)] hidden w-[70px] bg-[#0a0a0a]/95 backdrop-blur-xl border-r border-white/10 md:flex flex-col items-center py-4 z-[100]">
+                <aside className="kagenime-desktop-sidebar fixed left-0 top-8 h-[calc(100vh-2rem)] hidden w-[70px] bg-[#0a0a0a]/95 backdrop-blur-xl border-r border-white/10 md:flex flex-col items-center py-4 z-[100]">
                     <div className="flex flex-col items-center gap-3 w-full">
                         {/* Logo */}
                         <div
@@ -286,7 +283,7 @@ export default function Sidebar() {
                             className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer mb-4 hover:opacity-80 transition-opacity"
                             title="Home"
                         >
-                            <img src={yorumiIcon} alt="Yorumi" className="w-8 h-8 object-contain" />
+                            <img src={kagenimeIcon} alt="Kagenime" className="w-8 h-8 object-contain" />
                         </div>
 
                         <SidebarIcon
@@ -295,7 +292,7 @@ export default function Sidebar() {
                             onClick={() => {
                                 void candidatePoolService.getCandidatePool();
                                 if (location.pathname === '/explore') {
-                                    window.dispatchEvent(new CustomEvent('yorumi-explore-refresh'));
+                                    window.dispatchEvent(new CustomEvent('kagenime-explore-refresh'));
                                 } else {
                                     navigate('/explore');
                                 }
@@ -315,7 +312,7 @@ export default function Sidebar() {
                             }}
                         />
                         <SidebarIcon icon={Tv} title="Anime" onClick={() => navigate('/')} isActive={location.pathname === '/' || location.pathname.startsWith('/anime')} activeColor="text-[#0596ff]" />
-                        <SidebarIcon icon={BookOpen} title="Manga" onClick={() => navigate('/manga')} isActive={location.pathname === '/manga' || location.pathname.startsWith('/manga')} activeColor="text-yorumi-manga" />
+                        <SidebarIcon icon={BookOpen} title="Manga" onClick={() => navigate('/manga')} isActive={location.pathname === '/manga' || location.pathname.startsWith('/manga')} activeColor="text-kagenime-manga" />
                         <SidebarIcon icon={BookText} title="LN" onClick={() => navigate('/ln')} isActive={location.pathname === '/ln' || location.pathname.startsWith('/ln')} activeColor="text-amber-400" />
                         <SidebarIcon icon={Library} title="Library" onClick={() => navigate('/library')} isActive={location.pathname === '/library'} activeColor="text-[#0596ff]" />
                     </div>
@@ -335,7 +332,7 @@ export default function Sidebar() {
                                         onMouseLeave={() => setHoveredCard(null)}
                                         className="relative w-11 h-16 shrink-0 focus:outline-none"
                                     >
-                                        <div className="w-full h-full rounded-lg overflow-hidden border-2 border-transparent hover:border-yorumi-accent transition-colors">
+                                        <div className="w-full h-full rounded-lg overflow-hidden border-2 border-transparent hover:border-kagenime-accent transition-colors">
                                             <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
                                         </div>
                                     </button>
@@ -370,7 +367,7 @@ export default function Sidebar() {
             {isMobileShell() && !location.pathname.startsWith('/manga/read/') && !location.pathname.startsWith('/ln/read/') && (
                 <>
                     <aside
-                        className={`yorumi-tablet-rail fixed left-0 top-0 h-screen hidden w-[84px] bg-[#0b0c12]/78 backdrop-blur-2xl border-r border-white/[0.08] md:flex flex-col items-center justify-between z-[100] select-none transition-transform duration-200 ease-out ${
+                        className={`kagenime-tablet-rail fixed left-0 top-0 h-screen hidden w-[84px] bg-[#0b0c12]/78 backdrop-blur-2xl border-r border-white/[0.08] md:flex flex-col items-center justify-between z-[100] select-none transition-transform duration-200 ease-out ${
                             isTabletSidebarHidden ? '-translate-x-full pointer-events-none' : 'translate-x-0'
                         }`}
                         style={{
@@ -384,9 +381,9 @@ export default function Sidebar() {
                             type="button"
                             onClick={handleLogoClickInternal}
                             className="flex items-center justify-center p-1 active:scale-90 transition-transform focus:outline-none"
-                            aria-label="Yorumi Home"
+                            aria-label="Kagenime Home"
                         >
-                            <img src={yorumiIcon} alt="Yorumi" className="h-8 w-8 object-contain" />
+                            <img src={kagenimeIcon} alt="Kagenime" className="h-8 w-8 object-contain" />
                         </button>
 
                         {/* Center: Primary Media Destinations (bare icons, no containers) */}
@@ -399,7 +396,7 @@ export default function Sidebar() {
                                 onClick={() => {
                                     void candidatePoolService.getCandidatePool();
                                     if (location.pathname === '/explore') {
-                                        window.dispatchEvent(new CustomEvent('yorumi-explore-refresh'));
+                                        window.dispatchEvent(new CustomEvent('kagenime-explore-refresh'));
                                     } else {
                                         startTransition(() => navigate('/explore'));
                                     }
@@ -409,14 +406,14 @@ export default function Sidebar() {
                                 icon={Tv}
                                 label="Anime"
                                 isActive={location.pathname === '/' || location.pathname.startsWith('/anime')}
-                                activeColorClass="text-yorumi-accent"
+                                activeColorClass="text-kagenime-accent"
                                 onClick={() => switchTab('/')}
                             />
                             <TabletRailItem
                                 icon={BookOpen}
                                 label="Manga"
                                 isActive={location.pathname === '/manga' || location.pathname.startsWith('/manga')}
-                                activeColorClass="text-yorumi-manga"
+                                activeColorClass="text-kagenime-manga"
                                 onClick={() => switchTab('/manga')}
                             />
                             <TabletRailItem
@@ -430,7 +427,7 @@ export default function Sidebar() {
                                 icon={Library}
                                 label="Library"
                                 isActive={location.pathname === '/library'}
-                                activeColorClass="text-yorumi-accent"
+                                activeColorClass="text-kagenime-accent"
                                 onClick={() => switchTab('/library')}
                             />
                         </nav>
@@ -443,7 +440,6 @@ export default function Sidebar() {
                                 isActive={isSearchOpen}
                                 activeColorClass="text-white"
                                 onClick={() => {
-                                    setIsMobileChatOpen(false);
                                     setIsMobileMenuOpen(false);
                                     const isLibrary = location.pathname.startsWith('/library');
                                     const isManga = location.pathname.startsWith('/manga');
@@ -459,7 +455,6 @@ export default function Sidebar() {
                                 showDot={incognitoMode}
                                 activeColorClass="text-white"
                                 onClick={() => {
-                                    setIsMobileChatOpen(false);
                                     setPendingMenuSubpage(null);
                                     setIsMobileMenuOpen(true);
                                 }}
@@ -478,7 +473,7 @@ export default function Sidebar() {
                             type="button"
                             onClick={() => toggleTabletSidebar(false)}
                             aria-label="Show sidebar"
-                            className="yorumi-tablet-rail-toggle hidden md:flex fixed left-4 z-[150] h-10 w-10 items-center justify-center text-white/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] active:scale-90 transition-transform focus:outline-none"
+                            className="kagenime-tablet-rail-toggle hidden md:flex fixed left-4 z-[150] h-10 w-10 items-center justify-center text-white/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] active:scale-90 transition-transform focus:outline-none"
                             style={{
                                 top: 'calc(max(env(safe-area-inset-top, 0px), 16px) + 0.5rem)',
                             }}
@@ -494,12 +489,11 @@ export default function Sidebar() {
                     {/* Mobile Top-Right Decluttered Floating Icons: Search + Hamburger Menu (hidden on /search page) */}
                     {!location.pathname.startsWith('/search') && (
                         <div
-                            className="yorumi-mobile-top-actions fixed right-4 z-[150] flex items-center gap-2 md:hidden"
+                            className="kagenime-mobile-top-actions fixed right-4 z-[150] flex items-center gap-2 md:hidden"
                         >
                             <button
                                 type="button"
                                 onClick={() => {
-                                    setIsMobileChatOpen(false);
                                     setIsMobileMenuOpen(false);
                                     navigate('/search');
                                 }}
@@ -512,7 +506,6 @@ export default function Sidebar() {
                             <button
                                 type="button"
                                 onClick={() => {
-                                    setIsMobileChatOpen(false);
                                     setIsMobileMenuOpen(true);
                                 }}
                                 aria-label="Open menu"
@@ -520,19 +513,19 @@ export default function Sidebar() {
                             >
                                 <Menu className="h-5 w-5" />
                                 {(incognitoMode) && (
-                                    <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-yorumi-accent" />
+                                    <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-kagenime-accent" />
                                 )}
                             </button>
                         </div>
                     )}
 
                     <nav
-                        className="yorumi-mobile-navbar fixed z-[2147483600] md:hidden inset-x-0 bottom-0 border-t border-white/15 bg-black pb-[env(safe-area-inset-bottom,0px)]"
+                        className="kagenime-mobile-navbar fixed z-[2147483600] md:hidden inset-x-0 bottom-0 border-t border-white/15 bg-black pb-[env(safe-area-inset-bottom,0px)]"
                         aria-label="Primary navigation"
                     >
                         <div className="flex items-center justify-around h-16">
                             <MobileNavItem icon={Compass} label="Explore" onClick={() => {
-                                if (location.pathname === '/explore') window.dispatchEvent(new CustomEvent('yorumi-explore-refresh'));
+                                if (location.pathname === '/explore') window.dispatchEvent(new CustomEvent('kagenime-explore-refresh'));
                                 else switchTab('/explore');
                             }} isActive={location.pathname === '/explore'} />
                             <MobileNavItem icon={Tv} label="Anime" onClick={() => switchTab('/')} isActive={location.pathname === '/' || location.pathname.startsWith('/anime')} />
@@ -544,7 +537,7 @@ export default function Sidebar() {
                 </>
             )}
 
-            {/* Always mounted so Tablet Navigation Rail Menu, Global Chat & Join Us work on Details tabs too */}
+            {/* Always mounted so Tablet Navigation Rail Menu and Telegram work on Details tabs too */}
             <MobileMenuDrawer
                 isOpen={isMobileMenuOpen && !location.pathname.startsWith('/menu/')}
                 onClose={() => {
@@ -552,10 +545,8 @@ export default function Sidebar() {
                     setPendingMenuSubpage(null);
                 }}
                 onOpenDiscord={() => setIsMobileDiscordOpen(true)}
-                onOpenChat={() => setIsMobileChatOpen(true)}
                 pendingSubpage={pendingMenuSubpage}
             />
-            <GlobalChatDrawer isOpen={isMobileChatOpen} onClose={() => setIsMobileChatOpen(false)} />
             <DiscordInviteModal isOpen={isMobileDiscordOpen} onClose={() => setIsMobileDiscordOpen(false)} />
 
             {isSearchOpen && (
@@ -594,7 +585,7 @@ function TabletRailItem({
     label,
     onClick,
     isActive = false,
-    activeColorClass = 'text-yorumi-accent',
+    activeColorClass = 'text-kagenime-accent',
     showDot = false,
 }: TabletRailItemProps) {
     return (
@@ -613,7 +604,7 @@ function TabletRailItem({
                     strokeWidth={isActive ? 2.25 : 1.85}
                 />
                 {showDot && (
-                    <span className="pointer-events-none absolute -top-0.5 -right-1.5 h-2 w-2 rounded-full bg-yorumi-accent" />
+                    <span className="pointer-events-none absolute -top-0.5 -right-1.5 h-2 w-2 rounded-full bg-kagenime-accent" />
                 )}
             </div>
             <span
@@ -661,7 +652,7 @@ interface SidebarIconProps {
     className?: string;
 }
 
-function SidebarIcon({ icon: Icon, title, onClick, isActive, activeColor = 'bg-yorumi-accent/20 text-yorumi-accent', className }: SidebarIconProps) {
+function SidebarIcon({ icon: Icon, title, onClick, isActive, activeColor = 'bg-kagenime-accent/20 text-kagenime-accent', className }: SidebarIconProps) {
     return (
         <button
             onClick={onClick}

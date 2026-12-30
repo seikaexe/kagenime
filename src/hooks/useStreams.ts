@@ -1,3 +1,4 @@
+import { useAuth } from '../context/AuthContext';
 import { getAnimeAudio, normalizeAudio, setAnimeAudio } from '../utils/animeAudio';
 import { getCurrentOnlineStatus, useOnlineStatus } from './useOnlineStatus';
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
@@ -318,6 +319,14 @@ export function useStreams(scraperSession: string | null, animeTitle?: string, a
         return filterStreams(allStreams, selectedAudio);
     }, [allStreams, selectedAudio, filterStreams]);
 
+    const {prefs:{quality:defaultQuality}}=useAuth()
+    useEffect(()=>{
+        if(!streams.length)return
+        const choice=streams.findIndex(stream=>getMappedQuality(String(stream.quality))===defaultQuality)
+        const manual=defaultQuality!=='Auto' && choice>=0
+        setSelectedStreamIndex(manual ? choice : 0)
+        setIsAutoQuality(!manual)
+    },[defaultQuality,streams])
     const currentStream = streams[selectedStreamIndex] || null;
 
     const loadStream = useCallback(async (episode: Episode, isServerSwitch = false) => {

@@ -306,8 +306,8 @@ export default function LibraryPage({ readOnlyProfile }: { readOnlyProfile?: Pub
 
     useEffect(() => {
         const onStorageUpdated = () => setHistoryTick((t) => t + 1);
-        window.addEventListener('yorumi-storage-updated', onStorageUpdated);
-        return () => window.removeEventListener('yorumi-storage-updated', onStorageUpdated);
+        window.addEventListener('kagenime-storage-updated', onStorageUpdated);
+        return () => window.removeEventListener('kagenime-storage-updated', onStorageUpdated);
     }, []);
 
     useEffect(() => {
@@ -384,11 +384,11 @@ export default function LibraryPage({ readOnlyProfile }: { readOnlyProfile?: Pub
 
     useEffect(() => {
         const hasOpenLibraryModal = isLibraryOptionsOpen || isAddCategoryOpen || isMoveEntriesToCategoryOpen;
-        document.body.classList.toggle('yorumi-library-modal-open', hasOpenLibraryModal);
-        document.body.classList.toggle('yorumi-library-selection-mode', isSelectionMode);
+        document.body.classList.toggle('kagenime-library-modal-open', hasOpenLibraryModal);
+        document.body.classList.toggle('kagenime-library-selection-mode', isSelectionMode);
         return () => {
-            document.body.classList.remove('yorumi-library-modal-open');
-            document.body.classList.remove('yorumi-library-selection-mode');
+            document.body.classList.remove('kagenime-library-modal-open');
+            document.body.classList.remove('kagenime-library-selection-mode');
         };
     }, [isAddCategoryOpen, isLibraryOptionsOpen, isMoveEntriesToCategoryOpen, isSelectionMode]);
 
@@ -2120,7 +2120,7 @@ export default function LibraryPage({ readOnlyProfile }: { readOnlyProfile?: Pub
                             {/* Title below card: comfortable only */}
                             {displayMode === 'comfortable' && (
                                 <div className="mt-2.5 px-0.5">
-                                    <h2 className="text-sm font-semibold leading-snug text-white/95 line-clamp-2 group-hover:text-yorumi-accent transition-colors">
+                                    <h2 className="text-sm font-semibold leading-snug text-white/95 line-clamp-2 group-hover:text-kagenime-accent transition-colors">
                                         {item.title}
                                     </h2>
                                     {item.count && item.count > 0 ? (
@@ -2134,7 +2134,7 @@ export default function LibraryPage({ readOnlyProfile }: { readOnlyProfile?: Pub
                             {displayMode === 'list' && (
                                 <>
                                     <div className="min-w-0 flex-1">
-                                        <h2 className="truncate text-sm font-semibold text-white group-hover:text-yorumi-accent transition-colors">
+                                        <h2 className="truncate text-sm font-semibold text-white group-hover:text-kagenime-accent transition-colors">
                                             {item.title}
                                         </h2>
                                         {(Boolean(item.count && item.count > 0) || item.downloaded || item.completed) && (

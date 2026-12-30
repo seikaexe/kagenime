@@ -1,12 +1,11 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
-import { Menu, MessageCircle, ArrowDownToLine } from 'lucide-react';
+import { Menu, ArrowDownToLine } from 'lucide-react';
 import { isTauri } from '../../platform/runtime';
-const yorumiIcon = '/yorumi-icon.png';
+const kagenimeIcon = '/kagenime.webp';
 import { useWatchlistNotifications } from '../../hooks/useWatchlistNotifications';
 import { useAppUpdater } from '../../hooks/useAppUpdater';
-import GlobalChatDrawer from '../shared/GlobalChatDrawer';
-import DiscordInviteModal, { DiscordBrandIcon } from '../shared/DiscordInviteModal';
+import DiscordInviteModal, { TelegramIcon } from '../shared/DiscordInviteModal';
 import MobileMenuDrawer from './MobileMenuDrawer';
 
 interface DesktopTitleBarProps {
@@ -20,7 +19,6 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
     const navigationType = useNavigationType();
     const [isMaximized, setIsMaximized] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [isChatOpen, setIsChatOpen] = useState(false);
     const [isDiscordOpen, setIsDiscordOpen] = useState(false);
     const [isUpdateOpen, setIsUpdateOpen] = useState(false);
     const updateRef = useRef<HTMLDivElement>(null);
@@ -201,8 +199,8 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                 locState?.animeTitle;
             if (stateTitle) return stateTitle;
 
-            if (docTitle && !docTitle.toLowerCase().startsWith('yorumi') && docTitle !== 'Yorumi') {
-                const clean = docTitle.replace(/\s*[•-]\s*Yorumi.*$/i, '').trim();
+            if (docTitle && !docTitle.toLowerCase().startsWith('kagenime') && docTitle !== 'Kagenime') {
+                const clean = docTitle.replace(/\s*[•-]\s*Kagenime.*$/i, '').trim();
                 if (clean) return clean;
             }
             return 'Anime Details';
@@ -213,8 +211,8 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
             const stateTitle = locState?.manga?.title || locState?.mangaTitle;
             if (stateTitle) return stateTitle;
 
-            if (docTitle && !docTitle.toLowerCase().startsWith('yorumi') && docTitle !== 'Yorumi') {
-                const clean = docTitle.replace(/\s*[•-]\s*Yorumi.*$/i, '').trim();
+            if (docTitle && !docTitle.toLowerCase().startsWith('kagenime') && docTitle !== 'Kagenime') {
+                const clean = docTitle.replace(/\s*[•-]\s*Kagenime.*$/i, '').trim();
                 if (clean) return clean;
             }
             return 'Manga Details';
@@ -225,8 +223,8 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
             const stateTitle = locState?.novel?.title || locState?.lnTitle || locState?.ln?.title;
             if (stateTitle) return stateTitle;
 
-            if (docTitle && !docTitle.toLowerCase().startsWith('yorumi') && docTitle !== 'Yorumi') {
-                const clean = docTitle.replace(/\s*[•-]\s*Yorumi.*$/i, '').trim();
+            if (docTitle && !docTitle.toLowerCase().startsWith('kagenime') && docTitle !== 'Kagenime') {
+                const clean = docTitle.replace(/\s*[•-]\s*Kagenime.*$/i, '').trim();
                 if (clean) return clean;
             }
             return 'Light Novel Details';
@@ -244,7 +242,7 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
         if (path === '/menu/storage') return 'Data & Storage';
         if (path === '/menu/settings') return 'Settings';
         if (path === '/menu/about') return 'About';
-        return 'Yorumi';
+        return 'Kagenime';
     }, [location.pathname, location.state, docTitle]);
 
     const handleBack = () => {
@@ -368,12 +366,12 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                 className="pointer-events-none absolute left-1/2 top-0 bottom-0 -translate-x-1/2 flex items-center justify-center max-w-[45vw] select-none"
             >
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-300 max-w-full">
-                    <img src={yorumiIcon} alt="" className="w-3.5 h-3.5 shrink-0 object-contain opacity-85" />
+                    <img src={kagenimeIcon} alt="" className="w-3.5 h-3.5 shrink-0 object-contain opacity-85" />
                     <span className="truncate">{title || pageContext}</span>
                 </div>
             </div>
 
-            {/* Right: Updater + Chat + Notifications + Discord-style Window Controls */}
+            {/* Right: Updater + Notifications + Discord-style Window Controls */}
             <div
                 className="flex items-center h-full"
                 data-tauri-drag-region="false"
@@ -385,10 +383,9 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                         <button
                             type="button"
                             onClick={() => {
-                                setIsChatOpen(false);
                                 setIsMenuOpen(false);
                                 setIsUpdateOpen(false);
-                                window.dispatchEvent(new Event('yorumi-open-update-modal'));
+                                window.dispatchEvent(new Event('kagenime-open-update-modal'));
                             }}
                             title={`Update Ready (v${updater.latestVersion})`}
                             aria-label={`Update Ready (v${updater.latestVersion})`}
@@ -402,17 +399,16 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                     </div>
                 )}
 
-                {/* Discord Community Invite Button */}
+                {/* Telegram Community Invite Button */}
                 <button
                     type="button"
                     onClick={() => {
                         setIsUpdateOpen(false);
                         setIsMenuOpen(false);
-                        setIsChatOpen(false);
                         setIsDiscordOpen(true);
                     }}
-                    title="Join us on Discord"
-                    aria-label="Join us on Discord"
+                    title="Join Telegram"
+                    aria-label="Join Telegram"
                     data-tauri-drag-region="false"
                     style={noDragStyle}
                     className={`w-8 h-6 flex items-center justify-center rounded transition-colors focus:outline-none cursor-pointer ${
@@ -421,28 +417,7 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                             : 'text-neutral-400 hover:text-white hover:bg-white/10'
                     }`}
                 >
-                    <DiscordBrandIcon className="w-3.5 h-3.5" />
-                </button>
-
-                {/* Global Discord Chat Button */}
-                <button
-                    type="button"
-                    onClick={() => {
-                        setIsUpdateOpen(false);
-                        setIsMenuOpen(false);
-                        setIsChatOpen((open) => !open);
-                    }}
-                    title="Global Chat"
-                    aria-label="Global Chat"
-                    data-tauri-drag-region="false"
-                    style={noDragStyle}
-                    className={`w-8 h-6 flex items-center justify-center rounded transition-colors focus:outline-none cursor-pointer ${
-                        isChatOpen
-                            ? 'text-white bg-white/15'
-                            : 'text-neutral-400 hover:text-white hover:bg-white/10'
-                    }`}
-                >
-                    <MessageCircle className="w-3.5 h-3.5" />
+                    <TelegramIcon className="w-3.5 h-3.5" />
                 </button>
 
                 {/* Menu Drawer Button (replaces Notification Bell, matching Mobile) */}
@@ -450,7 +425,6 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                     type="button"
                     onClick={() => {
                         setIsUpdateOpen(false);
-                        setIsChatOpen(false);
                         setIsMenuOpen((open) => !open);
                     }}
                     title="Menu"
@@ -465,7 +439,7 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                 >
                     <Menu className="w-3.5 h-3.5" />
                     {unreadCount > 0 && (
-                        <span className="absolute top-1 right-1.5 h-1.5 w-1.5 rounded-full bg-yorumi-accent" />
+                        <span className="absolute top-1 right-1.5 h-1.5 w-1.5 rounded-full bg-kagenime-accent" />
                     )}
                 </button>
 
@@ -519,7 +493,6 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                     </svg>
                 </button>
             </div>
-            <GlobalChatDrawer isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
             <DiscordInviteModal isOpen={isDiscordOpen} onClose={() => setIsDiscordOpen(false)} />
             <MobileMenuDrawer
                 isOpen={isMenuOpen}

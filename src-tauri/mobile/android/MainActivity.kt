@@ -1,4 +1,4 @@
-package com.yorumi.app
+package com.kagenime.app
 
 import android.app.PictureInPictureParams
 import android.content.Intent
@@ -21,6 +21,37 @@ import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 
 class MainActivity : TauriActivity() {
+    private val translator = ReaderTranslation()
+    private val ads by lazy { EpisodeAds(this) }
+    private val google = DeviceGoogle(this)
+    private val account by lazy { KagenimeAccount(this, google) }
+    private var imageRequest: NativeModule.PluginCall? = null
+    private val chooseImage = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
+        val call = imageRequest
+        imageRequest = null
+        if (call != null && uri == null) call.resolve()
+        if (call != null && uri != null) Thread {
+            try {
+                require(uri.scheme == "content")
+                val mime = contentResolver.getType(uri)
+                require(mime in listOf("image/jpeg","image/png","image/webp"))
+                val output = java.io.ByteArrayOutputStream()
+                requireNotNull(contentResolver.openInputStream(uri)).use { stream ->
+                    val buffer = ByteArray(16384)
+                    while (true) {
+                        val size = stream.read(buffer)
+                        if (size <= 0) break
+                        require(output.size() + size <= 8 * 1024 * 1024)
+                        output.write(buffer, 0, size)
+                    }
+                }
+                val text = android.util.Base64.encodeToString(output.toByteArray(), android.util.Base64.NO_WRAP)
+                call.resolve(JSONObject().put("image","data:$mime;base64,$text"))
+            } catch (_: Exception) {
+                call.reject("Pilih JPG, PNG atau WebP maksimal 8 MB")
+            }
+        }.start()
+    }
     private var view: WebView? = null
     private var legacy: WebView? = null
     private val downloads = NativeDownloadStoragePlugin()
@@ -36,18 +67,22 @@ class MainActivity : TauriActivity() {
         }
     }
     private fun connection(online: Boolean) {
-        runOnUiThread { view?.evaluateJavascript("window.dispatchEvent(new CustomEvent('yorumi-network-change',{detail:{online:$online}}))", null) }
+        runOnUiThread { view?.evaluateJavascript("window.dispatchEvent(new CustomEvent('kagenime-network-change',{detail:{online:$online}}))", null) }
     }
     override fun onCreate(state: Bundle?) {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.BLACK)
         )
+        // Resolve Android storage from the application context before Tauri starts.
+        // Only app-specific directories are exposed to the local media protocol.
+        val downloadBase = getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS) ?: filesDir
+        android.system.Os.setenv("KAGENIME_ANDROID_MEDIA", downloadBase.canonicalPath, true)
         super.onCreate(state)
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (ready) view?.evaluateJavascript("window.dispatchEvent(new Event('yorumi-native-back'))", null)
+                if (ready) view?.evaluateJavascript("window.dispatchEvent(new Event('kagenime-native-back'))", null)
                 else moveTaskToBack(true)
             }
         })
@@ -58,7 +93,7 @@ class MainActivity : TauriActivity() {
         val path = intent.getStringExtra("openRoute") ?: id?.let { "/$kind/details/" + android.net.Uri.encode(it) } ?: return
         if (!path.startsWith("/") || path.startsWith("//")) return
         val quoted = JSONObject.quote(path)
-        view?.evaluateJavascript("window.__YORUMI_PENDING_ROUTE__=$quoted;window.dispatchEvent(new CustomEvent('yorumi-native-navigate',{detail:{path:$quoted}}))", null)
+        view?.evaluateJavascript("window.__KAGENIME_PENDING_ROUTE__=$quoted;window.dispatchEvent(new CustomEvent('kagenime-native-navigate',{detail:{path:$quoted}}))", null)
         listOf("openRoute","downloadEntryId","downloadAnimeId").forEach { intent.removeExtra(it) }
     }
     override fun onNewIntent(intent: Intent) {
@@ -88,7 +123,7 @@ class MainActivity : TauriActivity() {
         downloads.attach(this)
         notifications.attach(this)
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
-        WebViewCompat.addWebMessageListener(webView, "YorumiAndroid", setOf("http://tauri.localhost","https://tauri.localhost")) { _, message, _, mainFrame, reply ->
+        WebViewCompat.addWebMessageListener(webView, "KagenimeAndroid", setOf("http://tauri.localhost","https://tauri.localhost")) { _, message, _, mainFrame, reply ->
             if (!mainFrame) return@addWebMessageListener
             val request = JSONObject(message.data ?: return@addWebMessageListener)
             val call = NativeModule.PluginCall(this, request, reply)
@@ -96,7 +131,33 @@ class MainActivity : TauriActivity() {
             notifications.connect(reply)
             try {
                 when (request.getString("method")) {
-                    "ready" -> { ready = true; route(intent); call.resolve() }
+                    "accountLogin", "accountLogout", "accountState", "accountProfile", "findUsers", "librarySave", "libraryRead", "social" ->
+                        account.runAction(request.getString("method"), call)
+                    "readerTranslate" -> translator.start(call)
+                    "cancelTranslation" -> { translator.cancel(); call.resolve() }
+                    "adInfo" -> ads.info(call)
+                    "adShow" -> ads.show(call)
+                    "adPrivacy" -> ads.privacy(call)
+                    "adCancel" -> { ads.cancel(); call.resolve() }
+                    "pickProfileImage" -> {
+                        if (imageRequest != null) call.reject("Pemilih gambar sudah terbuka")
+                        else {
+                            imageRequest = call
+                            try { chooseImage.launch("image/*") }
+                            catch (e: Exception) { imageRequest = null; call.reject("Galeri tidak tersedia") }
+                        }
+                    }
+                    "contactAdmin" -> {
+                        val mail = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:kagenimeofficial@gmail.com"))
+                        try { startActivity(mail.setPackage("com.google.android.gm")) }
+                        catch (_: android.content.ActivityNotFoundException) { startActivity(mail.setPackage(null)) }
+                        call.resolve()
+                    }
+                    "joinTelegram" -> {
+                        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/kagenime")))
+                        call.resolve()
+                    }
+                    "ready" -> { ads.prepare(); ready = true; route(intent); call.resolve() }
                     "setNavigationBarColor" -> {
                         val color = if (call.getBoolean("sheet", false)) Color.rgb(18, 19, 24) else Color.BLACK
                         @Suppress("DEPRECATION")
@@ -150,6 +211,9 @@ class MainActivity : TauriActivity() {
     }
     override fun onDestroy() {
         getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network)
+        translator.close()
+        ads.close()
+        account.close()
         notifications.handleOnDestroy()
         downloads.handleOnDestroy()
         legacy?.destroy()

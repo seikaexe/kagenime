@@ -1,4 +1,4 @@
-package com.yorumi.upgradecheck;
+package com.kagenime.upgradecheck;
 
 import android.app.Activity;
 import android.app.Instrumentation;
@@ -69,13 +69,13 @@ public final class Check extends Instrumentation {
             if (!(Build.HARDWARE.startsWith("ranchu") || Build.HARDWARE.startsWith("goldfish")))
                 throw new Exception("Requires a disposable emulator");
             boolean seed = mode.equals("seed");
-            String version = getTargetContext().getPackageManager().getPackageInfo("com.yorumi.app", 0).versionName;
+            String version = getTargetContext().getPackageManager().getPackageInfo("com.kagenime.app", 0).versionName;
             boolean baseline = seed || mode.equals("baseline");
             boolean supportedBaseline = "5.0.9".equals(version) || "5.1.0".equals(version);
             if (baseline ? !supportedBaseline : !"5.1.1".equals(version)) {
                 throw new Exception("Unexpected version " + version);
             }
-            File root = new File(getTargetContext().getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Yorumi");
+            File root = new File(getTargetContext().getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Kagenime");
             for (String name : new String[]{"Anime/upgrade/1.mp4","Manga/upgrade/c1/001.png","LightNovels/upgrade/1.html"}) {
                 File file = new File(root, name);
                 byte[] bytes = asset(name);
@@ -86,7 +86,7 @@ public final class Check extends Instrumentation {
                 }
                 if (!Arrays.equals(bytes, Files.readAllBytes(file.toPath()))) throw new Exception("File changed: " + name);
             }
-            Intent intent = new Intent().setClassName("com.yorumi.app", "com.yorumi.app.MainActivity");
+            Intent intent = new Intent().setClassName("com.kagenime.app", "com.kagenime.app.MainActivity");
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             activity = startActivitySync(intent);
             long started = SystemClock.elapsedRealtime();

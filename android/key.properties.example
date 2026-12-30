@@ -2,5 +2,5 @@
 # Fill in the password you entered when creating the keystore
 storePassword=
 keyPassword=
-keyAlias=yorumi
-storeFile=yorumi-release.keystore
+keyAlias=kagenime
+storeFile=kagenime-release.keystore

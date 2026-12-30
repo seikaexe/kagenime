@@ -10,8 +10,8 @@ export function useWatchList() {
     }, []);
 
     useEffect(() => {
-        window.addEventListener('yorumi-storage-updated', reload);
-        return () => window.removeEventListener('yorumi-storage-updated', reload);
+        window.addEventListener('kagenime-storage-updated', reload);
+        return () => window.removeEventListener('kagenime-storage-updated', reload);
     }, [reload]);
 
     const addToWatchList = useCallback((item: Omit<WatchListItem, 'addedAt'>) => {

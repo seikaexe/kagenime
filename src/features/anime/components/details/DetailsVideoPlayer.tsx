@@ -5,7 +5,7 @@ import { usePersistentPlayer } from '../../../player/context/PersistentPlayerCon
 import { usePlayer } from '../../../player/hooks/usePlayer';
 import type { Anime, Episode } from '../../../../types/anime';
 import { isMobileShell } from '../../../../platform/runtime';
-import { ArrowLeft, ListVideo, X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { animeService } from '../../../../services/animeService';
 
 interface DetailsVideoPlayerProps {
@@ -390,7 +390,7 @@ export default function DetailsVideoPlayer({ animeId, animeTitle, anime, onClose
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-4">
-                    <span className="px-4 py-1.5 bg-yorumi-accent text-black text-sm font-black rounded flex-shrink-0">
+                    <span className="px-4 py-1.5 bg-kagenime-accent text-black text-sm font-black rounded flex-shrink-0">
                         E{epNum}
                     </span>
                     <div className="flex flex-col">
@@ -432,8 +432,8 @@ export default function DetailsVideoPlayer({ animeId, animeTitle, anime, onClose
             {/* Video Container Layout */}
             <div className="relative w-full flex items-center justify-center mt-4 py-4 md:py-8 overflow-visible">
                 {/* Main Video */}
-                <div className="yorumi-details-player-frame relative z-20 w-full aspect-video rounded-2xl overflow-hidden bg-black transition-all duration-300">
-                    <div ref={setInlinePlayerElement} className="yorumi-player-mount w-full h-full bg-black" />
+                <div className="kagenime-details-player-frame relative z-20 w-full aspect-video rounded-2xl overflow-hidden bg-black transition-all duration-300">
+                    <div ref={setInlinePlayerElement} className="kagenime-player-mount w-full h-full bg-black" />
                 </div>
             </div>
         </div>

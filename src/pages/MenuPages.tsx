@@ -1,22 +1,19 @@
+import { androidCall,tauriAndroid } from '../platform/tauri/android'
+import KageSettings, {ContactAdmin,LogoutButton} from '../components/shared/KageSettings'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
     ArrowLeft,
-    BarChart3,
     Bell,
     BookOpen,
     BookText,
     CheckCheck,
-    Clock,
     Code2,
     Download,
     ExternalLink,
     Globe,
-    HardDrive,
-    Info,
     RefreshCw,
     Search,
-    Settings,
     ShieldAlert,
     Tag,
     Trash2,
@@ -47,62 +44,12 @@ import {
 import { deleteOfflineHistoryKey, persistOfflineHistoryKey } from '../services/offlineHistoryStore';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { cloudSyncService } from '../services/cloudSyncService';
-import { tmdbService } from '../services/tmdbService';
-import { Browser } from '@capacitor/browser';
-import { isNativeMobile, isTauri } from '../platform/runtime';
-import GlobalChatDrawer from '../components/shared/GlobalChatDrawer';
-import { DiscordBrandIcon } from '../components/shared/DiscordInviteModal';
+import { useAuth } from '../context/AuthContext';
+import { isNativeMobile } from '../platform/runtime';
+import { TelegramIcon } from '../components/shared/DiscordInviteModal';
 
-const APP_VERSION = '5.1.1';
+const APP_VERSION = '1.0.0';
 const RECENT_SEARCHES_KEY = 'yorumi_recent_searches_global_v1';
-const DISCORD_SESSION_KEY = 'yorumi_discord_chat_session_v1';
-const DEFAULT_BRIDGE_URL = 'https://yorumibot-1.onrender.com';
-
-interface StoredDiscordSession {
-    token: string;
-    user: {
-        id: string;
-        username: string;
-        avatar?: string;
-    };
-}
-
-const readStoredDiscordSession = (): StoredDiscordSession | null => {
-    try {
-        const raw = localStorage.getItem(DISCORD_SESSION_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw) as StoredDiscordSession;
-        return parsed?.token && parsed?.user?.username ? parsed : null;
-    } catch {
-        return null;
-    }
-};
-
-const getDiscordBridgeUrl = () => {
-    const envUrl = (import.meta.env.VITE_DISCORD_CHAT_BRIDGE_URL as string | undefined)?.trim();
-    return (envUrl || DEFAULT_BRIDGE_URL).replace(/\/+$/, '');
-};
-
-const openDiscordAuthUrl = async (url: string) => {
-    if (isTauri()) {
-        try {
-            const { openUrl } = await import('@tauri-apps/plugin-opener');
-            await openUrl(url);
-            return;
-        } catch {
-            // Fall through
-        }
-    }
-    if (isNativeMobile()) {
-        try {
-            await Browser.open({ url });
-            return;
-        } catch {
-            // Fall through
-        }
-    }
-    window.open(url, '_blank', 'noopener,noreferrer');
-};
 const BACKUP_KEYS = [
     'yorumi_watch_list',
     'yorumi_read_list',
@@ -114,6 +61,12 @@ const BACKUP_KEYS = [
     'yorumi_chapter_history',
     'yorumi_library_categories_v1',
     'yorumi_title_language',
+    'yorumi_favorite_anime',
+    'yorumi_favorite_manga',
+    'yorumi_favorite_ln',
+    'yorumi_activity_history',
+    'yorumi_anime_watch_time',
+    'yorumi_anime_watch_time_total',
 ] as const;
 
 const formatBytes = (bytes: number): string => {
@@ -338,13 +291,13 @@ export function UpdatesPage() {
                             <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2">
                                     {notif.unread && (
-                                        <span className="h-2 w-2 shrink-0 rounded-full bg-yorumi-accent" />
+                                        <span className="h-2 w-2 shrink-0 rounded-full bg-kagenime-accent" />
                                     )}
                                     <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-white">
                                         {notif.title}
                                     </p>
                                 </div>
-                                <p className="mt-1 text-[13px] font-medium text-yorumi-accent">
+                                <p className="mt-1 text-[13px] font-medium text-kagenime-accent">
                                     <span className="mr-1.5 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-200">
                                         {badgeLabel}
                                     </span>
@@ -524,21 +477,21 @@ export function DownloadQueuePage() {
                             type="button"
                             onClick={() => setActiveTab(tab.id)}
                             className={`relative flex items-center justify-center gap-2 py-3 text-sm font-semibold transition-colors ${
-                                isSelected ? 'text-yorumi-accent' : 'text-zinc-400'
+                                isSelected ? 'text-kagenime-accent' : 'text-zinc-400'
                             }`}
                         >
                             <span>{tab.label}</span>
                             <span
                                 className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                                     isSelected
-                                        ? 'bg-yorumi-accent/20 text-yorumi-accent'
+                                        ? 'bg-kagenime-accent/20 text-kagenime-accent'
                                         : 'bg-white/10 text-zinc-400'
                                 }`}
                             >
                                 {tab.count}
                             </span>
                             {isSelected && (
-                                <span className="absolute inset-x-4 bottom-0 h-[2.5px] rounded-full bg-yorumi-accent" />
+                                <span className="absolute inset-x-4 bottom-0 h-[2.5px] rounded-full bg-kagenime-accent" />
                             )}
                         </button>
                     );
@@ -573,7 +526,7 @@ export function DownloadQueuePage() {
                                 </p>
                                 <div className="mt-2.5 h-[3px] w-full overflow-hidden rounded-full bg-white/15">
                                     <div
-                                        className="h-full rounded-full bg-yorumi-accent transition-all duration-200"
+                                        className="h-full rounded-full bg-kagenime-accent transition-all duration-200"
                                         style={{ width: `${Math.max(item.isDownloading ? 4 : 0, item.progress)}%` }}
                                     />
                                 </div>
@@ -625,8 +578,8 @@ export function HistoryPage() {
     // Keep search history synced when offline IndexedDB hydration completes
     useEffect(() => {
         const reloadSearch = () => setSearchHistory(readSearchHistory());
-        window.addEventListener('yorumi-storage-updated', reloadSearch);
-        return () => window.removeEventListener('yorumi-storage-updated', reloadSearch);
+        window.addEventListener('kagenime-storage-updated', reloadSearch);
+        return () => window.removeEventListener('kagenime-storage-updated', reloadSearch);
     }, []);
 
     const normalizedFilter = filterText.trim().toLowerCase();
@@ -1047,7 +1000,7 @@ export function StatisticsPage() {
                                     </div>
                                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                                         <div
-                                            className="h-full rounded-full bg-yorumi-accent"
+                                            className="h-full rounded-full bg-kagenime-accent"
                                             style={{ width: `${Math.round((count / stats.maxGenreCount) * 100)}%` }}
                                         />
                                     </div>
@@ -1070,21 +1023,9 @@ export function DataStoragePage() {
     const { downloads: lnDownloads } = useLNDownloads();
     const [storageEstimate, setStorageEstimate] = useState<{ usage: number; quota: number } | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
-    const [discordSession, setDiscordSession] = useState<StoredDiscordSession | null>(readStoredDiscordSession);
-    const [signingInDiscord, setSigningInDiscord] = useState(false);
+    const {loggedIn, syncEnabled, enableSync, server} = useAuth();
     const [syncingNow, setSyncingNow] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const authPollRef = useRef<number | null>(null);
-
-    useEffect(() => {
-        const syncSession = () => setDiscordSession(readStoredDiscordSession());
-        window.addEventListener('yorumi-discord-session-updated', syncSession);
-        return () => {
-            window.removeEventListener('yorumi-discord-session-updated', syncSession);
-            if (authPollRef.current) window.clearInterval(authPollRef.current);
-        };
-    }, []);
-
     useEffect(() => {
         if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
             void navigator.storage.estimate().then((est) => {
@@ -1101,68 +1042,11 @@ export function DataStoragePage() {
         window.setTimeout(() => setNotice(null), 3000);
     };
 
-    const handleDiscordSignIn = async () => {
-        if (signingInDiscord) {
-            if (authPollRef.current) window.clearInterval(authPollRef.current);
-            authPollRef.current = null;
-            setSigningInDiscord(false);
-            return;
-        }
-        const bridgeUrl = getDiscordBridgeUrl();
-        setSigningInDiscord(true);
-        const state = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-        await openDiscordAuthUrl(`${bridgeUrl}/auth/discord/login?state=${encodeURIComponent(state)}`);
-
-        if (authPollRef.current) window.clearInterval(authPollRef.current);
-        let attempts = 0;
-        authPollRef.current = window.setInterval(async () => {
-            attempts += 1;
-            if (attempts > 80) {
-                if (authPollRef.current) window.clearInterval(authPollRef.current);
-                authPollRef.current = null;
-                setSigningInDiscord(false);
-                return;
-            }
-            try {
-                const res = await fetch(`${bridgeUrl}/auth/discord/poll?state=${encodeURIComponent(state)}`);
-                if (!res.ok) return;
-                const data = (await res.json()) as { ready?: boolean; token?: string; user?: StoredDiscordSession['user'] };
-                if (data.ready && data.token && data.user) {
-                    if (authPollRef.current) window.clearInterval(authPollRef.current);
-                    authPollRef.current = null;
-                    const nextSession: StoredDiscordSession = { token: data.token, user: data.user };
-                    setDiscordSession(nextSession);
-                    try {
-                        localStorage.setItem(DISCORD_SESSION_KEY, JSON.stringify(nextSession));
-                        window.dispatchEvent(new CustomEvent('yorumi-discord-session-updated'));
-                    } catch {
-                        // Best effort
-                    }
-                    setSigningInDiscord(false);
-                    showNotice(`Signed in as ${data.user.username} — syncing library…`);
-                }
-            } catch {
-                // Keep polling
-            }
-        }, 1500);
-    };
-
-    const handleDiscordSignOut = () => {
-        setDiscordSession(null);
-        try {
-            localStorage.removeItem(DISCORD_SESSION_KEY);
-            window.dispatchEvent(new CustomEvent('yorumi-discord-session-updated'));
-        } catch {
-            // Best effort
-        }
-        showNotice('Signed out of Discord cloud sync');
-    };
-
     const handleSyncNow = async () => {
         setSyncingNow(true);
         try {
-            await cloudSyncService.pullAndMerge();
-            await cloudSyncService.pushNow();
+            await cloudSyncService.pullAndMerge(undefined, true);
+            await cloudSyncService.pushNow(false, true);
             showNotice('Library synced');
         } catch {
             showNotice('Sync failed — check your connection');
@@ -1187,7 +1071,7 @@ export function DataStoragePage() {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `yorumi-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `kagenime-backup-${new Date().toISOString().slice(0, 10)}.json`;
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -1209,13 +1093,13 @@ export function DataStoragePage() {
             }
             let restored = 0;
             Object.entries(parsed.data).forEach(([key, value]) => {
-                if (typeof value === 'string' && key.startsWith('yorumi_')) {
+                if (typeof value === 'string' && BACKUP_KEYS.some(allowed => allowed===key)) {
                     localStorage.setItem(key, value);
                     restored += 1;
                 }
             });
             storage.invalidateMemoryCache();
-            window.dispatchEvent(new CustomEvent('yorumi-storage-updated'));
+            window.dispatchEvent(new CustomEvent('kagenime-storage-updated'));
             showNotice(`Restored ${restored} data groups`);
         } catch {
             showNotice('Failed to restore backup');
@@ -1237,61 +1121,25 @@ export function DataStoragePage() {
         <MenuPageShell title="Data and storage">
             <div className="space-y-4 p-4">
                 {notice && (
-                    <div className="rounded-xl bg-yorumi-accent/15 px-3.5 py-2.5 text-xs font-semibold text-yorumi-accent">
+                    <div className="rounded-xl bg-kagenime-accent/15 px-3.5 py-2.5 text-xs font-semibold text-kagenime-accent">
                         {notice}
                     </div>
                 )}
 
-                {/* Discord Cloud Sync Card */}
-                <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4">
-                    <div className="flex items-start gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#5865F2]/20 text-[#818cf8]">
-                            <DiscordBrandIcon className="h-5 w-5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-white">Discord Cloud Sync</p>
-                            <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                                Log in with Discord to automatically sync your library, watch & read progress, favorites, and categories between PC and Android, and vice-versa.
-                            </p>
-                        </div>
-                    </div>
-
-                    {discordSession ? (
-                        <div className="mt-3.5 space-y-2.5 border-t border-white/[0.06] pt-3">
-                            <div className="flex items-center justify-between text-xs">
-                                <span className="text-zinc-400">Signed in as</span>
-                                <span className="font-semibold text-white">{discordSession.user.username}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => void handleSyncNow()}
-                                    disabled={syncingNow}
-                                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-yorumi-accent py-2.5 text-xs font-semibold text-black active:opacity-85 disabled:opacity-60"
-                                >
-                                    <RefreshCw className={`h-3.5 w-3.5 ${syncingNow ? 'animate-spin' : ''}`} />
-                                    {syncingNow ? 'Syncing…' : 'Sync now'}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={handleDiscordSignOut}
-                                    className="rounded-xl bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-zinc-200 active:bg-white/15"
-                                >
-                                    Sign out
-                                </button>
-                            </div>
-                        </div>
-                    ) : (
-                        <button
-                            type="button"
-                            onClick={() => void handleDiscordSignIn()}
-                            className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#5865F2] py-2.5 text-xs font-semibold text-white active:opacity-90"
-                        >
-                            <DiscordBrandIcon className="h-4 w-4" />
-                            {signingInDiscord ? 'Waiting for Discord… (Tap to cancel)' : 'Log in with Discord'}
-                        </button>
-                    )}
-                </div>
+                <section className="rounded-2xl border border-white/10 bg-[#17151f] p-4">
+                    <h3 className="text-sm font-semibold text-white">Sinkronisasi Kagenime</h3>
+                    <p className="my-3 text-sm text-zinc-300">
+                        {!server ? 'Koleksi tersimpan di perangkat ini' : loggedIn ? 'Simpan koleksi, favorit, dan riwayat di server akun Google yang terhubung' : 'Masuk untuk menyinkronkan koleksi'}
+                    </p>
+                    {server && loggedIn && <label className="flex items-center gap-3 text-sm">
+                        <input type="checkbox" checked={syncEnabled} onChange={e=>enableSync(e.target.checked)} />
+                        Sinkronisasi otomatis
+                    </label>}
+                    {loggedIn && syncEnabled && <button disabled={syncingNow} onClick={handleSyncNow} className="mt-3 flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white">
+                        <RefreshCw size={16} className={syncingNow?'animate-spin':''} />
+                        Sinkronkan sekarang
+                    </button>}
+                </section>
 
                 <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4">
                     <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Storage overview</p>
@@ -1338,7 +1186,7 @@ export function DataStoragePage() {
                         <Upload className="h-5 w-5 text-zinc-300" />
                         <div>
                             <p className="text-sm font-semibold text-white">Restore backup</p>
-                            <p className="text-xs text-zinc-400">Import a Yorumi JSON backup</p>
+                            <p className="text-xs text-zinc-400">Import a Kagenime JSON backup</p>
                         </div>
                     </button>
                     <input
@@ -1369,204 +1217,16 @@ export function DataStoragePage() {
     );
 }
 
-/* ============================================================================
- * 5. Global Chat Dedicated Page
- * ========================================================================== */
-export function GlobalChatPage() {
-    const navigate = useNavigate();
-    return <GlobalChatDrawer isOpen asPage onClose={() => navigate(-1)} />;
-}
-
-/* ============================================================================
- * 6. Settings Page
- * ========================================================================== */
 export function SettingsPage() {
     const { language, setLanguage } = useTitleLanguage();
     const { downloadedOnly, setDownloadedOnly, incognitoMode, setIncognitoMode } = useAppPrefs();
     const { refresh: refreshUpdates } = useWatchlistNotifications();
-    const [notice, setNotice] = useState<string | null>(null);
-    const [tmdbTokenInput, setTmdbTokenInput] = useState(() => tmdbService.getToken());
-    const [hasTmdbToken, setHasTmdbToken] = useState(() => tmdbService.hasToken());
-    const [tmdbSaving, setTmdbSaving] = useState(false);
-    const [tmdbError, setTmdbError] = useState<string | null>(null);
-
-    const handleSaveTmdbToken = async () => {
-        const trimmed = tmdbTokenInput.trim();
-        if (!trimmed) {
-            setTmdbError('Paste your TMDB API Read Access Token first.');
-            return;
-        }
-        setTmdbSaving(true);
-        setTmdbError(null);
-        const result = await tmdbService.validateToken(trimmed);
-        setTmdbSaving(false);
-        if (!result.ok) {
-            setTmdbError(
-                result.reason === 'invalid_token'
-                    ? 'Invalid TMDB Read Access Token (use the v4 Read Access Token, not the v3 API key).'
-                    : result.reason === 'timeout' || result.reason === 'unreachable'
-                        ? 'Could not reach TMDB right now. Check your connection and try again.'
-                        : 'TMDB rejected this token. Please check it and try again.'
-            );
-            return;
-        }
-        tmdbService.saveToken(trimmed);
-        try {
-            localStorage.removeItem('yorumi_logo_cache_v6');
-        } catch {
-            // Best effort
-        }
-        setHasTmdbToken(true);
-        setNotice('TMDB connected — 4K backdrops, crisp title logos & episode thumbnails enabled.');
-        window.setTimeout(() => setNotice(null), 4000);
-    };
-
-    const handleClearTmdbToken = () => {
-        tmdbService.clearToken();
-        try {
-            localStorage.removeItem('yorumi_logo_cache_v6');
-        } catch {
-            // Best effort
-        }
-        setTmdbTokenInput('');
-        setHasTmdbToken(false);
-        setTmdbError(null);
-        setNotice('Removed custom TMDB token — using default artwork sources.');
-        window.setTimeout(() => setNotice(null), 3500);
-    };
-
-    return (
-        <MenuPageShell title="Settings">
-            <div className="space-y-4 p-4">
-                {notice && (
-                    <div className="rounded-xl bg-yorumi-accent/15 px-3.5 py-2.5 text-xs font-semibold text-yorumi-accent">
-                        {notice}
-                    </div>
-                )}
-
-                <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4">
-                    <p className="text-sm font-semibold text-white">Title language</p>
-                    <p className="mt-0.5 text-xs text-zinc-400">
-                        Choose how anime and manga titles are displayed
-                    </p>
-                    <div className="mt-3 grid grid-cols-2 gap-2">
-                        <button
-                            type="button"
-                            onClick={() => setLanguage('eng')}
-                            className={`rounded-xl py-2.5 text-xs font-semibold transition-colors ${
-                                language === 'eng' ? 'bg-yorumi-accent text-black' : 'bg-white/5 text-zinc-300'
-                            }`}
-                        >
-                            English
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setLanguage('jpy')}
-                            className={`rounded-xl py-2.5 text-xs font-semibold transition-colors ${
-                                language === 'jpy' ? 'bg-yorumi-accent text-black' : 'bg-white/5 text-zinc-300'
-                            }`}
-                        >
-                            Romaji (JPY)
-                        </button>
-                    </div>
-                </div>
-
-                <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141414]">
-                    <button
-                        type="button"
-                        onClick={() => setDownloadedOnly(!downloadedOnly)}
-                        className="flex w-full items-center justify-between px-4 py-3.5 text-left"
-                    >
-                        <div>
-                            <p className="text-sm font-semibold text-white">Downloaded only</p>
-                            <p className="text-xs text-zinc-400">Filters all entries in your library</p>
-                        </div>
-                        <SwitchPill checked={downloadedOnly} />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setIncognitoMode(!incognitoMode)}
-                        className="flex w-full items-center justify-between px-4 py-3.5 text-left"
-                    >
-                        <div>
-                            <p className="text-sm font-semibold text-white">Incognito mode</p>
-                            <p className="text-xs text-zinc-400">Pauses watch, read & search history</p>
-                        </div>
-                        <SwitchPill checked={incognitoMode} />
-                    </button>
-                </div>
-
-                <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4">
-                    <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-semibold text-white">TMDB API Key (Optional)</p>
-                        <span
-                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                                hasTmdbToken
-                                    ? 'bg-emerald-500/15 text-emerald-400'
-                                    : 'bg-white/[0.06] text-zinc-400'
-                            }`}
-                        >
-                            {hasTmdbToken ? 'Connected' : tmdbService.hasProxy() ? 'Using proxy' : 'Default'}
-                        </span>
-                    </div>
-                    <p className="mt-1 text-xs text-zinc-400">
-                        Override default artwork with your own free TMDB Read Access Token for 4K backdrops, title logos, and episode stills.
-                    </p>
-                    <input
-                        type="password"
-                        value={tmdbTokenInput}
-                        onChange={(e) => {
-                            setTmdbTokenInput(e.target.value);
-                            if (tmdbError) setTmdbError(null);
-                        }}
-                        placeholder="Paste TMDB Read Access Token (eyJ...)"
-                        className="mt-3 w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-yorumi-accent"
-                    />
-                    {tmdbError && (
-                        <p className="mt-2 text-xs font-medium text-rose-400">{tmdbError}</p>
-                    )}
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <button
-                            type="button"
-                            disabled={tmdbSaving}
-                            onClick={() => void handleSaveTmdbToken()}
-                            className="rounded-xl bg-yorumi-accent px-4 py-2 text-xs font-semibold text-black transition-opacity disabled:opacity-50 cursor-pointer"
-                        >
-                            {tmdbSaving ? 'Verifying…' : 'Save & Verify'}
-                        </button>
-                        {hasTmdbToken && (
-                            <button
-                                type="button"
-                                onClick={handleClearTmdbToken}
-                                className="rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/15 cursor-pointer"
-                            >
-                                Remove
-                            </button>
-                        )}
-                    </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4">
-                    <p className="text-sm font-semibold text-white">Episode update notifications</p>
-                    <p className="mt-0.5 text-xs text-zinc-400">
-                        New episodes from your watchlist are sent as Android push notifications.
-                    </p>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            refreshUpdates();
-                            setNotice('Checking watchlist for new episodes…');
-                            window.setTimeout(() => setNotice(null), 3000);
-                        }}
-                        className="mt-3 flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold text-white active:bg-white/15"
-                    >
-                        <RefreshCw className="h-3.5 w-3.5" />
-                        Check for new episodes now
-                    </button>
-                </div>
-            </div>
-        </MenuPageShell>
-    );
+    return <MenuPageShell title="Pengaturan">
+        <div className="kg-menu">
+            <KageSettings extra={{ language, setLanguage, downloadedOnly, setDownloadedOnly, incognitoMode, setIncognitoMode, refreshUpdates }}/>
+            <LogoutButton/>
+        </div>
+    </MenuPageShell>
 }
 
 /* ============================================================================
@@ -1589,10 +1249,6 @@ const ABOUT_FEATURES = [
         title: 'Offline Downloads',
         detail: 'Download anime episodes, manga chapters, and light novel chapters to enjoy without Wi-Fi.',
     },
-    {
-        title: 'Discord Cloud Sync & Global Chat',
-        detail: 'Sync progress, library categories, favorites, and stats across Windows, macOS, Linux, and Android.',
-    },
 ];
 
 export function AboutPage() {
@@ -1603,7 +1259,7 @@ export function AboutPage() {
         setCheckingUpdate(true);
         setUpdateStatus(null);
         try {
-            const res = await fetch('https://api.github.com/repos/davenarchives/Yorumi/releases/latest');
+            const res = await fetch('https://api.github.com/repos/seikaexe/kagenime/releases/latest');
             if (!res.ok) throw new Error('Unable to check');
             const data = await res.json() as { tag_name?: string };
             const latest = String(data.tag_name || '').replace(/^v/i, '').trim();
@@ -1625,16 +1281,17 @@ export function AboutPage() {
                 {/* Clean Open Hero Brand Section (no container, no kanji) */}
                 <div className="flex flex-col items-center px-5 pt-4 pb-2 text-center">
                     <img
-                        src="/yorumi-logo-mark.png"
-                        alt="Yorumi"
+                        src="/kagenime.webp"
+                        alt="Kagenime"
                         className="mb-3 h-16 w-16 object-contain"
                     />
-                    <p className="text-2xl font-bold tracking-tight text-white">Yorumi</p>
-                    <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-yorumi-accent">
+                    <p className="text-2xl font-bold tracking-tight text-white">Kagenime</p>
+                    <ContactAdmin/>
+                    <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-kagenime-accent">
                         Anime · Manga · Light Novels
                     </p>
                     <p className="mt-2.5 max-w-xs text-xs leading-relaxed text-zinc-400">
-                        Your all-in-one cross-platform companion for Windows, macOS, Linux, and Android.
+                        Anime, manga dan novel dalam satu aplikasi Android
                     </p>
                     <span className="mt-3 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-zinc-200">
                         Version {APP_VERSION} · Free & Open Source
@@ -1653,7 +1310,7 @@ export function AboutPage() {
                             <RefreshCw className={`h-[18px] w-[18px] shrink-0 text-zinc-400 ${checkingUpdate ? 'animate-spin' : ''}`} />
                             <div>
                                 <p className="text-sm font-semibold text-white">Check for updates</p>
-                                <p className="mt-0.5 text-xs text-yorumi-accent">
+                                <p className="mt-0.5 text-xs text-kagenime-accent">
                                     {updateStatus || `Installed: v${APP_VERSION}`}
                                 </p>
                             </div>
@@ -1662,7 +1319,7 @@ export function AboutPage() {
                     </button>
 
                     <a
-                        href="https://yorumi.cloud"
+                        href="https://github.com/seikaexe/kagenime#readme"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex w-full items-center justify-between px-4 py-3.5 text-left active:bg-white/10"
@@ -1670,15 +1327,15 @@ export function AboutPage() {
                         <div className="flex items-center gap-3.5">
                             <Globe className="h-[18px] w-[18px] shrink-0 text-zinc-400" />
                             <div>
-                                <p className="text-sm font-semibold text-white">Website</p>
-                                <p className="text-xs text-zinc-400">yorumi.cloud</p>
+                                <p className="text-sm font-semibold text-white">Panduan Kagenime</p>
+                                <p className="text-xs text-zinc-400">Instalasi dan konfigurasi</p>
                             </div>
                         </div>
                         <ExternalLink className="h-4 w-4 shrink-0 text-zinc-500" />
                     </a>
 
                     <a
-                        href="https://github.com/davenarchives/Yorumi"
+                        href="https://github.com/seikaexe/kagenime"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex w-full items-center justify-between px-4 py-3.5 text-left active:bg-white/10"
@@ -1687,14 +1344,14 @@ export function AboutPage() {
                             <Code2 className="h-[18px] w-[18px] shrink-0 text-zinc-400" />
                             <div>
                                 <p className="text-sm font-semibold text-white">GitHub Repository</p>
-                                <p className="text-xs text-zinc-400">davenarchives/Yorumi</p>
+                                <p className="text-xs text-zinc-400">seikaexe/kagenime</p>
                             </div>
                         </div>
                         <ExternalLink className="h-4 w-4 shrink-0 text-zinc-500" />
                     </a>
 
                     <a
-                        href="https://github.com/davenarchives/Yorumi/releases"
+                        href="https://github.com/seikaexe/kagenime/releases"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex w-full items-center justify-between px-4 py-3.5 text-left active:bg-white/10"
@@ -1709,16 +1366,18 @@ export function AboutPage() {
                         <ExternalLink className="h-4 w-4 shrink-0 text-zinc-500" />
                     </a>
 
+                    <img src="/telegram.webp" className="w-full aspect-video object-cover" alt="Kagenime Telegram"/>
                     <a
-                        href="https://discord.gg/3xzCQvfanb"
+                        href="https://t.me/kagenime"
+                        onClick={e=>{if(tauriAndroid()){e.preventDefault();void androidCall('joinTelegram').catch(()=>window.open('https://t.me/kagenime','_blank','noopener'))}}}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex w-full items-center justify-between px-4 py-3.5 text-left active:bg-white/10"
                     >
                         <div className="flex items-center gap-3.5">
-                            <DiscordBrandIcon className="h-[18px] w-[18px] shrink-0 text-zinc-400" />
+                            <TelegramIcon className="h-[18px] w-[18px] shrink-0 text-zinc-400" />
                             <div>
-                                <p className="text-sm font-semibold text-white">Discord Community</p>
+                                <p className="text-sm font-semibold text-white">Join Telegram</p>
                                 <p className="text-xs text-zinc-400">Support, updates & feedback</p>
                             </div>
                         </div>
@@ -1748,7 +1407,7 @@ export function AboutPage() {
                         <p className="text-xs font-semibold uppercase tracking-wider">Disclaimer</p>
                     </div>
                     <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-                        Yorumi does not host, store, or distribute any copyrighted media files. All content is fetched in real time from publicly available third-party sources. This project is free, open-source, and strictly for educational purposes.
+                        Kagenime does not host, store, or distribute any copyrighted media files. All content is fetched in real time from publicly available third-party sources. This project is free, open-source, and strictly for educational purposes.
                     </p>
                 </div>
             </div>
@@ -1762,22 +1421,6 @@ function StatBox({ label, value }: { label: string; value: string }) {
             <p className="text-xs font-medium text-zinc-400">{label}</p>
             <p className="mt-1 text-xl font-bold text-white">{value}</p>
         </div>
-    );
-}
-
-function SwitchPill({ checked }: { checked: boolean }) {
-    return (
-        <span
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
-                checked ? 'border-yorumi-accent bg-yorumi-accent' : 'border-white/25 bg-[#262626]'
-            }`}
-        >
-            <span
-                className={`inline-block h-4 w-4 rounded-full transition-transform ${
-                    checked ? 'translate-x-5 bg-black' : 'translate-x-1 bg-zinc-400'
-                }`}
-            />
-        </span>
     );
 }
 

@@ -93,11 +93,11 @@ export function useDownloads() {
         };
 
         listeners.add(handleGlobalProgress);
-        window.addEventListener('yorumi-downloads-updated', handleUpdate);
+        window.addEventListener('kagenime-downloads-updated', handleUpdate);
 
         return () => {
             listeners.delete(handleGlobalProgress);
-            window.removeEventListener('yorumi-downloads-updated', handleUpdate);
+            window.removeEventListener('kagenime-downloads-updated', handleUpdate);
         };
     }, [loadDownloads]);
 
@@ -289,7 +289,7 @@ export function useDownloads() {
 
                     addDownloadedSeries('anime', params.animeId, params.animeTitle, params.animeImage);
                     void completeDownloadNotification({ ...notificationBase, progress: 100 });
-                    window.dispatchEvent(new CustomEvent('yorumi-downloads-updated'));
+                    window.dispatchEvent(new CustomEvent('kagenime-downloads-updated'));
 
                     const completed = activeDownloadsMap.get(key);
                     setTimeout(() => {
@@ -345,7 +345,7 @@ export function useDownloads() {
     const deleteDownload = useCallback(async (animeId: string, episodeNumber: number) => {
         try {
             await downloadService.deleteDownload(animeId, episodeNumber);
-            window.dispatchEvent(new CustomEvent('yorumi-downloads-updated'));
+            window.dispatchEvent(new CustomEvent('kagenime-downloads-updated'));
         } catch (error) {
             console.error('Failed to delete download:', error);
         }

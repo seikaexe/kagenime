@@ -31,7 +31,7 @@ export interface LightNovel {
     source?: string;
     scraper_id?: string;
     bannerImage?: string;
-    yorumiId?: string;
+    kagenimeId?: string;
     externalIds?: ExternalIds;
     mappingStatus?: MappingStatus;
     readingProvider?: string;

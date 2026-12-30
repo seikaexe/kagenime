@@ -1,3 +1,5 @@
+import {Admin,profileCover,showProfile} from '../../../components/shared/SocialPanel'
+import { useAuth } from '../../../context/AuthContext'
 import { useEffect, useMemo, useState } from 'react';
 import { useActivityHistory } from '../../../hooks/useActivityHistory';
 import { storage, type ReadListItem, type ReadProgress, type WatchListItem, type WatchProgress } from '../../../utils/storage';
@@ -9,7 +11,7 @@ import { cacheImage, getCachedImage } from '../../../services/offlineImageCache'
 import { tmdbService } from '../../../services/tmdbService';
 import type { PublicUserProfile } from '../../../services/userService';
 
-interface DiscordUserProfile {
+interface LibraryIdentity {
     id: string;
     username: string;
     handle?: string;
@@ -27,7 +29,6 @@ interface LibraryProfileOverviewProps {
     publicProfileOverride?: PublicUserProfile;
 }
 
-const DISCORD_SESSION_KEY = 'yorumi_discord_chat_session_v1';
 const FIRST_SEEN_KEY = 'yorumi_profile_first_seen_v1';
 const ESTIMATED_EPISODE_SECONDS = 24 * 60;
 const ESTIMATED_MANGA_CHAPTER_SECONDS = 5 * 60;
@@ -39,17 +40,6 @@ const formatHoursLabel = (seconds: number): string => {
     const hours = seconds / 3600;
     if (hours < 0.1) return '<0.1h';
     return `${hours.toFixed(1)}h`;
-};
-
-const readDiscordUser = (): DiscordUserProfile | null => {
-    try {
-        const raw = localStorage.getItem(DISCORD_SESSION_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw) as { user?: DiscordUserProfile };
-        return parsed?.user?.username ? parsed.user : null;
-    } catch {
-        return null;
-    }
 };
 
 const toDateKey = (date: Date): string => [
@@ -104,20 +94,22 @@ export default function LibraryProfileOverview({
     publicProfileOverride,
 }: LibraryProfileOverviewProps) {
     const { activityData: localActivityData } = useActivityHistory();
-    const [localDiscordUser, setLocalDiscordUser] = useState<DiscordUserProfile | null>(readDiscordUser);
     const [storageTick, setStorageTick] = useState(0);
     const [mobileExpandedCard, setMobileExpandedCard] = useState<'activity' | 'genres'>('activity');
 
-    const discordUser = useMemo<DiscordUserProfile | null>(() => {
+    const { prefs, admin, user: kageUser } = useAuth();
+    const profileUser = useMemo<LibraryIdentity | null>(() => {
         if (publicProfileOverride) {
             return {
                 id: publicProfileOverride.uid,
-                username: publicProfileOverride.displayName || 'Yorumi User',
+                username: publicProfileOverride.displayName || 'Kagenime User',
                 avatar: publicProfileOverride.avatar || undefined,
             };
         }
-        return localDiscordUser;
-    }, [localDiscordUser, publicProfileOverride]);
+        return {
+            id:kageUser.uid,username:prefs.nickname,handle:prefs.username,avatar:prefs.avatar
+        }
+    }, [publicProfileOverride, prefs, kageUser.uid]);
 
     const activityData = useMemo(
         () => (publicProfileOverride ? (publicProfileOverride.activityHistory || {}) : localActivityData),
@@ -126,15 +118,10 @@ export default function LibraryProfileOverview({
 
     useEffect(() => {
         if (publicProfileOverride) return;
-        const onSessionChange = () => setLocalDiscordUser(readDiscordUser());
         const onStorageUpdated = () => setStorageTick((t) => t + 1);
-        window.addEventListener('yorumi-discord-session-updated', onSessionChange);
-        window.addEventListener('storage', onSessionChange);
-        window.addEventListener('yorumi-storage-updated', onStorageUpdated);
+        window.addEventListener('kagenime-storage-updated', onStorageUpdated);
         return () => {
-            window.removeEventListener('yorumi-discord-session-updated', onSessionChange);
-            window.removeEventListener('storage', onSessionChange);
-            window.removeEventListener('yorumi-storage-updated', onStorageUpdated);
+            window.removeEventListener('kagenime-storage-updated', onStorageUpdated);
         };
     }, [publicProfileOverride]);
 
@@ -744,7 +731,7 @@ export default function LibraryProfileOverview({
         return Math.max(...topGenres.map((g) => g.titles), 1);
     }, [topGenres]);
 
-    const displayName = discordUser?.username || 'Your Library';
+    const displayName = profileUser?.username || 'Your Library';
     const avatarInitial = displayName.charAt(0).toUpperCase() || 'Y';
 
     const getCellColorClass = (count: number, isFuture: boolean) => {
@@ -800,12 +787,12 @@ export default function LibraryProfileOverview({
             <section className="relative z-10 w-full">
                 {/* Profile Identity Overlay (hidden when signed out, preserving clean hero spacing) */}
                 <div className="w-full max-w-7xl mx-auto px-4 md:px-14 pt-[calc(max(env(safe-area-inset-top,0px),16px)+3.5rem)] md:pt-28 pb-5 md:pb-8">
-                    {discordUser ? (
-                        <div className="flex items-center gap-4 md:gap-5">
-                            <div className="relative h-16 w-16 md:h-20 md:w-20 shrink-0 overflow-hidden rounded-full bg-zinc-900">
-                                {discordUser.avatar ? (
+                    {profileUser ? (
+                        <div role="button" tabIndex={0} onClick={()=>showProfile(profileUser.id)} onKeyDown={e=>{if(e.key==='Enter')showProfile(profileUser.id)}} className="flex items-end gap-4 md:gap-5" style={publicProfileOverride?undefined:{background:profileCover(prefs.banner,prefs.background),aspectRatio:prefs.banner?'16/9':undefined,borderRadius:20,padding:16,maxWidth:720}}>
+                            <div style={publicProfileOverride?undefined:{border:'3px solid '+prefs.border}} className="relative h-16 w-16 md:h-20 md:w-20 shrink-0 overflow-hidden rounded-full bg-zinc-900">
+                                {profileUser.avatar ? (
                                     <img
-                                        src={discordUser.avatar}
+                                        src={profileUser.avatar}
                                         alt={displayName}
                                         className="h-full w-full object-cover"
                                     />
@@ -816,11 +803,11 @@ export default function LibraryProfileOverview({
                                 )}
                             </div>
                             <div className="min-w-0">
-                                <h1 className="truncate text-2xl md:text-3xl font-bold tracking-tight text-white">
-                                    {displayName}
+                                <h1 data-verbatim style={publicProfileOverride?undefined:{color:prefs.color}} className="truncate text-2xl md:text-3xl font-bold tracking-tight text-white">
+                                    {displayName}<Admin active={publicProfileOverride?publicProfileOverride.admin:admin}/>
                                 </h1>
                                 <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs md:text-sm text-zinc-200/90">
-                                    <span>Joined {joinedLabel}</span>
+                                    {profileUser.handle && <span data-verbatim>@{profileUser.handle}</span>}<span>Joined {joinedLabel}</span>
                                     <span className="text-zinc-400">·</span>
                                     <span>{watchedAnimeCount} anime</span>
                                     <span className="text-zinc-400">·</span>

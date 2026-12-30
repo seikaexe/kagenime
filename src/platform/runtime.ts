@@ -1,4 +1,4 @@
-export type YorumiPlatform = 'android' | 'ios' | 'tauri' | 'web';
+export type KagenimePlatform = 'android' | 'ios' | 'tauri' | 'web';
 
 type CapacitorBridge = {
     getPlatform?: () => string;
@@ -16,7 +16,7 @@ export const isTauri = () => {
     return Boolean(win.__TAURI_INTERNALS__ || win.__TAURI__);
 };
 
-export const getRuntimePlatform = (): YorumiPlatform => {
+export const getRuntimePlatform = (): KagenimePlatform => {
     if (typeof window === 'undefined') return 'web';
 
     if (isTauri()) {

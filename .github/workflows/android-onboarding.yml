@@ -1,0 +1,97 @@
+name: Android installed onboarding
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Kagenime Android workflow run
+        required: true
+        type: string
+  push:
+    branches: [feature/kagenime-1.0.0]
+    paths:
+      - '.github/workflows/android-onboarding.yml'
+      - 'tests/android-onboarding.py'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  installed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Select existing APK from this repository
+        id: apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$RUN_ID" ]]; then
+            RUN_ID=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs" -f branch="$GITHUB_REF_NAME" -f status=success --jq '[.workflow_runs[] | select(.name=="Kagenime Android")][0].id')
+          fi
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" | jq -e --arg repo "$GITHUB_REPOSITORY" '.name=="Kagenime Android" and .conclusion=="success" and .head_repository.full_name==$repo'
+          echo "Testing Debug APK from run $RUN_ID"
+          echo "id=$RUN_ID" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.apk.outputs.id }}
+          name: Kagenime-debug-apk
+          path: inputs
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Check the Google button on a clean, account-free Android 15 emulator
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          work=$(mktemp -d "$RUNNER_TEMP/intro.XXXXXX")
+          cd "$work"
+          trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
+          sdkmanager "emulator" "system-images;android-35;google_apis;x86_64" "platform-tools" "build-tools;36.0.0" >/dev/null
+          # Keep recent command-line tools and the emulator on the same writable AVD directory.
+          export ANDROID_USER_HOME="$work/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          device="$ANDROID_AVD_HOME/kagenime.avd"
+          avdmanager create avd --name kagenime --package "system-images;android-35;google_apis;x86_64" --path "$device" --device pixel --force <<< no
+          test -s "$device/config.ini"
+          # Some CLI revisions store the index under a different SDK preferences path.
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$device" > "$ANDROID_AVD_HOME/kagenime.ini"
+          emulator -list-avds | grep -x kagenime
+          if [[ -e /dev/kvm && ! -w /dev/kvm ]]; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          adb start-server
+          emulator -avd kagenime -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >emulator.log 2>&1 &
+          pid=$!
+          for i in $(seq 1 150); do
+            if ! kill -0 "$pid" 2>/dev/null; then tail -50 emulator.log; exit 1; fi
+            if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+            sleep 3
+          done
+          [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]] || { tail -40 emulator.log; exit 1; }
+          adb shell input keyevent 82
+          adb shell getprop ro.build.version.release
+          adb shell getprop ro.product.cpu.abi
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          cd "$GITHUB_WORKSPACE"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs inputs/Kagenime-debug.apk
+          adb install inputs/Kagenime-debug.apk
+          python3 tests/android-onboarding.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Kagenime-sign-in-check
+          path: onboarding/*.png
+          retention-days: 3

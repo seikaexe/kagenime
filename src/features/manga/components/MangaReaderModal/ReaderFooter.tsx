@@ -114,7 +114,7 @@ export default function ReaderFooter({
                         onClick={onToggleChapters}
                         className="h-9 md:h-10 px-3 md:px-5 bg-white/5 hover:bg-white/10 text-white flex items-center gap-1.5 rounded-xl transition-colors font-bold text-xs md:text-sm border border-white/10 active:scale-95"
                     >
-                        <Menu className="w-4 h-4 text-yorumi-manga" />
+                        <Menu className="w-4 h-4 text-kagenime-manga" />
                         <span className="truncate max-w-[120px] sm:max-w-[180px]">
                             {currentChapter ? getChapterText(currentChapter.title) : 'Select'}
                         </span>
@@ -127,7 +127,7 @@ export default function ReaderFooter({
                     <button
                         onClick={() => nextChapter && onLoadChapter(nextChapter)}
                         disabled={!nextChapter}
-                        className="h-9 md:h-10 px-3 md:px-5 bg-yorumi-manga hover:bg-yorumi-manga/90 text-white disabled:opacity-30 disabled:hover:bg-yorumi-manga/50 flex items-center gap-1.5 rounded-xl transition-colors font-bold text-xs md:text-sm shadow-lg shadow-yorumi-manga/20 active:scale-95"
+                        className="h-9 md:h-10 px-3 md:px-5 bg-kagenime-manga hover:bg-kagenime-manga/90 text-white disabled:opacity-30 disabled:hover:bg-kagenime-manga/50 flex items-center gap-1.5 rounded-xl transition-colors font-bold text-xs md:text-sm shadow-lg shadow-kagenime-manga/20 active:scale-95"
                         title="Next Chapter"
                     >
                         <span>Next</span>

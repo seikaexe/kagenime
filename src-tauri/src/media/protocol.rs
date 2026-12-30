@@ -1,9 +1,9 @@
 use futures_util::FutureExt;
 use std::io::{Read, Seek, SeekFrom};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use tauri::http::{header, Request, Response, StatusCode};
 use tauri::{UriSchemeResponder, Url};
-use yorumi_core::media::{proxy_media_request, MediaProxyResponse};
+use kagenime_core::media::{proxy_media_request, MediaProxyResponse};
 
 fn to_tauri_response(res: MediaProxyResponse) -> Response<Vec<u8>> {
     let mut builder = Response::builder()
@@ -15,7 +15,25 @@ fn to_tauri_response(res: MediaProxyResponse) -> Response<Vec<u8>> {
     builder.body(body).unwrap_or_else(|_| Response::new(Vec::new()))
 }
 
-fn serve_local_file(uri_str: &str, client_range: Option<&str>) -> Response<Vec<u8>> {
+fn owned_media_path(input: &Path, downloads: Option<&Path>, category: &str) -> Option<PathBuf> {
+    if !input.is_absolute() { return None; }
+    let path = input.canonicalize().ok()?;
+    if !path.is_file() { return None; }
+    let inside = |root: &Path| {
+        root.canonicalize().is_ok_and(|base| path.starts_with(base.join(category)))
+    };
+    if downloads.is_some_and(inside) { return Some(path); }
+    #[cfg(target_os = "android")]
+    if let Some(dir) = std::env::var_os("KAGENIME_ANDROID_MEDIA") {
+        let base = PathBuf::from(dir).canonicalize().ok()?;
+        if ["Kagenime", "Yorumi"].iter().any(|name| path.starts_with(base.join(name).join(category))) {
+            return Some(path);
+        }
+    }
+    None
+}
+
+fn serve_local_file(uri_str: &str, client_range: Option<&str>, downloads: Option<&Path>) -> Response<Vec<u8>> {
     let parsed = match Url::parse(uri_str) {
         Ok(u) => u,
         Err(_) => {
@@ -38,16 +56,18 @@ fn serve_local_file(uri_str: &str, client_range: Option<&str>) -> Response<Vec<u
         }
     };
 
-    let path = Path::new(&file_path);
-    let ext = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(|s| s.to_lowercase())
-        .unwrap_or_default();
-    let is_page = matches!(ext.as_str(), "jpg" | "jpeg" | "webp" | "png");
-    if is_page && !path.canonicalize().is_ok_and(|p| {
-        cfg!(target_os = "android") && p.to_string_lossy().contains("/Yorumi/Manga/")
-    }) {
+    let input = Path::new(&file_path);
+    let kind = input.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
+    let category = match kind.as_str() {
+        "jpeg" | "jpg" | "webp" | "png" => "Manga",
+        _ => "Anime",
+    };
+    let Some(path) = owned_media_path(input, downloads, category) else {
+        return Response::builder().status(StatusCode::FORBIDDEN)
+            .body(Vec::new()).unwrap_or_else(|_| Response::new(Vec::new()));
+    };
+    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
+    if ext != kind {
         return Response::builder().status(StatusCode::FORBIDDEN)
             .body(Vec::new()).unwrap_or_else(|_| Response::new(Vec::new()));
     }
@@ -169,6 +189,7 @@ pub fn handle_media_protocol(
     client: reqwest::Client,
     request: Request<Vec<u8>>,
     responder: UriSchemeResponder,
+    downloads: Option<PathBuf>,
 ) {
     if request.method() == tauri::http::Method::OPTIONS {
         responder.respond(to_tauri_response(MediaProxyResponse::options_ok()));
@@ -185,7 +206,7 @@ pub fn handle_media_protocol(
 
     if is_local_file {
         tauri::async_runtime::spawn_blocking(move || {
-            let res = serve_local_file(&uri_str, client_range.as_deref());
+            let res = serve_local_file(&uri_str, client_range.as_deref(), downloads.as_deref());
             responder.respond(res);
         });
         return;

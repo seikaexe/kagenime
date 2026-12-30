@@ -10,7 +10,7 @@ import { novelBinSource } from '../platform/sources/novelbin';
 import { getDisplayImageUrl } from '../utils/image';
 import { fetchWithOfflineFallback, getOfflineData } from './offlineCache';
 import { POPULAR_KOREAN_NOVELS, POPULAR_CHINESE_NOVELS } from './lnData';
-import { buildYorumiId } from '../utils/contentIdentity';
+import { buildKagenimeId } from '../utils/contentIdentity';
 import { detectNovelEdition, foldNovelAccents, isConfirmedNovelMatch } from '../utils/novelIdentity';
 import { postJson } from '../platform/nativeHttp';
 
@@ -74,7 +74,7 @@ const mapAniListToLN = (media: any): LightNovel => {
 
     return {
         id: media.id,
-        yorumiId: buildYorumiId('lightNovel', 'anilist', media.id),
+        kagenimeId: buildKagenimeId('lightNovel', 'anilist', media.id),
         externalIds: { anilist: media.id, mal: media.idMal },
         mappingStatus: 'unresolved',
         editionKind: 'light-novel',
@@ -115,7 +115,7 @@ const mapScraperToLN = (item: any, defaultCountry: 'KR' | 'CN' | 'JP' | string =
 
     return {
         id: item.id,
-        yorumiId: buildYorumiId('lightNovel', item.source || 'novelbin', item.id),
+        kagenimeId: buildKagenimeId('lightNovel', item.source || 'novelbin', item.id),
         externalIds: { [item.source || 'novelbin']: item.id },
         mappingStatus: 'verified',
         readingProvider: item.source || 'novelbin',

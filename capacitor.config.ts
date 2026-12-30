@@ -3,23 +3,22 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const liveReloadUrl = String(process.env.CAPACITOR_SERVER_URL || '').trim();
 
 const config: CapacitorConfig = {
-    appId: 'com.yorumi.app',
-    appName: 'Yorumi',
+    appId: 'com.kagenime.app',
+    appName: 'Kagenime',
     webDir: 'dist',
     backgroundColor: '#09090b',
     android: {
-        allowMixedContent: true,
+        allowMixedContent: false,
     },
     ios: {
         contentInset: 'never',
         allowsLinkPreview: false,
     },
     server: {
-        androidScheme: 'http',
-        cleartext: true,
-        ...(liveReloadUrl ? {
+        androidScheme: 'https',
+        cleartext: false,
+        ...(liveReloadUrl.startsWith('https://') ? {
             url: liveReloadUrl,
-            cleartext: liveReloadUrl.startsWith('http://'),
         } : {}),
     },
     plugins: {

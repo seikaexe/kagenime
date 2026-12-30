@@ -10,8 +10,8 @@ export function useReadList() {
     }, []);
 
     useEffect(() => {
-        window.addEventListener('yorumi-storage-updated', reload);
-        return () => window.removeEventListener('yorumi-storage-updated', reload);
+        window.addEventListener('kagenime-storage-updated', reload);
+        return () => window.removeEventListener('kagenime-storage-updated', reload);
     }, [reload]);
 
     const addToReadList = useCallback((item: Omit<ReadListItem, 'addedAt'>) => {

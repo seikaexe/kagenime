@@ -1,7 +1,7 @@
 Add-Type -AssemblyName System.Drawing
 
-$srcIconPath = (Resolve-Path "public/yorumi-icon.png").Path
-$srcAppIconPath = (Resolve-Path "website/public/yorumi-app-icon.png").Path
+$srcIconPath = (Resolve-Path "public/kagenime-icon.png").Path
+$srcAppIconPath = (Resolve-Path "website/public/kagenime-app-icon.png").Path
 
 $srcIcon = [System.Drawing.Bitmap]::FromFile($srcIconPath)
 $srcAppIcon = [System.Drawing.Bitmap]::FromFile($srcAppIconPath)

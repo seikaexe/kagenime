@@ -1,0 +1,42 @@
+name: Android UI checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feature/kagenime-1.0.0]
+    paths:
+      - 'tests/android-welcome.mjs'
+      - 'src/components/shared/Welcome.tsx'
+      - 'src/components/shared/KageSettings.tsx'
+      - 'src/components/shared/SocialPanel.tsx'
+      - 'src/context/AuthContext.tsx'
+      - 'src/components/shared/ReaderTranslate.tsx'
+      - 'src/features/player/components/EpisodeGate.tsx'
+      - 'src/kagenime.css'
+      - '.github/workflows/android-ui.yml'
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit
+      - run: npx tsc -p tsconfig.app.json --noEmit
+      - run: node tests/android-welcome.mjs
+        env:
+          KAGENIME_PREVIEW: '1'
+      - name: Lint Android settings, login, reader and episode offer
+        run: npx eslint src/components/shared/{Welcome,KageLoader,KageSettings,ReaderTranslate,SocialPanel}.tsx src/features/player/components/EpisodeGate.tsx
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Android-UI-test
+          path: snapshots/
+          retention-days: 3

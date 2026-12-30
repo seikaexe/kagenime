@@ -191,7 +191,7 @@ const mapRowToPublicProfile = (row: {
 
     return {
         uid: String(row.discord_id),
-        displayName: String(row.username || row.handle || 'Yorumi User'),
+        displayName: String(row.username || row.handle || 'Kagenime User'),
         email: '',
         avatar: row.avatar_url || null,
         banner: null,

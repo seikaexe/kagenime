@@ -333,7 +333,7 @@ export default function SearchPage() {
 
                     <button
                         type="submit"
-                        className="shrink-0 px-1.5 text-[15px] font-semibold text-yorumi-accent active:opacity-75 transition-opacity"
+                        className="shrink-0 px-1.5 text-[15px] font-semibold text-kagenime-accent active:opacity-75 transition-opacity"
                     >
                         Search
                     </button>
@@ -413,7 +413,7 @@ export default function SearchPage() {
                                         key={`${term}-${idx}`}
                                         type="button"
                                         onClick={() => pickTerm(term)}
-                                        className={`truncate text-left text-[14px] font-semibold transition-opacity active:opacity-70 ${idx < 2 ? 'text-yorumi-accent' : 'text-white/90'
+                                        className={`truncate text-left text-[14px] font-semibold transition-opacity active:opacity-70 ${idx < 2 ? 'text-kagenime-accent' : 'text-white/90'
                                             }`}
                                     >
                                         {term}
@@ -431,7 +431,7 @@ export default function SearchPage() {
                             <button
                                 type="button"
                                 onClick={() => setQuery(suggestion.correctedQuery)}
-                                className="font-bold text-yorumi-accent hover:underline cursor-pointer"
+                                className="font-bold text-kagenime-accent hover:underline cursor-pointer"
                             >
                                 {suggestion.correctedQuery}
                             </button>

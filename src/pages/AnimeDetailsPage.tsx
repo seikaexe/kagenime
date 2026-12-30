@@ -1,3 +1,4 @@
+import KageLoader from '../components/shared/KageLoader'
 import { findWatchResume, useWatchHistory } from '../hooks/useContinueWatching';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -582,10 +583,10 @@ function AnimeDetailsPageContent({
             location.state?.anime?.title ||
             location.state?.animeTitle;
         if (title) {
-            document.title = `${title} • Yorumi`;
+            document.title = `${title} • Kagenime`;
         }
         return () => {
-            document.title = 'Yorumi';
+            document.title = 'Kagenime';
         };
     }, [selectedAnime?.title, selectedAnime?.title_english, selectedAnime?.title_romaji, location.state]);
 
@@ -1520,39 +1521,8 @@ function AnimeDetailsPageContent({
         };
     }, [offlineSavedMeta, rawActiveSelectedAnime]);
 
-    const currentWatchingAnime = activeSeasonAnime || activeSelectedAnime || selectedAnime;
     const currentActiveEpParam = searchParams.get('ep');
     const currentSeekParam = Number(searchParams.get('t') || 0);
-    const currentWatchSeasonNumber = currentWatchingAnime
-        ? (getExplicitSeasonNumber(currentWatchingAnime)
-            || activeDisplayChip?.tmdbSeasonNumber
-            || activeMappingSegments.find((segment) => segment.tmdbSeason > 0)?.tmdbSeason
-            || undefined)
-        : undefined;
-
-    useEffect(() => {
-        const win = window as Window & {
-            __yorumiNowWatching?: {
-                title: string;
-                seasonNumber?: number;
-                episodeNumber: string;
-                routeBase: string;
-            } | null;
-        };
-        if (currentActiveEpParam && currentWatchingAnime && currentWatchingAnime.status !== 'NOT_YET_RELEASED') {
-            win.__yorumiNowWatching = {
-                title: currentWatchingAnime.title_english || currentWatchingAnime.title || 'Anime',
-                seasonNumber: currentWatchSeasonNumber,
-                episodeNumber: currentActiveEpParam,
-                routeBase: `${location.pathname}?ep=${encodeURIComponent(currentActiveEpParam)}`,
-            };
-        } else {
-            win.__yorumiNowWatching = null;
-        }
-        return () => {
-            win.__yorumiNowWatching = null;
-        };
-    }, [currentActiveEpParam, currentWatchSeasonNumber, currentWatchingAnime, location.pathname]);
 
     useEffect(() => {
         if (!currentActiveEpParam || !Number.isFinite(currentSeekParam) || currentSeekParam <= 0) return;
@@ -2192,7 +2162,7 @@ function AnimeDetailsPageContent({
                 </div>
             )}
             {!searchParams.get('ep') && <div
-                className={`${isEmbedded ? 'sticky top-0 -mb-[calc(max(env(safe-area-inset-top,0px),24px)+3.5rem)]' : 'fixed inset-x-0 yorumi-mobile-details-header'} z-40 md:hidden border-b transition-colors duration-300 ${compactToolbar ? 'border-purple-400/15 bg-[#24202b]/95 backdrop-blur-xl' : 'border-transparent bg-transparent'}`}
+                className={`${isEmbedded ? 'sticky top-0 -mb-[calc(max(env(safe-area-inset-top,0px),24px)+3.5rem)]' : 'fixed inset-x-0 kagenime-mobile-details-header'} z-40 md:hidden border-b transition-colors duration-300 ${compactToolbar ? 'border-purple-400/15 bg-[#24202b]/95 backdrop-blur-xl' : 'border-transparent bg-transparent'}`}
                 style={isEmbedded ? { paddingTop: 'max(env(safe-area-inset-top, 0px), 24px)' } : undefined}
             >
                 <div className="flex h-14 items-center gap-3 px-4">
@@ -2202,10 +2172,10 @@ function AnimeDetailsPageContent({
                     <div className={`min-w-0 flex-1 truncate text-[20px] font-semibold text-white/90 transition-opacity duration-300 ${compactToolbar ? 'opacity-100' : 'opacity-0'}`}>
                         {displayAnime.title_english || displayAnime.title}
                     </div>
-                    <button type="button" onClick={() => window.dispatchEvent(new Event('yorumi:anime:toggle-sort'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85" aria-label="Reverse episode order">
+                    <button type="button" onClick={() => window.dispatchEvent(new Event('kagenime:anime:toggle-sort'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85" aria-label="Reverse episode order">
                         <ArrowUpDown className="h-5 w-5" />
                     </button>
-                    <button type="button" onClick={() => window.dispatchEvent(new Event('yorumi:anime:toggle-view'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85" aria-label="Toggle episode view">
+                    <button type="button" onClick={() => window.dispatchEvent(new Event('kagenime:anime:toggle-view'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85" aria-label="Toggle episode view">
                         <Grid2X2 className="h-5 w-5" />
                     </button>
                     <div className="relative">
@@ -2223,7 +2193,7 @@ function AnimeDetailsPageContent({
                             unit="episode"
                             placement="bottom-right"
                             onSelect={(mode: BatchDownloadMode) => {
-                                window.dispatchEvent(new CustomEvent('yorumi:anime:download-mode', { detail: mode }));
+                                window.dispatchEvent(new CustomEvent('kagenime:anime:download-mode', { detail: mode }));
                             }}
                         />
                     </div>
@@ -2291,7 +2261,7 @@ function AnimeDetailsPageContent({
                         }
 
                         return (
-                        <DetailsVideoPlayer 
+                        <DetailsVideoPlayer
                             animeId={effectivePlaybackAnime.id ? String(effectivePlaybackAnime.id) : playbackAnimeId}
                             animeTitle={effectivePlaybackAnime.title}
                             anime={effectivePlaybackAnime}
@@ -2348,20 +2318,5 @@ function AnimeDetailsPageContent({
 }
 
 function DetailsPageSkeleton() {
-    return (
-        <div className="min-h-screen bg-[#0a0a0a] animate-pulse">
-            <div className="max-w-[1440px] mx-auto px-6 sm:px-10 md:px-14 lg:px-16 pt-28 md:pt-44 relative z-10 flex flex-col sm:flex-row items-start sm:items-end gap-7">
-                <div className="w-32 sm:w-40 md:w-[190px] lg:w-[205px] aspect-[2/3] rounded-[16px] bg-white/[0.07]" />
-                <div className="flex-1 flex flex-col gap-3.5 w-full">
-                    <div className="h-12 w-64 bg-white/[0.08] rounded-lg" />
-                    <div className="h-5 w-48 bg-white/[0.06] rounded" />
-                    <div className="h-14 w-full max-w-2xl bg-white/[0.06] rounded-lg" />
-                    <div className="flex gap-2.5 pt-1">
-                        <div className="h-11 w-28 rounded-full bg-white/[0.08]" />
-                        <div className="h-11 w-32 rounded-full bg-white/[0.06]" />
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
+    return <div className="min-h-screen grid place-content-center bg-[#09090c]"><KageLoader /></div>
 }

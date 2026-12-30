@@ -1,3 +1,4 @@
+import {useAuth} from '../../../context/AuthContext'
 import MobilePlayerSettings from './MobilePlayerSettings';
 import AnimeAudioPicker from '../../../components/ui/AnimeAudioPicker';
 import { useEffect, useState, useRef, useCallback } from 'react';
@@ -142,7 +143,8 @@ export default function CustomVideoControls({
     const [isPlaying, setIsPlaying] = useState(false);
     const [currentTime, setCurrentTime] = useState(0);
     const [duration, setDuration] = useState(initialDuration || 0);
-    const [volume, setVolume] = useState(1);
+    const {prefs:audioPrefs}=useAuth()
+    const [volume, setVolume] = useState(audioPrefs.volume/100);
     const [isMuted, setIsMuted] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
     const [showControls, setShowControls] = useState(true);
@@ -524,8 +526,8 @@ export default function CustomVideoControls({
 
     useEffect(() => {
         if (!pageLayout) return;
-        document.body.classList.toggle('yorumi-player-controls-hidden', !showControls);
-        return () => document.body.classList.remove('yorumi-player-controls-hidden');
+        document.body.classList.toggle('kagenime-player-controls-hidden', !showControls);
+        return () => document.body.classList.remove('kagenime-player-controls-hidden');
     }, [pageLayout, showControls]);
 
     const toggleVideoPlayback = useCallback(() => {
@@ -616,7 +618,7 @@ export default function CustomVideoControls({
             await ScreenOrientation.unlock().catch(() => undefined);
             await exitImmersiveMode().catch(() => undefined);
             await waitForViewportOrientation('portrait');
-            document.body.classList.remove('yorumi-player-landscape');
+            document.body.classList.remove('kagenime-player-landscape');
             setIsFullscreen(false);
             window.dispatchEvent(new Event('resize'));
         } finally {
@@ -629,7 +631,7 @@ export default function CustomVideoControls({
         nativeFullscreenTransitionRef.current = true;
         try {
             setIsFullscreen(true);
-            document.body.classList.add('yorumi-player-landscape');
+            document.body.classList.add('kagenime-player-landscape');
             await enterLandscapePlayerMode().catch(() => undefined);
             await enterImmersiveMode().catch(() => undefined);
         } finally {
@@ -675,7 +677,7 @@ export default function CustomVideoControls({
 
     useEffect(() => () => {
         if (isMobile) {
-            document.body.classList.remove('yorumi-player-landscape');
+            document.body.classList.remove('kagenime-player-landscape');
             exitLandscapePlayerMode().catch(() => undefined);
             ScreenOrientation.unlock().catch(() => undefined);
             exitImmersiveMode().catch(() => undefined);
@@ -1321,7 +1323,7 @@ export default function CustomVideoControls({
                                 {/* Settings Popover */}
                                 {showSettings && !useSheet && (
                                     <div
-                                        className="yorumi-player-popover pointer-events-auto absolute bottom-full right-0 z-[200] mb-3 w-48 overflow-y-auto overscroll-contain rounded-xl bg-[#1A1A1A]/95 p-1 shadow-2xl backdrop-blur-xl"
+                                        className="kagenime-player-popover pointer-events-auto absolute bottom-full right-0 z-[200] mb-3 w-48 overflow-y-auto overscroll-contain rounded-xl bg-[#1A1A1A]/95 p-1 shadow-2xl backdrop-blur-xl"
                                         style={{ maxHeight: 'calc(100dvh - 110px)' }}
                                         data-player-interactive="true"
                                         onClick={(event) => event.stopPropagation()}
@@ -1452,7 +1454,7 @@ export default function CustomVideoControls({
                                     <>
                                         {showServerMenu && (
                                             <div
-                                                className="yorumi-player-popover pointer-events-auto absolute bottom-full right-24 z-50 mb-3 max-h-64 w-44 overflow-y-auto rounded-xl bg-[#1A1A1A]/95 p-1 shadow-2xl backdrop-blur-xl"
+                                                className="kagenime-player-popover pointer-events-auto absolute bottom-full right-24 z-50 mb-3 max-h-64 w-44 overflow-y-auto rounded-xl bg-[#1A1A1A]/95 p-1 shadow-2xl backdrop-blur-xl"
                                                 onClick={(event) => event.stopPropagation()}
                                                 onPointerDown={(event) => event.stopPropagation()}
                                             >
@@ -1521,7 +1523,7 @@ export default function CustomVideoControls({
                                     <>
                                         {showSubtitleMenu && (
                                             <div
-                                                className="yorumi-player-popover pointer-events-auto absolute bottom-full right-8 z-50 mb-3 max-h-64 w-52 overflow-y-auto rounded-lg border border-white/10 bg-[#0d0e12]/85 p-1 shadow-2xl backdrop-blur-2xl"
+                                                className="kagenime-player-popover pointer-events-auto absolute bottom-full right-8 z-50 mb-3 max-h-64 w-52 overflow-y-auto rounded-lg border border-white/10 bg-[#0d0e12]/85 p-1 shadow-2xl backdrop-blur-2xl"
                                                 onClick={(event) => event.stopPropagation()}
                                                 onPointerDown={(event) => event.stopPropagation()}
                                             >

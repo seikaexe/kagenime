@@ -35,9 +35,9 @@ export interface AppUpdateState {
     openReleasePage: () => Promise<void>;
 }
 
-const RELEASES_API_URL = 'https://api.github.com/repos/davenarchives/Yorumi/releases/latest';
-const RELEASES_FALLBACK_URL = 'https://github.com/davenarchives/Yorumi/releases/latest';
-const FALLBACK_VERSION = '5.1.1';
+const RELEASES_API_URL = 'https://api.github.com/repos/seikaexe/kagenime/releases/latest';
+const RELEASES_FALLBACK_URL = 'https://github.com/seikaexe/kagenime/releases/latest';
+const FALLBACK_VERSION = '1.0.0';
 const CHECK_INTERVAL_MS = 30 * 60 * 1000;
 
 const parseSemver = (raw: string): [number, number, number] => {
@@ -63,7 +63,7 @@ const pickPlatformAsset = (assets: GithubReleaseAsset[]): GithubReleaseAsset | n
     const isLinux = ua.includes('linux') && !isAndroid;
 
     if (isAndroid) {
-        return assets.find((a) => /\.apk$/i.test(a.name)) || null;
+        return assets.find((a) => /^Kagenime(?:-[0-9.]+)?(?:-release)?\.apk$/i.test(a.name)) || null;
     }
     if (isIos) {
         return assets.find((a) => /\.ipa$/i.test(a.name)) || null;
@@ -134,10 +134,13 @@ export function useAppUpdater(): AppUpdateState {
                 return false;
             }
 
-            const asset = pickPlatformAsset(release.assets || []);
+            // Only accept assets attached to this exact release of this repository.
+            const prefix = 'https://github.com/seikaexe/kagenime/releases/'
+            const asset = pickPlatformAsset((release.assets || []).filter(a =>
+                a.browser_download_url === prefix+'download/'+encodeURIComponent(release.tag_name!)+'/'+encodeURIComponent(a.name)))
             setLatestVersion(tag);
             setReleaseNotes((release.body || '').trim());
-            setReleaseUrl(release.html_url || RELEASES_FALLBACK_URL);
+            setReleaseUrl(prefix+'tag/'+encodeURIComponent(release.tag_name));
             setDownloadUrl(asset?.browser_download_url || null);
             setAssetName(asset?.name || null);
             return true;
@@ -201,7 +204,7 @@ export function useAppUpdater(): AppUpdateState {
 
     const installUpdate = useCallback(async () => {
         if (status === 'downloading' || status === 'installing') return;
-        if (isAndroidDownloadStorageAvailable() && downloadUrl) {
+        if (isAndroidDownloadStorageAvailable() && downloadUrl && window.confirm('Unduh pembaruan Kagenime dari GitHub dan buka konfirmasi pemasangan Android?')) {
             setStatus('downloading');
             setProgress(0);
             setError(null);
@@ -219,21 +222,8 @@ export function useAppUpdater(): AppUpdateState {
             }
             return;
         }
-        if (!isTauri() || isNativeMobile() || !downloadUrl || !assetName) {
-            await openReleasePage();
-            return;
-        }
-        setStatus('downloading');
-        setProgress(0);
-        setError(null);
-        try {
-            const { invoke } = await import('@tauri-apps/api/core');
-            await invoke('install_desktop_update', { url: downloadUrl, filename: assetName });
-            setStatus('installing');
-        } catch (err) {
-            setStatus('error');
-            setError(err instanceof Error ? err.message : String(err));
-        }
+        // Let the user review desktop packages on the repository's Releases page.
+        if(!isAndroidDownloadStorageAvailable() || !downloadUrl) await openReleasePage();
     }, [assetName, downloadUrl, openReleasePage, status]);
 
     return {

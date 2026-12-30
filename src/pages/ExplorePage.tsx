@@ -235,7 +235,7 @@ export default function ExplorePage() {
     const wasFullscreenRef = useRef(false);
     useLayoutEffect(() => {
         const isFullscreen = fullscreenAnimeId !== null;
-        document.body.classList.toggle('yorumi-explore-fullscreen', isFullscreen);
+        document.body.classList.toggle('kagenime-explore-fullscreen', isFullscreen);
         if (!isFullscreen) {
             if (wasFullscreenRef.current) {
                 wasFullscreenRef.current = false;
@@ -262,7 +262,7 @@ export default function ExplorePage() {
         window.addEventListener('keydown', onKeyDown);
         return () => {
             window.removeEventListener('keydown', onKeyDown);
-            document.body.classList.remove('yorumi-explore-fullscreen');
+            document.body.classList.remove('kagenime-explore-fullscreen');
             if (wasFullscreenRef.current) {
                 wasFullscreenRef.current = false;
                 void exitLandscapePlayerMode();
@@ -580,16 +580,16 @@ export default function ExplorePage() {
     }, [activeIndex, feed]);
 
     useEffect(() => {
-        const win = window as Window & { __yorumiCloseExploreDetails?: (() => void) | null };
+        const win = window as Window & { __kagenimeCloseExploreDetails?: (() => void) | null };
         const close = fullscreenAnimeId !== null ? () => setFullscreenAnimeId(null)
             : selectedAnimeForEpisodes ? () => setSelectedAnimeForEpisodes(null)
             : closeDetailsSheet;
         if (isDetailsSheetOpen || fullscreenAnimeId !== null || selectedAnimeForEpisodes) {
-            win.__yorumiCloseExploreDetails = close;
+            win.__kagenimeCloseExploreDetails = close;
         }
         return () => {
-            if (win.__yorumiCloseExploreDetails === close) {
-                win.__yorumiCloseExploreDetails = null;
+            if (win.__kagenimeCloseExploreDetails === close) {
+                win.__kagenimeCloseExploreDetails = null;
             }
         };
     }, [isDetailsSheetOpen, closeDetailsSheet, fullscreenAnimeId, selectedAnimeForEpisodes]);
@@ -1471,7 +1471,7 @@ export default function ExplorePage() {
                                                     transform: `translate(-50%, -50%) rotate(${burst.rotate}deg)`,
                                                 }}
                                             >
-                                                <Heart className="h-24 w-24 fill-rose-500 text-rose-500 drop-shadow-[0_6px_24px_rgba(244,63,94,0.75)] yorumi-explore-heart-pop" />
+                                                <Heart className="h-24 w-24 fill-rose-500 text-rose-500 drop-shadow-[0_6px_24px_rgba(244,63,94,0.75)] kagenime-explore-heart-pop" />
                                             </div>
                                         ))}
                                     </>

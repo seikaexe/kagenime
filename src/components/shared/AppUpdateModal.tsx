@@ -150,8 +150,8 @@ export default function AppUpdateModal() {
         const handleOpen = () => {
             if (updater.updateAvailable) setIsOpen(true);
         };
-        window.addEventListener('yorumi-open-update-modal', handleOpen);
-        return () => window.removeEventListener('yorumi-open-update-modal', handleOpen);
+        window.addEventListener('kagenime-open-update-modal', handleOpen);
+        return () => window.removeEventListener('kagenime-open-update-modal', handleOpen);
     }, [updater.updateAvailable]);
 
     useEffect(() => {
@@ -196,7 +196,7 @@ export default function AppUpdateModal() {
             className="fixed inset-0 z-[2147483630] flex items-stretch justify-center bg-black/75 backdrop-blur-md md:items-center md:p-6"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="yorumi-update-title"
+            aria-labelledby="kagenime-update-title"
         >
             <div
                 className="flex h-full w-full flex-col bg-[#111216] text-white md:h-auto md:max-h-[84vh] md:max-w-[520px] md:rounded-2xl md:border md:border-white/10 md:bg-[#111216]/95 md:shadow-2xl md:shadow-black/80 overflow-hidden"
@@ -210,7 +210,7 @@ export default function AppUpdateModal() {
                     <BadgeAlert className="h-9 w-9 text-zinc-200 stroke-[1.75]" />
 
                     <h1
-                        id="yorumi-update-title"
+                        id="kagenime-update-title"
                         className="mt-4 text-[26px] md:text-[28px] font-bold tracking-tight text-white leading-tight"
                     >
                         New version available!

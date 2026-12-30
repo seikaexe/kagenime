@@ -3,7 +3,7 @@
 
 // A cross-origin iframe sees a partitioned IndexedDB. Open Capacitor as a
 // top-level document in the persistent data store used by the previous app.
-@interface YorumiLegacyImport : NSObject <WKURLSchemeHandler, WKScriptMessageHandler>
+@interface KagenimeLegacyImport : NSObject <WKURLSchemeHandler, WKScriptMessageHandler>
 @property(nonatomic, weak) WKWebView *destination;
 @property(nonatomic, strong) WKWebView *reader;
 @property(nonatomic, strong) NSData *page;
@@ -11,7 +11,7 @@
 
 static char importKey;
 
-@implementation YorumiLegacyImport
+@implementation KagenimeLegacyImport
 - (void)webView:(WKWebView *)view startURLSchemeTask:(id<WKURLSchemeTask>)task {
     NSURL *url = task.request.URL;
     if (![url.absoluteString isEqualToString:@"capacitor://localhost/legacy.html"]) {
@@ -34,14 +34,14 @@ static char importKey;
     // Quote the entire payload as a string so imported values are never code.
     NSData *quoted = [NSJSONSerialization dataWithJSONObject:@[message.body] options:0 error:nil];
     NSString *args = [[NSString alloc] initWithData:quoted encoding:NSUTF8StringEncoding];
-    [target evaluateJavaScript:[NSString stringWithFormat:@"window.__yorumiLegacyReceive?.(%@[0])", args]
+    [target evaluateJavaScript:[NSString stringWithFormat:@"window.__kagenimeLegacyReceive?.(%@[0])", args]
              completionHandler:nil];
 }
 @end
 
-void yorumi_legacy(void *raw, int action, const unsigned char *bytes, size_t len) {
+void kagenime_legacy(void *raw, int action, const unsigned char *bytes, size_t len) {
     WKWebView *target = (__bridge WKWebView *)raw;
-    YorumiLegacyImport *session = objc_getAssociatedObject(target, &importKey);
+    KagenimeLegacyImport *session = objc_getAssociatedObject(target, &importKey);
     if (action == 1) {
         [session.reader evaluateJavaScript:@"window.nextRecord()" completionHandler:nil];
         return;
@@ -52,7 +52,7 @@ void yorumi_legacy(void *raw, int action, const unsigned char *bytes, size_t len
     objc_setAssociatedObject(target, &importKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     if (action != 0) return;
 
-    session = [YorumiLegacyImport new];
+    session = [KagenimeLegacyImport new];
     session.destination = target;
     session.page = [NSData dataWithBytes:bytes length:len];
     WKWebViewConfiguration *config = [WKWebViewConfiguration new];

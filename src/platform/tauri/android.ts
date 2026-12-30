@@ -14,13 +14,13 @@ export function setNavigationBarColor(hex: '#121318' | '#000000') {
             .catch(error => console.warn('Navigation bar color unavailable', error));
         return;
     }
-    const legacy = (window as Window & { YorumiNative?: { setNavigationBarColor?: (color: string) => void } }).YorumiNative;
+    const legacy = (window as Window & { KagenimeNative?: { setNavigationBarColor?: (color: string) => void } }).KagenimeNative;
     legacy?.setNavigationBarColor?.(hex);
 }
 
 export function androidCall<T = void>(method: string, args: unknown = {}): Promise<T> {
-    const port = (window as Window & { YorumiAndroid?: Port }).YorumiAndroid;
-    if (!port || !tauriAndroid()) return Promise.reject(new Error('Yorumi needs an updated Android System WebView'));
+    const port = (window as Window & { KagenimeAndroid?: Port }).KagenimeAndroid;
+    if (!port || !tauriAndroid()) return Promise.reject(new Error('Kagenime needs an updated Android System WebView'));
     port.onmessage ??= event => {
         const reply = JSON.parse(event.data);
         if (reply.event) {

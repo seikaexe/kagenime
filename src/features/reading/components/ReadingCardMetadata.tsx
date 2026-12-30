@@ -14,7 +14,7 @@ export default function ReadingCardMetadata({
     theme = 'manga',
 }: ReadingCardMetadataProps) {
     const normalizedScore = score && score > 0 ? (score > 10 ? score / 10 : score) : null;
-    const hoverColorClass = theme === 'ln' ? 'group-hover:text-yorumi-ln' : 'group-hover:text-yorumi-manga';
+    const hoverColorClass = theme === 'ln' ? 'group-hover:text-kagenime-ln' : 'group-hover:text-kagenime-manga';
 
     return (
         <div className="mt-2.5 pr-1">

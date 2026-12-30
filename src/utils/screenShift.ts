@@ -1,7 +1,7 @@
 const SHELL_SELECTORS = [
-    '.yorumi-app-content',
-    '.yorumi-mobile-navbar',
-    '.yorumi-mobile-top-actions',
+    '.kagenime-app-content',
+    '.kagenime-mobile-navbar',
+    '.kagenime-mobile-top-actions',
 ] as const;
 
 const EASING = 'cubic-bezier(0.25, 1, 0.5, 1)';

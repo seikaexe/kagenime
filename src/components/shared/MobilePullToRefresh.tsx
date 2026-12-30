@@ -44,7 +44,7 @@ export default function MobilePullToRefresh({ onRefresh }: { onRefresh: () => Pr
 
         const onTouchStart = (e: TouchEvent) => {
             if (!isMobileViewport() || refreshingRef.current || hasPendingAnimeDownloads()) return;
-            if (e.target instanceof Element && e.target.closest('.yorumi-player-surface')) return;
+            if (e.target instanceof Element && e.target.closest('.kagenime-player-surface')) return;
             if (e.touches.length !== 1) return;
             if (document.querySelector('[role="dialog"]')) return;
             if (window.scrollY > 2 || hasScrolledAncestor(e.target)) return;
@@ -155,7 +155,7 @@ export default function MobilePullToRefresh({ onRefresh }: { onRefresh: () => Pr
             <div className="grid size-10 place-items-center rounded-full bg-white text-black shadow-md shadow-black/20">
                 {refreshing || progress === 1 ? (
                     <svg className="size-6 animate-spin" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle className="yorumi-refresh-arc" cx="12" cy="12" r="9" fill="none"
+                        <circle className="kagenime-refresh-arc" cx="12" cy="12" r="9" fill="none"
                             stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="40 57" />
                     </svg>
                 ) : (

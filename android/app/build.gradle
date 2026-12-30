@@ -7,14 +7,14 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.yorumi.app"
+    namespace = "com.kagenime.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.yorumi.app"
+        applicationId "com.kagenime.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 511
-        versionName "5.0.9"
+        versionCode 1
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -25,14 +25,14 @@ android {
     signingConfigs {
         release {
             if (keystorePropertiesFile.exists()) {
-                storeFile file(keystoreProperties['storeFile'] ?: 'yorumi-release.keystore')
+                storeFile file(keystoreProperties['storeFile'] ?: 'kagenime-release.keystore')
                 storePassword keystoreProperties['storePassword']
-                keyAlias keystoreProperties['keyAlias'] ?: 'yorumi'
+                keyAlias keystoreProperties['keyAlias'] ?: 'kagenime'
                 keyPassword keystoreProperties['keyPassword']
-            } else if (file('yorumi-release.keystore').exists()) {
-                storeFile file('yorumi-release.keystore')
+            } else if (file('kagenime-release.keystore').exists()) {
+                storeFile file('kagenime-release.keystore')
                 storePassword System.getenv("KEYSTORE_PASSWORD") ?: ""
-                keyAlias System.getenv("KEY_ALIAS") ?: "yorumi"
+                keyAlias System.getenv("KEY_ALIAS") ?: "kagenime"
                 keyPassword System.getenv("KEY_PASSWORD") ?: ""
             }
         }

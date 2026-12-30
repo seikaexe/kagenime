@@ -1,7 +1,7 @@
 ---
 type: platform-map
 status: maintained
-last_verified: 2026-10-16
+last_verified: 2026-12-30
 source_paths:
   - ANDROID.md
   - capacitor.config.ts
@@ -12,9 +12,19 @@ source_paths:
 
 # Android and Mobile
 
-The Gradle debug APK built after Capacitor sync uses Capacitor HTTP. Tauri on Android and iOS also reports native mobile, so nativeHttp selects Rust HTTP commands for Tauri first and applies mobile request deadlines. Performance measurements must identify the transport. See [[runbooks/Mobile Performance]].
+## Kagenime Android 1.0.0
 
-The Tauri migration has an initialized Android project in `src-tauri/gen/android`.
+The shared Java sources live under android/app/src/main/java/com/kagenime/app. The main frame and Android host agree on KagenimeAndroid, and the native library is libkagenime_lib.so from crates/kagenime-core and src-tauri. Keep the pre-existing media scheme, backup keys, old database path lookup and download folder fallback to preserve local libraries
+
+The Android templates contain ReaderTranslation.kt for OCR, language identification and Indonesian translation. EpisodeAds.kt checks UMP consent, loads only on request and returns a completion flag. The debug package has its own OAuth registration and Google sample ad IDs. Release serving stays disabled until both ad IDs are present at sync time
+
+Keep the WorkDatabase and WorkDatabase_Impl reflection entry points from src-tauri/mobile/room-rules.pro when optimizing the release build. An install can succeed while WorkManager initialization fails before MainActivity starts
+
+CI checks the four ABIs, prints the public Debug certificate fingerprint, verifies 16 KiB alignment and starts the installed variants and bundle splits on API 35. Release signing materials stay outside CI
+
+Both Android variants ship via Tauri. `scripts/prepare-tauri-android.mjs` prepares Android resources and copies native templates. Keep the Java source path, WebView channel and native adapters in sync
+
+The main-frame WebView channel forwards account calls to `KagenimeAccount.kt`. Credentials and encrypted sessions stay in Android. DeviceGoogle uses Google Play services to select an account and get its verified profile. The account grant stays in memory. Only builds with VITE_KAGENIME_API set at compile time use the Credential Manager and community service path. Never take an origin from user input. Local media and the native Rust transport remain independent of this server
 
 ### Live Development & Instant HMR (No Rebuilding Debug APK)
 - Run `npm run dev:tauri:android` to launch the app on a connected device/emulator in development mode.
@@ -77,3 +87,5 @@ For live Vite testing, run `npm run dev:mobile` and set `CAPACITOR_SERVER_URL` t
 
 - Android build 511 (v5.0.9 rebuild) stages the signed APK in a PackageInstaller session for the current package. Progress reaches 100% after writing and syncing the stream. The package-scoped callback opens Android confirmation from the foreground activity, or reports a failure or timeout. The modal unlocks on handoff so cancelling is recoverable. A short-lived confirmation marker lets MY_PACKAGE_REPLACED attempt a one-time reopen for in-app updates. Android can block background launches, so a low-priority notification offers a tap to open when permitted. Otherwise a completion toast directs the user to reopen the app. Resuming the app dismisses the notification only. The replacement broadcast consumes the marker and checks that Yorumi installed itself.
 - Earlier clients cannot receive installer changes until updated. Open the signed APK from Downloads for an in-place update. Do not uninstall or clear storage. Same-version rebuilds require manual installation because version checks compare the public version name.
+
+The Android Welcome gate wraps all routes, including deep links. Its launch animation is mounted outside the keyed account tree and runs once per launch. The sync script uses the production AdMob public IDs by default and permits paired overrides. The debug resource overlay always uses the demo pair. The main frame can request an image through the Android content picker, launch the Kagenime Telegram URL or open a Gmail draft. After two upward swipes users can choose a Google account. Logout is last in Settings. It clears the session and returns to the introduction. Local preferences stay encrypted for the next login to that account. Only the community flow has a 24-hour offline cache. See [[decisions/2026-12-29 - Kagenime Android sessions]]

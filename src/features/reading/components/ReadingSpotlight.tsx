@@ -213,8 +213,8 @@ export default function ReadingSpotlight({ theme, items, onSelect, onRead, onDet
                                 onClick={() => onRead(selectedIndex)}
                                 className={`h-12 sm:h-14 md:h-[58px] min-w-0 flex-1 sm:min-w-[170px] md:min-w-[190px] md:flex-none px-5 md:px-10 rounded-full bg-white hover:bg-white/90 text-black md:text-white font-bold flex items-center justify-center gap-2.5 hover:scale-105 active:scale-95 transition-all duration-200 text-base sm:text-lg md:text-[20px] ${
                                     theme === 'manga'
-                                        ? 'md:bg-yorumi-manga md:hover:bg-yorumi-manga/90'
-                                        : 'md:bg-yorumi-ln md:hover:bg-yorumi-ln/90 md:!text-black'
+                                        ? 'md:bg-kagenime-manga md:hover:bg-kagenime-manga/90'
+                                        : 'md:bg-kagenime-ln md:hover:bg-kagenime-ln/90 md:!text-black'
                                 }`}
                             >
                                 <BookOpen className="w-5 h-5 md:w-[22px] md:h-[22px]" />
@@ -265,7 +265,7 @@ export default function ReadingSpotlight({ theme, items, onSelect, onRead, onDet
                                     aria-label={`Go to slide ${idx + 1}`}
                                     className={`h-2.5 rounded-full border-0 outline-none focus:outline-none transition-all duration-300 ${
                                         idx === selectedIndex
-                                            ? `w-9 ${theme === 'manga' ? 'bg-yorumi-manga' : 'bg-yorumi-ln'}`
+                                            ? `w-9 ${theme === 'manga' ? 'bg-kagenime-manga' : 'bg-kagenime-ln'}`
                                             : 'w-2.5 bg-white/25 hover:bg-white/50'
                                     }`}
                                 />

@@ -81,7 +81,7 @@ export default function SearchResultsPage() {
                         <button
                             type="button"
                             onClick={() => navigate(`/search/${group}?q=${encodeURIComponent(suggestion.correctedQuery)}`, { replace: true })}
-                            className="font-bold text-yorumi-accent hover:underline cursor-pointer"
+                            className="font-bold text-kagenime-accent hover:underline cursor-pointer"
                         >
                             {suggestion.correctedQuery}
                         </button>

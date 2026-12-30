@@ -1,3 +1,4 @@
+import KageLoader from '../components/shared/KageLoader'
 import { isTauri } from '../platform/runtime';
 import ReadingSourceSelect, { ReadingSourceError } from '../components/ui/ReadingSourceSelect';
 import { useReadingSource } from '../hooks/useReadingSource';
@@ -71,11 +72,11 @@ const LNChapterList = ({
     useEffect(() => {
         const toggleSort = () => setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
         const toggleView = () => onViewModeChange?.(viewMode === 'list' ? 'grid' : 'list');
-        window.addEventListener('yorumi:ln:toggle-sort', toggleSort);
-        window.addEventListener('yorumi:ln:toggle-view', toggleView);
+        window.addEventListener('kagenime:ln:toggle-sort', toggleSort);
+        window.addEventListener('kagenime:ln:toggle-view', toggleView);
         return () => {
-            window.removeEventListener('yorumi:ln:toggle-sort', toggleSort);
-            window.removeEventListener('yorumi:ln:toggle-view', toggleView);
+            window.removeEventListener('kagenime:ln:toggle-sort', toggleSort);
+            window.removeEventListener('kagenime:ln:toggle-view', toggleView);
         };
     }, [onViewModeChange, viewMode]);
 
@@ -611,37 +612,15 @@ export default function LNDetailsPage() {
 
     useEffect(() => {
         if (displayTitle) {
-            document.title = `${displayTitle} â€¢ Yorumi`;
+            document.title = `${displayTitle} â€¢ Kagenime`;
         }
         return () => {
-            document.title = 'Yorumi';
+            document.title = 'Kagenime';
         };
     }, [displayTitle]);
 
     if (loading && !ln) {
-        return (
-            <div className="min-h-screen bg-[#0a0a0a] pb-20 animate-pulse">
-                <div className="relative h-[30vh] md:h-[40vh] w-full overflow-hidden bg-white/10" />
-                <div className="max-w-7xl mx-auto px-8 md:px-14 -mt-24 md:-mt-32 relative z-10">
-                    <div className="flex flex-col md:flex-row gap-8 lg:gap-12">
-                        <div className="flex-shrink-0 mx-auto md:mx-0 w-48 sm:w-52 md:w-56 lg:w-60">
-                            <div className="rounded-xl aspect-[2/3] bg-white/10" />
-                        </div>
-                        <div className="flex-1 space-y-4">
-                            <div className="h-10 w-3/4 rounded bg-white/10" />
-                            <div className="h-6 w-1/2 rounded bg-white/10" />
-                            <div className="h-12 w-56 rounded-full bg-white/10" />
-                            <div className="h-6 w-40 rounded bg-white/10 mt-8" />
-                            <div className="space-y-2">
-                                <div className="h-4 w-full rounded bg-white/10" />
-                                <div className="h-4 w-5/6 rounded bg-white/10" />
-                                <div className="h-4 w-4/6 rounded bg-white/10" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
+        return <div className="min-h-screen grid place-items-center bg-[#0a0a0a]"><KageLoader label="Memuat novel"/></div>
     }
 
     if (!ln) {
@@ -669,7 +648,7 @@ export default function LNDetailsPage() {
     return (
         <div className="relative min-h-screen overflow-x-hidden bg-[#070707] text-white pb-24 md:pb-16 fade-in animate-in duration-300" style={{ paddingBottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))' }}>
             <div
-                className={`fixed inset-x-0 yorumi-mobile-details-header z-40 md:hidden border-b transition-colors duration-300 ${compactFab ? 'border-purple-400/15 bg-[#24202b]/95 backdrop-blur-xl' : 'border-transparent bg-transparent'}`}
+                className={`fixed inset-x-0 kagenime-mobile-details-header z-40 md:hidden border-b transition-colors duration-300 ${compactFab ? 'border-purple-400/15 bg-[#24202b]/95 backdrop-blur-xl' : 'border-transparent bg-transparent'}`}
             >
                 <div className="flex h-14 items-center gap-3 px-4">
                     <button type="button" onClick={handleBack} className="grid h-10 w-10 shrink-0 place-items-center text-white/90 transition-colors active:text-white" aria-label="Go back">
@@ -678,10 +657,10 @@ export default function LNDetailsPage() {
                     <div className={`min-w-0 flex-1 text-[20px] font-semibold text-white/90 truncate transition-opacity duration-300 ${compactFab ? 'opacity-100' : 'opacity-0'}`}>
                         {displayTitle}
                     </div>
-                    <button type="button" onClick={() => window.dispatchEvent(new Event('yorumi:ln:toggle-sort'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85 transition-colors active:text-white" aria-label="Toggle newest or oldest">
+                    <button type="button" onClick={() => window.dispatchEvent(new Event('kagenime:ln:toggle-sort'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85 transition-colors active:text-white" aria-label="Toggle newest or oldest">
                         <ArrowUpDown className="h-5 w-5" />
                     </button>
-                    <button type="button" onClick={() => window.dispatchEvent(new Event('yorumi:ln:toggle-view'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85 transition-colors active:text-white" aria-label="Toggle chapter view">
+                    <button type="button" onClick={() => window.dispatchEvent(new Event('kagenime:ln:toggle-view'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85 transition-colors active:text-white" aria-label="Toggle chapter view">
                         {viewMode === 'list' ? <Grid2X2 className="h-5 w-5" /> : <List className="h-5 w-5" />}
                     </button>
                     <div className="relative">

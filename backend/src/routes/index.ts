@@ -18,7 +18,7 @@ router.get('/', (_req, res) => {
     res.json({
         success: true,
         data: {
-            message: 'Yorumi API is running',
+            message: 'Kagenime API is running',
             endpoints: {
                 scraper: '/api/scraper',
                 animePaheSearch: '/api/scraper/search/animepahe?q=naruto',
