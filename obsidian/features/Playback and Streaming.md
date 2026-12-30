@@ -17,6 +17,8 @@ source_paths:
 
 EpisodeGate surrounds playback once per series, season and episode. Switching sources or quality preserves that boundary. Rewarded viewing is optional, with a one-use pass for the next offer when the SDK confirms completion. A single rewarded placement can contain an AdMob video pod. On failure or missing consent, go straight to playback. Exercise both paths in tests/kagenime-reader.mjs
 
+VideoPlayer validates active HTML video progress against a monotonic clock. It excludes seeks, stalls, hidden playback outside picture-in-picture and incognito mode. Local journals and server-side watch_days use WIB dates, with Monday week boundaries. Six seconds earn one EXP, and 100 EXP earn one level. Online scores are capped by elapsed server time. Existing device-wide analytics remain separate
+
 The preferred quality sheet in KageSettings ranges from Auto to 1080p. The brightness and volume preference controls the sliders on mobile. Loading uses the same sleeping.gif as the two readers
 
 ## Frontend

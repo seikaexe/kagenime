@@ -8,7 +8,7 @@ import {once} from 'node:events'
 
 test('HTTP, persisted profiles, session isolation access controls, disabled community actions and viewing time',async t=>{
     const dir=mkdtempSync(join(tmpdir(),'kage-'))
-    let clock=Date.now()
+    let clock=Date.parse('2026-12-20T06:00:00Z')
     const init=async()=>{
         const instance=createCommunity({now:()=>clock,dbFile:join(dir,'test.sqlite'),clientId:'fixture.apps.googleusercontent.com'})
         instance.server.listen(0,'127.0.0.1')
@@ -55,7 +55,7 @@ test('HTTP, persisted profiles, session isolation access controls, disabled comm
     assert.equal((await request('me',b.token)).account.admin,false)
     assert.equal((await social(b,getProfile)).hidden,true)
     assert.equal((await social(b,getProfile)).history,undefined)
-    for(const action of ['friend','friends','ranking','discover','clans','comments']){
+    for(const action of ['friend','friends','discover','clans','comments']){
         await social(b,{action,target,body:'No new posts'},404)
     }
     const tick={action:'watch',xp:99999}
@@ -64,7 +64,26 @@ test('HTTP, persisted profiles, session isolation access controls, disabled comm
     clock+=60000
     assert.equal((await social(a,tick)).xp,100)
     assert.equal((await social(a,getProfile)).level,2)
+    const board=(period='daily')=>social(b,{action:'ranking',period})
+    assert.deepEqual((await board()).rows,[])
+    assert.equal((await social(b,getProfile)).xp,0)
+    await social(b,{action:'ranking',period:'all'},400)
     await request('profile',a.token,{...profile,privateProfile:false})
+    const daily=await board()
+    assert.equal(daily.rows.length,1)
+    assert.equal(daily.rows[0].points,100)
+    assert.equal(daily.rows[0].uid,target)
+    assert.equal(daily.rows[0].admin,true)
+    assert.equal(daily.rows[0].email,undefined)
+    assert.equal((await board('weekly')).start,'2026-12-14')
+    assert.equal((await board('monthly')).end,'2026-12-31')
+    clock=Date.parse('2026-12-20T16:59:54Z')
+    await social(a,{action:'watch',start:true})
+    clock+=12000
+    await social(a,{action:'watch',seconds:6000})
+    assert.equal((await board()).rows[0].points,1)
+    assert.equal((await board('weekly')).rows[0].points,1)
+    assert.equal((await board('monthly')).rows[0].points,102)
     assert.equal((await social(b,getProfile)).favorites,undefined)
     await request('library',a.token,{payload:{yorumi_favorite_anime:[{title:'One',url:'private'}]}})
     await request('profile',a.token,{...profile,privateProfile:false,shareLibrary:true})

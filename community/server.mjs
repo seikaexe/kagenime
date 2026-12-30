@@ -17,14 +17,19 @@ function validate(input){
     for(const v of [color,border])check(typeof v==='string' && /^#[\da-fA-F]{6}$/.test(v))
     check(['aurora','dusk','marine','ink'].includes(background))
     check(['Auto','360p','480p','720p','1080p'].includes(quality) && typeof skip==='boolean')
-    const {bio='',controls=true}=input
+    const {bio='',controls=true,links={}}=input
+    check(links&&typeof links==='object'&&!Array.isArray(links))
+    for(const [key,value] of Object.entries(links)){
+        check(['Instagram','TikTok','WhatsApp','Discord','Facebook','X'].includes(key))
+        check(typeof value==='string'&&value.length<=60&&!/[\u0000-\u001f]/.test(value))
+    }
     check(typeof bio==='string' && bio.length<=180 && typeof controls==='boolean')
     const {banner='',privateProfile=true,shareLibrary=false,autoNext=true,intro=0,brightness=100,volume=100,animeUpdates=true,language=''}=input
     check(typeof banner==='string' && banner.length<=220000 && (!banner||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(banner)))
     check([privateProfile,shareLibrary,autoNext,animeUpdates].every(v=>typeof v==='boolean'))
     for(const [n,min,max] of [[intro,0,300],[brightness,15,100],[volume,0,100]])check(Number.isInteger(n)&&n>=min&&n<=max)
     check(['','id','en'].includes(language))
-    return {bio:bio.trim(),controls,nickname:nickname.trim(),username,avatar,border,background,color,quality,skip,
+    return {bio:bio.trim(),links,controls,nickname:nickname.trim(),username,avatar,border,background,color,quality,skip,
         banner,privateProfile,shareLibrary,autoNext,intro,brightness,volume,animeUpdates,language}
 }
 export function createCommunity({dbFile,clientId,now}){

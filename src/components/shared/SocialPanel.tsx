@@ -3,13 +3,17 @@ import {createPortal} from 'react-dom'
 import {useNavigate} from 'react-router-dom'
 import {ArrowLeft} from 'lucide-react'
 import {backgrounds,useAuth} from '../../context/AuthContext'
-import {storage} from '../../utils/storage'
+import {Leaderboard} from './Leaderboard'
+import {Level,Portrait} from './RankArt'
+import {useExperience} from '../../hooks/useExperience'
+import {Camera,Trophy} from 'lucide-react'
 
-type View={action:'profile',target:string}
-type Profile={uid:string,nickname:string,username:string,avatar:string,banner?:string,bio?:string,background:string,
+type View={action:'profile',target:string}|{action:'ranking'}
+type Profile={links?:Record<string,string>,uid:string,nickname:string,username:string,avatar:string,banner?:string,bio?:string,background:string,
     color:string,border:string,admin?:boolean,hidden:boolean,created:string,xp:number,level:number,minutes:number,history?:string[],favorites?:string[]}
-const labels={profile:'Profil'}
+const labels={profile:'Profil',ranking:'Leaderboard EXP'}
 export const openSocial=(view:View)=>window.dispatchEvent(new CustomEvent('kagenime-social',{detail:view}))
+export const showLeaderboard=()=>openSocial({action:'ranking'})
 export const showProfile=(target:string)=>openSocial({action:'profile',target})
 export const Admin=({active}:{active?:boolean})=>active?<span className="kg-admin" data-verbatim>ADMIN</span>:null
 function readTitles(keys:string[]){
@@ -36,10 +40,11 @@ function MemberProfile({target,close}:{target:string,close:()=>void}){
         }).catch(e=>{if(active)say(e.message)})
         return ()=>{active=false}
     },[self,social,target])
-    const localMinutes=Math.floor(storage.getAnimeWatchTimeTotalSeconds()/60)
+    const {minutes:localMinutes,xp}=useExperience()
+    const edit=()=>{close();navigate('/menu/settings',{state:{editProfile:true}})}
     const p:Profile|undefined=self?{
         ...prefs,uid:user.uid,admin,hidden:false,created:user.metadata.creationTime||new Date().toISOString(),
-        minutes:localMinutes,xp:localMinutes*10,level:1+Math.floor(localMinutes/10)
+        minutes:localMinutes,xp,level:1+Math.floor(xp/100)
     }:remote
     if(!p)return <p>{notice||'Memuat profil…'}</p>
     const d=new Date(p.created),t=new Date()
@@ -50,17 +55,21 @@ function MemberProfile({target,close}:{target:string,close:()=>void}){
     const minutes=p.minutes
     return <>
         <div className="kg-cover" style={{background:profileCover(p.banner,p.background)}}>
-            <img src={p.avatar} referrerPolicy="no-referrer" style={{borderColor:p.border}} alt=""/>
+            <button className="ka-photo" aria-label="Edit profil" disabled={!self} onClick={edit}>
+                <Portrait src={p.avatar} border={p.border} size={94}/>{self&&<Camera size={25}/>}
+            </button>
             <div data-verbatim><b style={{color:p.color}}>{p.nickname}<Admin active={p.admin}/></b><small>@{p.username}</small></div>
         </div>
-        <div className="kg-spread"><b>Lv {p.level} · {p.xp} EXP</b></div>
-        <progress value={(p.xp||0)%100} max={100}/>
+        {!p.hidden&&<div className="ka-total"><Level xp={p.xp}/><b>{p.xp} EXP</b></div>}
         {p.bio&&<p data-verbatim>{p.bio}</p>}
-        {self&&<button className="kg-action" onClick={()=>{close();navigate('/menu/settings',{state:{editProfile:true}})}}>Edit profil</button>}
+        {p.links&&<div className="ka-handles">{Object.entries(p.links).filter(([,v])=>v).map(([key,v])=>
+            <span key={key} data-verbatim>{key} · {v}</span>)}</div>}
         {notice&&<p role="alert">{notice}</p>}
         {p.hidden?<p>Profil privat</p>:<>
             <div className="kg-stats">{[[months,'Bulan'],[history?.length??'–','Riwayat'],[minutes,'Menit']].map(([v,k])=>
                 <div key={k}><strong>{v}</strong><small>{k}</small></div>)}</div>
+            {self&&<div className="ka-actions"><button onClick={edit}><Camera size={15}/>Edit profil</button>
+                <button onClick={showLeaderboard}><Trophy size={15}/>Leaderboard EXP</button></div>}
             <div className="kg-tabs">{(['favorites','history'] as const).map(k=>
                 <button key={k} aria-pressed={tab===k} onClick={()=>select(k)}>{{favorites:'Favorit',history:'Riwayat'}[k]}</button>)}</div>
             {!list?<p>Koleksi tidak dibagikan</p>:list.length?list.map((title,i)=><article className="kg-post" key={i}>{title}</article>):<p>Belum ada judul</p>}
@@ -97,7 +106,7 @@ export function SocialPanel(){
     return createPortal(<section className="kg-panel" role="dialog" aria-modal="true" aria-label={labels[view.action]} key={JSON.stringify(view)}>
         <header><button aria-label="Kembali" onClick={back}><ArrowLeft size={22}/></button>{labels[view.action]}</header>
         <div className="kg-body">
-            <MemberProfile target={view.target} close={()=>push([])}/>
+            {view.action==='profile'?<MemberProfile target={view.target} close={()=>push([])}/>:<Leaderboard open={showProfile}/>}
         </div>
     </section>,document.body)
 }

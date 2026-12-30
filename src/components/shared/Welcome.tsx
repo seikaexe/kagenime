@@ -18,19 +18,24 @@ function Mark(){
 }
 
 export function Welcome({children}:{children:ReactNode}){
-    const {loggedIn,user,justSignedIn}=useAuth()
-    if(!tauriAndroid()||loggedIn)return <section key={user.uid} style={{display:'contents'}}>{children}{justSignedIn&&<LoginSplash/>}</section>
-    return <Introduction/>
+    const {loggedIn,user}=useAuth()
+    const android=tauriAndroid()
+    return <>
+        {android&&<LaunchSplash/>}
+        {!android||loggedIn?<section key={user.uid} style={{display:'contents'}}>{children}</section>:<Introduction/>}
+    </>
 }
 
-function LoginSplash(){
+function LaunchSplash(){
     const [done,finish]=useState(false)
     useEffect(()=>{
-        const timeout=window.setTimeout(()=>finish(true),1050)
+        const timeout=window.setTimeout(()=>finish(true),1850)
         return ()=>clearTimeout(timeout)
     },[])
-    return done?null:<div className="kg-login-splash" aria-hidden onAnimationEnd={e=>{if(e.target===e.currentTarget)finish(true)}}>
-        <img width="100" height="100" src="/kagenime.webp" alt=""/>
+    return done?null:<div className="kg-launch-splash" aria-hidden onAnimationEnd={e=>{if(e.target===e.currentTarget)finish(true)}}>
+        <div><svg viewBox="0 0 1080 1080" aria-label="Kagenime" role="img">
+            <path pathLength="1" d="M283 190H454L457 488 657 190H850L635 500 864 881H670L519 625 454 728 450 881H283Z"/>
+        </svg></div>
     </div>
 }
 

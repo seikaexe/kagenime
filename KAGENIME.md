@@ -19,13 +19,13 @@ Kagenime memakai React, Tauri dan Rust untuk katalog anime, pemutar, unduhan ser
 
 Pilih ID atau EN. Geser ke atas dua kali untuk berpindah dari sambutan ke informasi lalu masuk. Di bagian bawah layar ketiga, ketuk **Lanjutkan dengan Google** lalu pilih akun Android. Pengguna tidak perlu mengisi alamat apa pun. Untuk berganti akun, buka Pengaturan lalu ketuk **Logout** berwarna merah di bagian paling bawah
 
-Setelah berhasil masuk, logo K mengecil dan halaman utama terbuka. Nama profil berasal dari nama Google. Username awal memakai bagian email sebelum @ dan sebelum tanda plus, dalam huruf kecil, angka dan garis bawah. Username yang sudah dipilih sendiri tetap dipakai
+Logo K digambar lalu mengecil saat aplikasi dibuka. Animasi hanya muncul sekali dan tidak diulang sesudah masuk maupun keluar. Nama profil berasal dari nama Google. Username awal memakai bagian email sebelum @ dan sebelum tanda plus, dalam huruf kecil, angka dan garis bawah. Username yang sudah dipilih sendiri tetap dipakai
 
-- Buka Pengaturan → Nama profil untuk mengubah nama, foto, username, bio, warna nama, bingkai dan latar. Perubahan disimpan saat mengetuk Simpan perubahan
+- Buka Pengaturan → Nama profil untuk mengubah nama, foto, username, bio, warna nama, bingkai VIP biru, latar dan kontak opsional. Kontak ikut terlihat oleh pengguna lain saat profil daring dibuka untuk umum. Perubahan disimpan saat mengetuk Simpan perubahan
 - Pilih Banner untuk memotong gambar galeri ke 16:9. Foto disimpan sebagai 128 × 128 dan banner 640 × 360. Gunakan JPG, PNG atau WebP hingga 8 MB
-- Ketuk profil untuk melihat favorit, riwayat, lama bergabung dan menit menonton. Setiap menit menambah 10 XP, tiap 100 XP menaikkan level. Profil privat menyembunyikan statistik dan koleksi dari akun lain
+- Ketuk profil untuk melihat favorit, riwayat, lama bergabung dan menit menonton. Setiap 6 detik menambah 1 EXP, tiap 100 EXP menaikkan level. Profil privat menyembunyikan statistik dan koleksi dari akun lain
 - Di Pemutaran, pilih Auto, 360p, 480p, 720p atau 1080p. Ketersediaan bergantung pada sumber. Atur autoplay, kontrol kecerahan dan volume, serta durasi intro cadangan 0–300 detik. Gunakan 0 untuk menonaktifkan durasi cadangan
-- Pengaturan memuat notifikasi episode, cache gambar, bahasa Indonesia dan Inggris, [Join Telegram](https://t.me/kagenime), versi dan Hubungi admin. Label ADMIN berasal dari email Google terverifikasi kagenimeofficial@gmail.com. Logout merah ada di bagian terbawah
+- Pengaturan memuat notifikasi episode, Cache gambar & efek beserta ukuran data yang bisa dibersihkan, bahasa Indonesia dan Inggris, [Join Telegram](https://t.me/kagenime), versi dan Hubungi admin. Label ADMIN berasal dari email Google terverifikasi kagenimeofficial@gmail.com. Logout merah ada di bagian terbawah
 
 ## Terjemahan ke bahasa Indonesia
 
@@ -33,13 +33,34 @@ Di pembaca, ketuk ikon bahasa. Untuk manga, pilih bahasa asli dan ketuk Terjemah
 
 Untuk novel, gunakan Auto atau pilih bahasa asli lalu ketuk Terjemahkan bab. Inggris, Jepang, Korea dan Mandarin dapat dipilih manual. Pemakaian pertama memerlukan internet untuk mengunduh model bahasa Google ML Kit. Setelah tersedia, model dapat digunakan secara lokal. Tutup panel untuk kembali ke bacaan asli
 
+## Leaderboard EXP
+
+Buka Pengaturan → Leaderboard EXP. Harian dimulai pukul 00.00 WIB, Mingguan setiap Senin, dan Bulanan setiap tanggal 1. Peringkat membandingkan EXP pada periode tersebut. Level dan lambang memakai total EXP sepanjang waktu
+
+| Pangkat | Level pertama |
+| --- | ---: |
+| Kayu | 1 |
+| Batu | 3 |
+| Perunggu | 6 |
+| Perak | 10 |
+| Emas | 16 |
+| Platinum | 25 |
+| Berlian | 40 |
+| Master | 60 |
+| Legenda | 100 |
+
+- Pemutar bawaan menghitung pemutaran aktif berdasarkan gerak video dan waktu nyata. Jeda, pencarian posisi, iklan, mode samaran dan pemutar eksternal yang tidak mengirim progres tidak memperoleh EXP
+- Mode perangkat menyimpan EXP per akun pada instalasi ini. Peringkat menampilkan akun sendiri dan akun publik yang pernah aktif di instalasi yang sama. Menghapus data aplikasi menghapus EXP lokal. Statistik gabungan versi lama tidak dimasukkan ke akun tertentu
+- Peringkat lintas perangkat memakai layanan akun opsional di bawah. Server mencatat sampel waktu terautentikasi dan hanya menampilkan profil publik dengan EXP di periode terpilih. Total profil privat tetap terlihat oleh pemilik. Skor lokal tidak diunggah atau digabungkan dengan skor server
+- Cache gambar & efek menjumlahkan data gambar di Cache Storage dan IndexedDB yang dapat dibersihkan. Bingkai dan efek bawaan aplikasi tidak memakan ruang cache tambahan
+
 ## AdMob untuk Android
 
 1. Masuk ke [AdMob](https://admob.google.com/). Pilih Aplikasi → Tambahkan aplikasi → Android. Pilih opsi belum dipublikasikan bila belum terdaftar di Play Store. Simpan sebagai Kagenime
 2. Pilih Kagenime → Unit iklan → Tambahkan unit iklan → Reward. Beri nama Sebelum episode. Gunakan hadiah satu kali melewati penawaran episode berikutnya. Aktifkan Video dan Ad pods untuk memungkinkan dua video dalam satu tayangan. Google mengatur jumlah dan waktu penutupan iklan
-3. Salin ID aplikasi bertanda ~ dan ID unit bertanda / dari [menu AdMob](https://support.google.com/admob/answer/7356431?hl=id). Di GitHub → Settings → Secrets and variables → Actions → Variables, isi KAGENIME_ADMOB_APP_ID dan KAGENIME_ADMOB_REWARDED_ID dari akun penerbit yang sama. Untuk kompilasi lokal, ekspor kedua variabel sebelum menjalankan npm run android:sync
+3. ID aplikasi dan unit Rewarded Kagenime sudah disetel untuk Release di scripts/prepare-tauri-android.mjs. Untuk menggantinya, isi KAGENIME_ADMOB_APP_ID dan KAGENIME_ADMOB_REWARDED_ID bersamaan di GitHub → Settings → Secrets and variables → Actions → Variables atau ekspor keduanya sebelum menjalankan npm run android:sync
 4. Konfigurasikan pesan persetujuan di Privasi dan pesan AdMob. Privasi iklan muncul dalam Pengaturan saat diminta SDK. Siapkan tinjauan aplikasi serta verifikasi penayang sebelum mengaktifkan monetisasi. Jalankan kembali Kagenime Android setelah mengganti ID
-5. Debug selalu memakai ID uji Google. Tanpa kedua ID produksi, Release melewati penawaran. Jika iklan belum siap atau tidak tersedia, video dapat diputar. Pengguna dapat memilih Lewati dan putar maupun Tonton iklan. Penawaran hanya ada sebelum episode, tanpa interupsi di tengah video. Penyelesaian yang dikonfirmasi SDK membebaskan satu penawaran berikutnya pada akun tersebut
+5. Debug selalu memakai ID uji Google. Jika iklan belum siap atau tidak tersedia, video dapat diputar. Pengguna dapat memilih Lewati dan putar maupun Tonton iklan. Penawaran hanya ada sebelum episode, tanpa interupsi di tengah video. Penyelesaian yang dikonfirmasi SDK membebaskan satu penawaran berikutnya pada akun tersebut
 
 [Lihat cara membuat unit reward](https://support.google.com/admob/answer/7311747?hl=id) dan [format iklan](https://support.google.com/admob/answer/6128738)
 

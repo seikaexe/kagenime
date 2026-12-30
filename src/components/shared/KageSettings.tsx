@@ -1,13 +1,21 @@
 import { useNavigate,useLocation } from 'react-router-dom'
 import { createPortal } from 'react-dom'
 import { androidCall,tauriAndroid } from '../../platform/tauri/android'
-import { Admin,profileCover,showProfile } from './SocialPanel'
+import { Admin,profileCover,showProfile,showLeaderboard } from './SocialPanel'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useAuth, backgrounds, type Preferences } from '../../context/AuthContext'
-import { storage } from '../../utils/storage'
-import { clearOfflineImageCache } from '../../services/offlineImageCache'
+import {useExperience} from '../../hooks/useExperience'
+import {Level,Portrait,vipBlue} from './RankArt'
+import {step} from '../../utils/watchExperience'
+import { clearOfflineImageCache,imageCacheSize } from '../../services/offlineImageCache'
 import { Camera,Check,LogOut,ChevronRight,ArrowLeft,Image,Contact,EyeOff,Play,SlidersHorizontal,FastForward,Timer,MonitorPlay,Bell,Trash2,Mail,Languages,Info,Send,Shield,Settings2,X, type LucideIcon } from 'lucide-react'
 
+const networks=['Instagram','TikTok','WhatsApp','Discord','Facebook','X']
+function sizeLabel(bytes:number){
+    if(bytes<1024)return bytes+' B'
+    const n=Math.min(3,Math.floor(Math.log(bytes)/Math.log(1024)))
+    return (bytes/1024**n).toFixed(1)+' '+['B','KB','MB','GB'][n]
+}
 const colors=['#c3b5ff','#80e8d2','#ffcf74','#ff92ba','#94c8ff','#ffffff']
 const explain=(e:unknown)=>e instanceof Error?e.message:'Gagal menyimpan perubahan'
 
@@ -61,7 +69,7 @@ function Group({title,children}:{title:string,children:ReactNode}){
     return <section><h3>{title}</h3><div className="kp-list">{children}</div></section>
 }
 const headers={edit:'Edit profil',banner:'Banner',quality:'Kualitas default',intro:'Durasi intro default',language:'Bahasa',
-    clear:'Hapus cache gambar?',more:'Pengaturan lainnya',mix:'Kecerahan dan volume'}
+    clear:'Hapus cache gambar & efek?',more:'Pengaturan lainnya',mix:'Kecerahan dan volume'}
 const blue='#75afff',red='#ff7b88',green='#58d7a0',gold='#f3bb63',violet='#b799ff'
 export default function KageSettings({extra}:{extra?:Extras}){
     const {prefs:p,update,admin,loggedIn,error,user,server,syncEnabled}=useAuth()
@@ -72,7 +80,17 @@ export default function KageSettings({extra}:{extra?:Extras}){
     const [notice,say]=useState('')
     const [busy,setBusy]=useState(false)
     const [privacy,setPrivacy]=useState(false)
-    const xp=Math.floor(storage.getAnimeWatchTimeTotalSeconds()/60)*10
+    const {xp}=useExperience()
+    const [cache,setCache]=useState('…')
+    const [revision,refresh]=useState(0)
+    useEffect(()=>{
+        let live=true
+        const read=()=>void imageCacheSize().then(bytes=>{if(live)setCache(sizeLabel(bytes))})
+            .catch(()=>{if(live)setCache('—')})
+        read()
+        window.addEventListener('focus',read)
+        return ()=>{live=false;window.removeEventListener('focus',read)}
+    },[revision])
     const lang=p.language||localStorage.getItem('kagenime.lang')||(navigator.language.startsWith('id')?'id':'en')
     function present(next:Sheet){setDraft(p);say('');open(next)}
     useEffect(()=>{
@@ -134,7 +152,8 @@ export default function KageSettings({extra}:{extra?:Extras}){
         const nickname=draft.nickname.trim()
         if(!nickname)return say('Nama panggilan harus berisi 1–30 karakter')
         if(!/^[a-z0-9_]{3,24}$/.test(draft.username))return say('Gunakan 3–24 huruf kecil, angka atau garis bawah')
-        void change({...draft,nickname,bio:draft.bio.trim()},true)
+        const links=Object.fromEntries(Object.entries(draft.links||{}).map(([k,v])=>[k,v.trim()]).filter(([,v])=>v))
+        void change({...draft,nickname,links,bio:draft.bio.trim()},true)
     }
     function options(choices:string[],value:string,pick:(v:string)=>void){
         return <div role="group" className="kp-choices">{choices.map(v=><button key={v} disabled={busy} data-verbatim
@@ -143,12 +162,14 @@ export default function KageSettings({extra}:{extra?:Extras}){
     const status=(error||notice)&&<p role="status" className="kg-note">{error||notice}</p>
     return <section className="kg-settings kp">
         <button className="kp-account" onClick={()=>loggedIn?showProfile(user.uid):present('edit')}>
-            <img src={p.avatar} alt="" style={{borderColor:p.border}} referrerPolicy="no-referrer"/>
+            <Portrait src={p.avatar} border={p.border}/>
             <span data-verbatim><strong style={{color:p.color}}>{p.nickname}<Admin active={admin}/></strong>
                 <small>{p.username?'@'+p.username:'Kagenime'}</small></span><ChevronRight size={19}/>
         </button>
-        <div className="kp-xp"><div><b>{xp} XP</b><b>Lv {1+Math.floor(xp/100)}</b><small>{xp%100}%</small></div>
-            <progress max="100" value={xp%100}/><small>{100-xp%100} XP <span>ke level berikutnya</span></small>
+        <div className="kp-xp"><div><b>{xp} EXP</b><Level xp={xp}/>
+            {loggedIn&&<button onClick={showLeaderboard}>Leaderboard EXP<ChevronRight size={14}/></button>}</div>
+            <div><span>{step-xp%step} EXP <span>ke level berikutnya</span></span><small>{xp%step}%</small></div>
+            <progress max={step} value={xp%step}/>
         </div>
         {!sheet&&status}
         <Group title="Profil">
@@ -171,7 +192,7 @@ export default function KageSettings({extra}:{extra?:Extras}){
             <Row icon={Bell} tint="#ff76be" title="Update anime" checked={p.animeUpdates} click={()=>void change({animeUpdates:!p.animeUpdates})}/>
         </Group>
         <Group title="Penyimpanan">
-            <Row icon={Trash2} tint="#c0cad8" title="Cache gambar" detail="Kosongkan ruang penyimpanan" click={()=>present('clear')}/>
+            <Row icon={Trash2} tint="#c0cad8" title="Cache gambar & efek" value={cache} detail="Kosongkan ruang penyimpanan" click={()=>present('clear')}/>
             {extra&&<Row icon={Settings2} tint={violet} title="Pengaturan lainnya" click={()=>present('more')}/>}
         </Group>
         <Group title="Tentang">
@@ -188,22 +209,37 @@ export default function KageSettings({extra}:{extra?:Extras}){
                 {sheet==='quality'&&options(['Auto','360p','480p','720p','1080p'],p.quality,quality=>void change({quality},true))}
                 {sheet==='language'&&options(['Bahasa Indonesia','English'],lang==='id'?'Bahasa Indonesia':'English',v=>void change({language:v==='English'?'en':'id'},true))}
                 {sheet==='edit'&&<>
-                    <div className="kp-portrait"><img alt="" style={{borderColor:draft.border}} src={draft.avatar}/>{picker(false)}</div>
                     <div className="kp-inputs">
+                        <div className="kp-portrait"><Portrait src={draft.avatar} border={draft.border} size={106}/>{picker(false)}</div>
                         <label>Nama<input value={draft.nickname} maxLength={30} onChange={e=>setDraft({...draft,nickname:e.target.value})}/></label>
                         <label>Username<input value={draft.username} maxLength={24} autoCapitalize="none" autoCorrect="off"
                             onChange={e=>setDraft({...draft,username:e.target.value.toLowerCase()})}/></label>
                         <label>Bio<textarea placeholder="Ceritakan tentang dirimu" value={draft.bio} maxLength={180} rows={3} onChange={e=>setDraft({...draft,bio:e.target.value})}/></label>
                     </div>
+                    <div className="kp-contact">
+                        <strong>Media sosial</strong>
+                        <small>{draft.privateProfile?'Hanya terlihat di profilmu':'Kontak yang diisi terlihat di profil publik'}</small>
+                        {networks.map((network,i)=><label key={network}>
+                            <b style={{color:['#ff87ba','#6ff2f1','#46df96','#9daaff','#5997ff','#fafafa'][i]}}>{network}</b>
+                            <input maxLength={60} autoComplete="off" autoCapitalize="none" spellCheck={false}
+                                inputMode={network==='WhatsApp'?'tel':'text'} placeholder={network==='WhatsApp'?'+62':'@username'}
+                                value={draft.links?.[network]||''} onChange={e=>setDraft({...draft,links:{...draft.links,[network]:e.target.value}})}/>
+                        </label>)}
+                    </div>
+                    <div className="kp-styles">
+                    <button className="kp-blue" aria-pressed={draft.border===vipBlue} onClick={()=>setDraft({...draft,border:draft.border===vipBlue?colors[0]:vipBlue})}>
+                        <Portrait src={draft.avatar} border={vipBlue} size={46}/><span>Bingkai VIP biru</span>{draft.border===vipBlue&&<Check size={19}/>}
+                    </button>
                     {(['color','border','background'] as const).map(field=><div className="kg-options" key={field}>
                         <span>{{color:'Warna nama',border:'Bingkai foto',background:'Latar profil'}[field]}</span>
                         <div>{(field==='background'?Object.keys(backgrounds):colors).map(v=><button key={v} aria-label={field+' '+v}
                             aria-pressed={draft[field]===v} style={{background:backgrounds[v]||v}} onClick={()=>setDraft({...draft,[field]:v})}>
                             {draft[field]===v&&<Check size={14} color={field==='background'?'white':'black'}/>}</button>)}</div></div>)}
+                    </div>
                     <button className="kg-save" disabled={busy} onClick={save}>Simpan perubahan</button>
                 </>}
                 {sheet==='banner'&&<>
-                    <div className="kg-cover" style={{background:profileCover(p.banner,p.background)}}><img src={p.avatar} alt="" style={{borderColor:p.border}}/><b data-verbatim>{p.nickname}</b></div>
+                    <div className="kg-cover" style={{background:profileCover(p.banner,p.background)}}><Portrait src={p.avatar} border={p.border} size={68}/><b data-verbatim>{p.nickname}</b></div>
                     <small>16:9 · JPG, PNG, WebP · 8 MB</small>{picker(true)}
                     {p.banner&&<button onClick={()=>void change({banner:''},true)}>Hapus banner</button>}
                 </>}
@@ -217,7 +253,18 @@ export default function KageSettings({extra}:{extra?:Extras}){
                 </>}
                 {sheet==='clear'&&<>
                     <p>Unduhan, favorit, dan riwayat tetap tersimpan</p>
-                    <button className="kg-save" onClick={async()=>{await clearOfflineImageCache();open(null);say('Cache gambar dibersihkan')}}>Hapus cache</button>
+                    <b>{cache}</b>
+                    <button className="kg-save" disabled={busy} onClick={async()=>{
+                        setBusy(true)
+                        try{
+                            await clearOfflineImageCache()
+                            const left=await imageCacheSize()
+                            refresh(v=>v+1)
+                            open(null)
+                            say(left?'Sebagian cache masih digunakan':'Cache gambar & efek dibersihkan')
+                        }catch{say('Gagal membersihkan cache')}
+                        finally{setBusy(false)}
+                    }}>Hapus cache</button>
                 </>}
                 {sheet==='more'&&extra&&<>
                     <span>Bahasa judul</span>{options(['English','Romaji'],extra.language==='eng'?'English':'Romaji',v=>extra.setLanguage(v==='English'?'eng':'jpy'))}

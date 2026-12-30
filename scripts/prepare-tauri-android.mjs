@@ -58,8 +58,12 @@ for (const name of ['ic_launcher','ic_launcher_round']) {
 put(main+'/res/values/kagenime.xml','<resources><color name="kage_black">#090909</color><style name="KageLaunch" parent="Theme.AppCompat.DayNight.NoActionBar"><item name="android:windowBackground">@drawable/kage_splash</item><item name="android:statusBarColor">@color/kage_black</item><item name="android:navigationBarColor">@color/kage_black</item></style></resources>');
 put(main+'/res/drawable/kage_splash.xml','<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@color/kage_black"/><item android:gravity="center" android:width="118dp" android:height="118dp" android:drawable="@drawable/kagenime"/></layer-list>');
 // The debug build always uses Google's sample application and rewarded unit.
-const adsApp = process.env.KAGENIME_ADMOB_APP_ID?.trim() || '';
-const adsUnit = process.env.KAGENIME_ADMOB_REWARDED_ID?.trim() || '';
+const appOverride = process.env.KAGENIME_ADMOB_APP_ID?.trim();
+const unitOverride = process.env.KAGENIME_ADMOB_REWARDED_ID?.trim();
+if (Boolean(appOverride) !== Boolean(unitOverride)) throw new Error('Override both AdMob IDs together');
+// Public Android resource identifiers. The debug overlay always wins for debug builds.
+const adsApp = appOverride || 'ca-app-pub-2508505478063065~9803705225';
+const adsUnit = unitOverride || 'ca-app-pub-2508505478063065/9125561726';
 if ((adsApp || adsUnit) && (!/^ca-app-pub-\d{16}~\d{10}$/.test(adsApp) ||
     !/^ca-app-pub-\d{16}\/\d{10}$/.test(adsUnit) || adsApp.split('~')[0] !== adsUnit.split('/')[0])) {
   throw new Error('Set both Android AdMob IDs for the same publisher');

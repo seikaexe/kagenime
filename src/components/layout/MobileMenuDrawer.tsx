@@ -1,3 +1,4 @@
+import {Portrait} from '../shared/RankArt'
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -350,7 +351,7 @@ export default function MobileMenuDrawer({
                     </div>
 
                     {loggedIn&&<button className="kg-person" onClick={()=>{onClose();showProfile(user.uid)}}>
-                        <img src={prefs.avatar} referrerPolicy="no-referrer" style={{borderColor:prefs.border}} alt=""/>
+                        <Portrait src={prefs.avatar} border={prefs.border} size={42}/>
                         <div data-verbatim><b style={{color:prefs.color}}>{prefs.nickname}<Admin active={admin}/></b><small>@{prefs.username}</small></div>
                     </button>}
                     {/* Modes Section */}

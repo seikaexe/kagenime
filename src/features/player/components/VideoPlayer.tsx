@@ -1,3 +1,5 @@
+import {addTime,notifyScore} from '../../../services/experience'
+import {elapsed,type Sample,type Score} from '../../../utils/watchExperience'
 import EpisodeGate from './EpisodeGate'
 import { tauriAndroid } from '../../../platform/tauri/android'
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
@@ -317,7 +319,7 @@ function Playback(props: VideoPlayerProps) {
         };
     }, [props.animeTitle, props.episodeNumber, props.episodeTitle, props.animeImage]);
 
-    const {prefs:{quality:preferredQuality,brightness,volume,intro},loggedIn,social,server:accountService}=useAuth()
+    const {prefs:{quality:preferredQuality,brightness,volume,intro},loggedIn,user:{uid},social,server:accountService}=useAuth()
     const skipTimestamps=useMemo<SkipTimestamp[]>(()=>{
         if(!intro||skipTimestampsLoading||suppliedSkips.some(ts=>ts.skipType==='intro'))return suppliedSkips
         return [...suppliedSkips,{start:0,end:intro,type:'op',episode:props.episodeNumber||1,skipType:'intro'}]
@@ -880,23 +882,55 @@ function Playback(props: VideoPlayerProps) {
     },[volume,resolvedStreamUrl,shouldUseNativeVideo])
     useEffect(()=>{
         const video=videoRef.current
-        if(!accountService||!loggedIn||!video||!resolvedStreamUrl||!props.animeId)return
-        let last=-1,started=false
-        function sample(){
-            if(!video||video.paused||video.seeking||video.ended||video.readyState<2||isIncognitoMode()||video.currentTime===last){
-                started=false
+        if(!loggedIn||!video||!resolvedStreamUrl||!props.animeId||!shouldUseNativeVideo)return
+        let last:Sample|undefined
+        let accrued=0
+        let started=false
+        let inFlight=false
+        function flush(){
+            if(!accountService){
+                if(accrued>0){
+                    try{addTime(uid,accrued);accrued=0}
+                    catch{console.warn('Cannot save viewing time')}
+                }
                 return
             }
-            last=video.currentTime
-            void social({action:'watch',start:!started}).catch(()=>{started=false})
+            if(inFlight||started&&accrued<1000)return
+            const start=!started
+            const seconds=Math.floor(accrued/1000)
+            accrued-=seconds*1000
+            inFlight=true
             started=true
+            void social<Score>({action:'watch',start,seconds}).then(score=>notifyScore(uid,score))
+                .catch(()=>{started=false}).finally(()=>{inFlight=false})
         }
-        const stop=()=>{started=false}
-        video.addEventListener('pause',stop)
+        const reset=()=>{
+            if(last)flush()
+            started=false
+            last=undefined
+        }
+        const sample=()=>{
+            if(video.paused||video.ended||video.seeking||video.readyState<2||isIncognitoMode()||
+                (document.hidden&&document.pictureInPictureElement!==video)){reset();return}
+            const current={at:performance.now(),position:video.currentTime,rate:video.playbackRate}
+            if(last)accrued+=elapsed(last,current)
+            last=current
+            if((accountService&&!started)||accrued>=(accountService?12000:1000))flush()
+        }
+        const stops=['pause','seeking','waiting','ended','emptied','ratechange']
+        stops.forEach(name=>video.addEventListener(name,reset))
         video.addEventListener('playing',sample)
-        const timer=setInterval(sample,15000)
-        return ()=>{clearInterval(timer);video.removeEventListener('pause',stop);video.removeEventListener('playing',sample)}
-    },[accountService,loggedIn,social,resolvedStreamUrl,props.animeId,episodeSession])
+        document.addEventListener('visibilitychange',sample)
+        sample()
+        const timer=setInterval(sample,500)
+        return ()=>{
+            clearInterval(timer)
+            stops.forEach(name=>video.removeEventListener(name,reset))
+            video.removeEventListener('playing',sample)
+            document.removeEventListener('visibilitychange',sample)
+            reset()
+        }
+    },[uid,accountService,loggedIn,social,resolvedStreamUrl,props.animeId,episodeSession,shouldUseNativeVideo])
     const runAutoSkipCheck = useCallback((video: HTMLVideoElement) => {
         if (!autoSkipEnabled || skipTimestamps.length === 0) return;
         if (video.paused || video.ended) return;

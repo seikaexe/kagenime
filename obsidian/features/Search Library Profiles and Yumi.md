@@ -14,7 +14,7 @@ source_paths:
 
 ## Kagenime settings
 
-KageSettings keeps name, bio, username, avatar and banner edits behind the signed-in profile. The supplied Google display name and a normalized handle derived from the verified email initialize new accounts. Retain custom handles when signing in again. The profile shows level, minutes, history and favorites. Only a server profile shared by its owner exposes synchronized titles to another account
+KageSettings keeps name, bio, username, avatar and banner edits behind the signed-in profile. The supplied Google display name and a normalized handle derived from the verified email initialize new accounts. Retain custom handles when signing in again. The profile shows rank, level, minutes, history, favorites and optional contact handles. RankArt renders nine tier emblems and the optional blue VIP frame. Device standings use per-account journals and publish minimal snapshots of public accounts only. Image cache size counts disposable payloads in both CacheStorage and IndexedDB. Only a server profile shared by its owner exposes synchronized titles to another account
 
 ## Search
 
@@ -36,7 +36,7 @@ KageSettings keeps name, bio, username, avatar and banner edits behind the signe
 
 - `src/context/AuthContext.tsx` restores encrypted device profiles or community sessions and handles sign-out at the bottom of Settings
 - `community/server.mjs` persists profiles, sessions, private libraries and viewing scores in SQLite, independently of the content API
-- Profile queries enforce privacy on the server. Only the profile and watch actions are active. Requests for comments, contacts, rankings, clans and peer discovery return 404. No migration drops previous records
+- Profile queries enforce privacy on the server. The profile, watch and ranking actions are active. Only opted-in users with points for a given WIB period are listed. Requests for comments, contacts, clans and peer discovery return 404. No migration drops previous records
 - Admin status requires a verified Google identity. See [[decisions/2026-12-29 - Device chat]] for the retired feature
 
 ## Yumi

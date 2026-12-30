@@ -1,9 +1,11 @@
+import {shareStanding} from '../services/experience'
 import {bindSync} from '../services/cloudSyncService'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { androidCall, tauriAndroid } from '../platform/tauri/android'
 import { DEFAULT_BANNER_URL, resolveStaticAssetUrl } from '../config/cloudinaryAssets'
 
 export type Preferences = {
+    links?:Record<string,string>
     bio: string
     controls: boolean
     nickname: string
@@ -56,7 +58,6 @@ function useAccount() {
     const [identity,setIdentity] = useState<Identity|null>(null)
     const [prefs,setPrefs] = useState<Preferences>(guest)
     const [error,setError] = useState('')
-    const [justSignedIn,didSignIn]=useState(false)
     const [isLoading,setLoading] = useState(()=>tauriAndroid())
     const [assetTick,refreshAssets] = useState(0)
     const generation = useRef(0)
@@ -73,10 +74,15 @@ function useAccount() {
     }
     function activateIdentity(value: Identity|null) {
         generation.current++
-        if(!value)didSignIn(false)
         setIdentity(value)
         apply(value ? {...defaults,...value.profile} : guest())
     }
+    useEffect(()=>{
+        if(identity&&!server){
+            try{shareStanding({...prefs,uid,admin:!!identity.admin},prefs.privateProfile!==false)}
+            catch{setError('Penyimpanan perangkat penuh')}
+        }
+    },[uid,prefs,identity,server])
     const request = useCallback(async <T,>(method:string,data:Record<string,unknown>={}) => {
         if (!tauriAndroid()) throw Error('Masuk melalui aplikasi Android Kagenime')
         try { return await androidCall<T>(method,{...data,server}) }
@@ -112,7 +118,6 @@ function useAccount() {
         try {
             const {account}=await request<Current>('accountLogin')
             if(!account)throw Error('Akun belum tersedia')
-            didSignIn(true)
             activateIdentity(account)
         } catch(e){setError(message(e))} finally {setLoading(false)}
     }
@@ -160,7 +165,7 @@ function useAccount() {
     }
     return {social,admin:identity?.admin===true,user:{uid,displayName:prefs.nickname,email:null as string|null,photoURL:prefs.avatar,metadata:{creationTime:identity?.created}},
         avatar:prefs.avatar,banner:prefs.banner||asset('banner',DEFAULT_BANNER_URL),profileCardBackground:asset('profile_card_bg',null),
-        prefs,update,server,syncEnabled,enableSync,loggedIn:!!identity,justSignedIn,login,logout,isLoading,error,request,
+        prefs,update,server,syncEnabled,enableSync,loggedIn:!!identity,login,logout,isLoading,error,request,
         updateName:(name:string)=>update({nickname:name}),updateAvatar:(avatar:string)=>update({avatar:resolveStaticAssetUrl(avatar)||avatar}),
         updateBanner:(path:string)=>writeAsset('banner',path),updateProfileCardBackground:(path:string)=>writeAsset('profile_card_bg',path)}
 }

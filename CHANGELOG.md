@@ -6,12 +6,14 @@
 
 - Swipe up twice to open Android's Google account picker from the third screen, with no address fields or manual setup in the app
 - Keep a device profile under Android Keystore when there is no community service. Use the red Logout button at the bottom of Settings to switch accounts
-- Prefill the handle from verified Google identity and animate the K logo after sign-in
+- Prefill the handle from verified Google identity and animate the K logo on launch only
+- Award 1 EXP per six seconds of active playback, with nine tier crests and daily, weekly and monthly standings in WIB
+- Add a blue VIP frame, editable contact handles and measured image cache size. Use the supplied AdMob IDs for release builds
 - Add a profile editor, 16:9 gallery banners, a 1080p quality sheet and playback controls
 - Show sleeping.gif for anime, manga and light novels and the supplied 16:9 image for Telegram
 - Translate visible manga pages via OCR and novel chapters via local ML Kit models into Indonesian
 - Offer optional AdMob rewarded playback with consent and a one-episode pass. The debug package uses Google test ads
-- Remove the TMDB key prompts, Global Chat, leaderboard, friends, clans and episode comments. Keep private profiles and viewing activity
+- Remove the TMDB key prompts, Global Chat, friends, clans and episode comments. Keep private profiles and viewing activity
 
 - Start a separate application ID and signing lineage with version code 1
 - Use Kagenime naming in the Android channel, Rust crates, exports and UI. Keep persistent media paths and library keys compatible
