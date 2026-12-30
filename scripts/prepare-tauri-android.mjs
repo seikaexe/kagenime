@@ -95,7 +95,7 @@ const build = read(gradle);
 const deps = [
   'com.squareup.okhttp3:okhttp:4.12.0',
   'com.google.android.gms:play-services-auth:21.5.0',
-  'com.google.android.gms:play-services-ads:25.6.0',
+  'com.google.android.gms:play-services-ads:25.5.0',
   'com.google.android.ump:user-messaging-platform:4.0.0',
   'com.google.mlkit:translate:17.0.3',
   'com.google.mlkit:language-id:17.0.6',

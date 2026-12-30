@@ -124,7 +124,7 @@ jobs:
             cp "$bundle" artifacts/Kagenime-unsigned.aab
           else
             grep -F "package: name='com.kagenime.app.debug'" "$RUNNER_TEMP/metadata"
-            "$tools/apksigner" verify "$apk"
+            "$tools/apksigner" verify --print-certs "$apk"
             cp "$apk" artifacts/Kagenime-debug.apk
           fi
       - uses: actions/upload-artifact@v6

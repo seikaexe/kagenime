@@ -9,6 +9,9 @@ on:
       - 'src/components/shared/KageSettings.tsx'
       - 'src/components/shared/SocialPanel.tsx'
       - 'src/context/AuthContext.tsx'
+      - 'src/components/shared/ReaderTranslate.tsx'
+      - 'src/features/player/components/EpisodeGate.tsx'
+      - 'src/kagenime.css'
       - '.github/workflows/android-ui.yml'
 permissions:
   contents: read

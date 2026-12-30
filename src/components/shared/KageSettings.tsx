@@ -31,7 +31,7 @@ export function ContactAdmin(){
     const [failed,fail]=useState(false)
     return <button className="kg-action" onClick={()=>{
         if(tauriAndroid())void androidCall('contactAdmin').catch(()=>fail(true))
-        else location.href='mailto:kagenimeofficial@gmail.com'
+        else window.location.href='mailto:kagenimeofficial@gmail.com'
     }}><span>Hubungi admin</span>{failed&&<small data-verbatim>kagenimeofficial@gmail.com</small>}</button>
 }
 export function LogoutButton(){
@@ -77,9 +77,11 @@ export default function KageSettings({extra}:{extra?:Extras}){
     function present(next:Sheet){setDraft(p);say('');open(next)}
     useEffect(()=>{
         if(location.state?.editProfile){
+            setDraft(p)
+            open('edit')
             navigate(location.pathname,{replace:true,state:null})
         }
-    },[location,navigate])
+    },[location,navigate,p])
     useEffect(()=>{
         if(!tauriAndroid())return
         const check=()=>void androidCall<{privacy?:boolean}>('adInfo').then(r=>setPrivacy(!!r.privacy)).catch(()=>{})
@@ -175,7 +177,7 @@ export default function KageSettings({extra}:{extra?:Extras}){
         <Group title="Tentang">
             <Row icon={Languages} tint={blue} title="Bahasa" value={lang==='id'?'Bahasa Indonesia':'English'} click={()=>present('language')}/>
             <Row icon={Send} tint={blue} title="Join Telegram" click={()=>void androidCall('joinTelegram').catch(()=>window.open('https://t.me/kagenime','_blank','noopener'))}/>
-            <Row icon={Mail} tint={green} title="Hubungi admin" detail="kagenimeofficial@gmail.com" click={()=>void androidCall('contactAdmin').catch(()=>location.href='mailto:kagenimeofficial@gmail.com')}/>
+            <Row icon={Mail} tint={green} title="Hubungi admin" detail="kagenimeofficial@gmail.com" click={()=>void androidCall('contactAdmin').catch(()=>window.location.href='mailto:kagenimeofficial@gmail.com')}/>
             {privacy&&<Row icon={Shield} tint={green} title="Privasi iklan" click={()=>void androidCall('adPrivacy').catch(e=>say(explain(e)))}/>}
             <Row icon={Info} tint="#bac5db" title="Versi aplikasi" value="1.0.0"/>
         </Group>
