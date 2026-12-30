@@ -13,7 +13,7 @@ test('Technical text and contact information',()=>{
 
 import {translate} from '../src/utils/language.ts'
 test('Language changes restore both UI languages without translating addresses',()=>{
-    for(const [a,b] of [['Video brightness','Kecerahan video'],['Settings','Pengaturan'],['Comments','Komentar'],['Profile','Profil'],['Add friend','Tambah teman']]){
+    for(const [a,b] of [['Video brightness','Kecerahan video'],['Settings','Pengaturan'],['Translate page','Terjemahkan halaman'],['Profile','Profil'],['Default quality','Kualitas default']]){
         assert.equal(translate(a,'id'),b)
         assert.equal(translate(b,'en'),a)
     }

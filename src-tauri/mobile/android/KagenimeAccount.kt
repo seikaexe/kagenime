@@ -95,7 +95,7 @@ internal class KagenimeAccount(private val host: Activity, private val google: D
                     if (read(origin) == token) forget(origin)
                     throw Notice("Sesi berakhir, masuk kembali")
                 }
-                if (response.code == 409) throw Notice(if (path == "social") "Nama clan sudah digunakan" else "Username sudah digunakan")
+                if (response.code == 409) throw Notice("Username sudah digunakan")
                 if (response.code == 429) throw Notice("Tunggu sebentar sebelum mencoba lagi")
                 if (!response.isSuccessful) throw Notice("Permintaan ditolak server (" + response.code + ")")
                 JSONObject(response.body?.string() ?: "{}")

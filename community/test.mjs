@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {once} from 'node:events'
 
-test('HTTP, persisted profiles, session isolation and peer discovery, access controls and social features',async t=>{
+test('HTTP, persisted profiles, session isolation access controls, disabled community actions and viewing time',async t=>{
     const dir=mkdtempSync(join(tmpdir(),'kage-'))
     let clock=Date.now()
     const init=async()=>{
@@ -55,48 +55,28 @@ test('HTTP, persisted profiles, session isolation and peer discovery, access con
     assert.equal((await request('me',b.token)).account.admin,false)
     assert.equal((await social(b,getProfile)).hidden,true)
     assert.equal((await social(b,getProfile)).history,undefined)
-    const thread={action:'comments',series:'anime:1',episode:'S1 E1',title:'Test'}
-    const posted=await social(a,{...thread,body:'Halo',uid:b.account.uid})
-    assert.equal(posted.comments[0].author.admin,true)
-    assert.equal((await social(b,{...thread,episode:'S1 E2'})).comments.length,0)
-    assert.equal((await social(b,{...thread,episode:''})).comments.length,1)
-    await social(b,{...thread,remove:posted.comments[0].id},403)
-    await social(b,{action:'friend',target,op:'request'})
-    await social(b,{action:'friend',target,op:'accept'},403)
-    assert.equal((await social(a,{action:'friends'})).people[0].relation,'received')
-    await social(a,{action:'friend',target:b.account.uid,op:'accept'})
-    assert.equal((await social(b,getProfile)).relation,'friends')
-    const clan=await social(a,{action:'clans',op:'create',name:'Kagenime'})
-    assert.equal((await social(b,{action:'clans',op:'join',id:clan.mine})).people.length,2)
-    assert.equal((await social(b,{action:'clans',op:'leave'})).mine,null)
+    for(const action of ['friend','friends','ranking','discover','clans','comments']){
+        await social(b,{action,target,body:'No new posts'},404)
+    }
     const tick={action:'watch',xp:99999}
     assert.equal((await social(a,tick)).xp,0)
     for(let i=0;i<40;i++){clock+=15000;await social(a,tick)}
     clock+=60000
     assert.equal((await social(a,tick)).xp,100)
-    assert.equal((await social(b,{action:'ranking'})).people[0].level,2)
+    assert.equal((await social(a,getProfile)).level,2)
     await request('profile',a.token,{...profile,privateProfile:false})
     assert.equal((await social(b,getProfile)).favorites,undefined)
     await request('library',a.token,{payload:{yorumi_favorite_anime:[{title:'One',url:'private'}]}})
     await request('profile',a.token,{...profile,privateProfile:false,shareLibrary:true})
     const visible=await social(b,getProfile)
     assert.deepEqual(visible.favorites,['One'])
-    assert.equal(visible.total,1)
+    assert.equal(visible.bio,'Anime')
+    assert.equal(visible.comments,undefined)
     assert.equal(visible.minutes,10)
-    const aa={action:'discover',device:'a'.repeat(32)}
-    const bb={action:'discover',device:'b'.repeat(32)}
-    await social(a,aa)
-    assert.equal((await social(b,bb)).people[0].admin,true)
-    await social(b,aa,403)
-    const description={type:'offer',sdp:'v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel'}
-    await social(a,{...aa,to:bb.device,description})
-    assert.deepEqual((await social(b,bb)).signals,[{from:aa.device,description}])
-    assert.equal((await social(b,bb)).signals.length,0)
     await request('messages',a.token,{body:'no storage'},404)
     await stop()
     current=await init()
-    assert.equal((await social(b,bb)).people.length,0)
-    assert.equal((await social(b,getProfile)).total,1)
+    assert.equal((await social(b,getProfile)).minutes,10)
     const saved=(await request('me',a.token)).account.profile
     assert.equal(saved.quality,'720p')
     assert.equal(saved.bio,'Anime')

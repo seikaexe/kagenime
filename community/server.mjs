@@ -79,7 +79,7 @@ export function createCommunity({dbFile,clientId,now}){
         run('INSERT INTO sessions VALUES(?,?,?)',hash(token),uid,Date.now()+30*86400000)
         return {token,account:account(uid)}
     }
-    const social=createSocial({db,get,run,check,allow,account,now})
+    const social=createSocial({db,get,run,check,account,now})
     const limits=new Map()
     function allow(key,interval,max){
         const now=Date.now()
@@ -88,7 +88,6 @@ export function createCommunity({dbFile,clientId,now}){
         check(++row.count<=max,429)
     }
     function clean(){
-        social.prune()
         run('DELETE FROM challenges WHERE expires<=?',Date.now())
         run('DELETE FROM sessions WHERE expires<=?',Date.now())
         for(const [key,row] of limits)if(row.expires<Date.now())limits.delete(key)
@@ -143,7 +142,6 @@ export function createCommunity({dbFile,clientId,now}){
             allow(uid,60000,150)
             if(action==='POST /v1/logout'){
                 run('DELETE FROM sessions WHERE digest=?',digest)
-                social.revoke(digest)
                 return send({})
             }
             if(action==='GET /v1/me')return send({account:account(uid)})
@@ -184,7 +182,7 @@ export function createCommunity({dbFile,clientId,now}){
             if(action==='POST /v1/social'){
                 const data=await body()
                 check(user()===uid,401)
-                return send(social.act(uid,digest,data))
+                return send(social.act(uid,data))
             }
             send({},404)
         }catch(e){send({error:'Permintaan tidak dapat diproses'},e.status||500)}
