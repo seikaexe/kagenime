@@ -162,18 +162,27 @@ try{
         await cache.put('/cache-check',new Response(new Uint8Array(4096)))
         window.dispatchEvent(new Event('focus'))
     })
-    const cacheValue=()=>document.querySelector('[aria-label="Cache gambar & efek"] .kp-value').textContent
     await page.waitForFunction(()=>document.querySelector('[aria-label="Cache gambar & efek"] .kp-value').textContent==='4.0 KB')
     await row('Cache gambar & efek')
     await page.click('.kp-sheet .kg-save')
     await closed()
-    assert.equal(await page.evaluate(cacheValue),'0 B')
+    await page.waitForFunction(()=>document.querySelector('[aria-label="Cache gambar & efek"] .kp-value').textContent==='0 B')
+    assert.equal(await page.evaluate(()=>caches.has('yorumi_images_cache_v1')),false)
     await row('Nama profil')
     await page.waitForSelector('.kp-inputs textarea')
+    const editorVisible=()=>document.querySelector('.kp-inputs').scrollHeight<=document.querySelector('.kp-inputs').clientHeight+1
+        &&document.querySelector('.kp-inputs').clientHeight>320
+        &&getComputedStyle(document.querySelector('.kp-pick input')).display==='none'
+        &&document.querySelector('.kp-sheet').scrollWidth<=innerWidth
+    assert(await page.evaluate(editorVisible))
+    await page.setViewport({width:320,height:568,isMobile:true,hasTouch:true})
+    assert(await page.evaluate(editorVisible))
+    await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true})
     await page.type('.kp-inputs textarea','Anime & manga')
     await page.click('.kp-blue')
     await page.type('.kp-contact input','@anime')
-    await page.$eval('.kp-sheet',el=>el.scrollTop=0)
+    await page.evaluate(()=>{document.activeElement.blur();document.querySelector('.kp-sheet').scrollTop=0})
+    await page.waitForFunction(()=>document.querySelector('.kp-sheet').scrollTop===0)
     await page.screenshot({path:'snapshots/edit.png'})
     await page.click('.kp-sheet .kg-save')
     await closed()

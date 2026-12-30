@@ -82,7 +82,6 @@ export default function KageSettings({extra}:{extra?:Extras}){
     const [privacy,setPrivacy]=useState(false)
     const {xp}=useExperience()
     const [cache,setCache]=useState('…')
-    const [revision,refresh]=useState(0)
     useEffect(()=>{
         let live=true
         const read=()=>void imageCacheSize().then(bytes=>{if(live)setCache(sizeLabel(bytes))})
@@ -90,7 +89,7 @@ export default function KageSettings({extra}:{extra?:Extras}){
         read()
         window.addEventListener('focus',read)
         return ()=>{live=false;window.removeEventListener('focus',read)}
-    },[revision])
+    },[])
     const lang=p.language||localStorage.getItem('kagenime.lang')||(navigator.language.startsWith('id')?'id':'en')
     function present(next:Sheet){setDraft(p);say('');open(next)}
     useEffect(()=>{
@@ -259,7 +258,7 @@ export default function KageSettings({extra}:{extra?:Extras}){
                         try{
                             await clearOfflineImageCache()
                             const left=await imageCacheSize()
-                            refresh(v=>v+1)
+                            setCache(sizeLabel(left))
                             open(null)
                             say(left?'Sebagian cache masih digunakan':'Cache gambar & efek dibersihkan')
                         }catch{say('Gagal membersihkan cache')}

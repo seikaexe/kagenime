@@ -251,17 +251,20 @@
 .kp-xp>div+div{margin-top:9px;font-size:12px;color:#c2c7dc}
 .kp-xp progress{margin-bottom:2px}
 .kp-xp progress::-webkit-progress-value{background:linear-gradient(90deg,#705af7,#56baff);box-shadow:0 0 9px #667fff}
-.kp-editor .kp-sheet{background:radial-gradient(ellipse at 12% 5%,#292048,transparent 63%),#14131e;gap:14px;padding-inline:15px}
+.kp-editor .kp-sheet{background:radial-gradient(ellipse at 12% 5%,#292048,transparent 63%),#14131e;gap:14px;padding-inline:15px;grid-auto-rows:max-content}
+.kp-editor .kp-inputs{overflow:visible;grid-template-columns:minmax(0,1fr)}
 .kp-editor header{background:#211c35}
 .kp-editor .kp-inputs,.kp-contact,.kp-styles{background:#ffffff0b;border-radius:19px;padding:16px}
-.kp-portrait{padding-top:9px;gap:18px}
+.kp-portrait{padding-top:12px;gap:26px}
+.kp-pick input[hidden]{display:none}
 .kp-pick{border-radius:24px;font-size:13px}
 .kp-contact small{margin:3px 0 12px}
 .kp-contact label{display:flex;align-items:center;gap:10px;margin-top:8px;border-radius:11px;min-height:44px;background:#ffffff0c;padding:9px 13px}
 .kp-contact b{min-width:78px;font-size:13px}
 .kp-contact input{background:transparent;flex:1;min-width:0;font:inherit;color:white;outline:none;border:0}
 .kp-contact label:focus-within{box-shadow:inset 0 0 0 1px #9a8fff}
-.kp-styles{display:grid;gap:16px;font-size:13px}
+.kp-styles{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;font-size:13px}
+.kp-styles .kg-options>div{flex-wrap:wrap}
 .kp-styles .kg-options{gap:10px}
 .kp-blue{display:flex;align-items:center;gap:17px;padding:16px;color:#dfedff;background:linear-gradient(115deg,#102659,#124d8938);border:1px solid #479bfa44;border-radius:16px;font-weight:750}
 .kp-blue>svg{margin-left:auto}

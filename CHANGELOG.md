@@ -9,6 +9,7 @@
 - Prefill the handle from verified Google identity and animate the K logo on launch only
 - Award 1 EXP per six seconds of active playback, with nine tier crests and daily, weekly and monthly standings in WIB
 - Add a blue VIP frame, editable contact handles and measured image cache size. Use the supplied AdMob IDs for release builds
+- Keep profile controls visible on compact displays and refresh the measured size as soon as the cache has been cleared
 - Add a profile editor, 16:9 gallery banners, a 1080p quality sheet and playback controls
 - Show sleeping.gif for anime, manga and light novels and the supplied 16:9 image for Telegram
 - Translate visible manga pages via OCR and novel chapters via local ML Kit models into Indonesian
