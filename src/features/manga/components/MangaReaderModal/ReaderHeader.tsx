@@ -1,3 +1,4 @@
+import ReaderTranslate from '../../../../components/shared/ReaderTranslate'
 import { ArrowLeft, Settings, ZoomIn, ZoomOut } from 'lucide-react';
 import type { MangaChapter } from '../../../../types/manga';
 
@@ -83,6 +84,7 @@ export default function ReaderHeader({
 
                 {/* RIGHT: Reader Settings */}
                 <div className="flex items-center justify-end gap-2 sm:flex-1 shrink-0">
+                    <ReaderTranslate manga/>
                     {onToggleSettings && (
                         <button
                             type="button"

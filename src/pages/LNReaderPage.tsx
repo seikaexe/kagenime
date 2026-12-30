@@ -1,3 +1,4 @@
+import ReaderTranslate from '../components/shared/ReaderTranslate'
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { lnService } from '../services/lnService';
@@ -490,6 +491,7 @@ export default function LNReaderPage() {
 
                     {/* Right side: Reader Settings */}
                     <div className="flex items-center justify-end gap-2 shrink-0">
+                        <ReaderTranslate/>
                         <button
                             onClick={() => setIsSettingsOpen(true)}
                             className="p-2.5 hover:bg-white/10 rounded-xl border border-white/10 transition-colors flex items-center gap-2 text-xs font-bold"
@@ -506,7 +508,7 @@ export default function LNReaderPage() {
                     <div className={`mx-auto w-full ${getMaxWidthClass()} my-auto`}>
                         {loading ? (
                             <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 py-20 text-center">
-                                <img src={sleepingGif} alt="Loading..." className="w-32 h-32 object-contain animate-bounce" />
+                                <img src={sleepingGif} alt="Loading..." className="w-24 h-24 object-contain rounded-full" />
                                 <p className="text-amber-400 font-bold text-base tracking-wide animate-pulse">Loading chapter content...</p>
                             </div>
                         ) : error ? (
@@ -537,7 +539,7 @@ export default function LNReaderPage() {
                                                 fontSize: `${settings.fontSize}px`,
                                                 lineHeight: settings.lineHeight,
                                             }}
-                                            dangerouslySetInnerHTML={{ __html: ch.content }}
+                                            data-novel-chapter={ch.id} data-verbatim dangerouslySetInnerHTML={{ __html: ch.content }}
                                         />
                                     </article>
                                 ))}
@@ -545,7 +547,7 @@ export default function LNReaderPage() {
                                 {/* Sleeping GIF at the very bottom when fetching next chapter via infinite scroll */}
                                 {loadingNext && (
                                     <div className="py-12 flex flex-col items-center justify-center gap-3 text-center">
-                                        <img src={sleepingGif} alt="Loading next chapter..." className="w-28 h-28 object-contain animate-bounce" />
+                                        <img src={sleepingGif} alt="Loading next chapter..." className="w-24 h-24 object-contain rounded-full" />
                                         <p className="text-amber-400 font-bold text-sm tracking-wide animate-pulse">Loading next chapter...</p>
                                     </div>
                                 )}

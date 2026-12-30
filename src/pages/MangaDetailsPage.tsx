@@ -1,3 +1,4 @@
+import KageLoader from '../components/shared/KageLoader'
 import { isTauri } from '../platform/runtime';
 import ReadingSourceSelect, { ReadingSourceError } from '../components/ui/ReadingSourceSelect';
 import { useReadingSource } from '../hooks/useReadingSource';
@@ -520,29 +521,7 @@ export default function MangaDetailsPage() {
     console.log('[MangaDetailsPage] Rendered with ID:', id);
 
     if (!displayManga) {
-        return (
-            <div className="min-h-screen bg-[#0a0a0a] pb-20 animate-pulse">
-                <div className="relative h-[30vh] md:h-[40vh] w-full overflow-hidden bg-white/10" />
-                <div className="max-w-7xl mx-auto px-8 md:px-14 -mt-24 md:-mt-32 relative z-10">
-                    <div className="flex flex-col md:flex-row gap-8 lg:gap-12">
-                        <div className="flex-shrink-0 mx-auto md:mx-0 w-48 sm:w-52 md:w-56 lg:w-60">
-                            <div className="rounded-xl aspect-[2/3] bg-white/10" />
-                        </div>
-                        <div className="flex-1 space-y-4">
-                            <div className="h-10 w-3/4 rounded bg-white/10" />
-                            <div className="h-6 w-1/2 rounded bg-white/10" />
-                            <div className="h-12 w-56 rounded-full bg-white/10" />
-                            <div className="h-6 w-40 rounded bg-white/10 mt-8" />
-                            <div className="space-y-2">
-                                <div className="h-4 w-full rounded bg-white/10" />
-                                <div className="h-4 w-5/6 rounded bg-white/10" />
-                                <div className="h-4 w-4/6 rounded bg-white/10" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
+        return <div className="min-h-screen grid place-items-center bg-[#0a0a0a]"><KageLoader label="Memuat manga"/></div>
     }
 
     // Determine banner

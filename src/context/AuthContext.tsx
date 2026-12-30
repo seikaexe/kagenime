@@ -4,6 +4,8 @@ import { androidCall, tauriAndroid } from '../platform/tauri/android'
 import { DEFAULT_BANNER_URL, resolveStaticAssetUrl } from '../config/cloudinaryAssets'
 
 export type Preferences = {
+    bio: string
+    controls: boolean
     nickname: string
     username: string
     avatar: string
@@ -25,7 +27,7 @@ export type Preferences = {
 type Identity = { admin?:boolean, uid: string, created: string, profile: Preferences }
 type Current = { account?: Identity }
 const defaults: Preferences = {
-    nickname:'Pengguna Kagenime', username:'', avatar:'/cid.webp', border:'#8066ff',
+    bio:'', controls:true, nickname:'Pengguna Kagenime', username:'', avatar:'/cid.webp', border:'#8066ff',
     background:'aurora', color:'#c3b5ff', quality:'Auto', skip:true,
     autoNext:true,intro:0,brightness:100,volume:100,animeUpdates:true,
     banner:'',language:'',privateProfile:true,shareLibrary:false,
@@ -54,12 +56,14 @@ function useAccount() {
     const [identity,setIdentity] = useState<Identity|null>(null)
     const [prefs,setPrefs] = useState<Preferences>(guest)
     const [error,setError] = useState('')
+    const [justSignedIn,didSignIn]=useState(false)
     const [isLoading,setLoading] = useState(()=>tauriAndroid())
     const [assetTick,refreshAssets] = useState(0)
     const generation = useRef(0)
     const current = useRef(prefs)
     const uid = identity?.uid || oldUid
     function apply(p:Preferences) {
+        if(!['Auto','360p','480p','720p','1080p'].includes(p.quality))p={...p,quality:'1080p'}
         current.current=p
         setPrefs(p)
         localStorage.setItem(skipKey,String(p.skip))
@@ -69,6 +73,7 @@ function useAccount() {
     }
     function activateIdentity(value: Identity|null) {
         generation.current++
+        if(!value)didSignIn(false)
         setIdentity(value)
         apply(value ? {...defaults,...value.profile} : guest())
     }
@@ -107,6 +112,7 @@ function useAccount() {
         try {
             const {account}=await request<Current>('accountLogin')
             if(!account)throw Error('Akun belum tersedia')
+            didSignIn(true)
             activateIdentity(account)
         } catch(e){setError(message(e))} finally {setLoading(false)}
     }
@@ -154,7 +160,7 @@ function useAccount() {
     }
     return {social,admin:identity?.admin===true,user:{uid,displayName:prefs.nickname,email:null as string|null,photoURL:prefs.avatar,metadata:{creationTime:identity?.created}},
         avatar:prefs.avatar,banner:prefs.banner||asset('banner',DEFAULT_BANNER_URL),profileCardBackground:asset('profile_card_bg',null),
-        prefs,update,server,syncEnabled,enableSync,loggedIn:!!identity,login,logout,isLoading,error,request,
+        prefs,update,server,syncEnabled,enableSync,loggedIn:!!identity,justSignedIn,login,logout,isLoading,error,request,
         updateName:(name:string)=>update({nickname:name}),updateAvatar:(avatar:string)=>update({avatar:resolveStaticAssetUrl(avatar)||avatar}),
         updateBanner:(path:string)=>writeAsset('banner',path),updateProfileCardBackground:(path:string)=>writeAsset('profile_card_bg',path)}
 }

@@ -15,7 +15,6 @@ import type { LNReadListItem } from '../../types/ln';
 const yorumiIcon = '/kagenime.webp';
 import { isMobileShell, isTauri } from '../../platform/runtime';
 import { candidatePoolService } from '../../features/explore/recommendation/candidatePoolService';
-import GlobalChatDrawer from '../shared/GlobalChatDrawer';
 import DiscordInviteModal from '../shared/DiscordInviteModal';
 import MobileMenuDrawer, { type DesktopSubpageId, type PendingMenuSubpage } from './MobileMenuDrawer';
 import { useAppPrefs } from '../../utils/appPrefs';
@@ -87,7 +86,6 @@ export default function Sidebar() {
     const [searchType, setSearchType] = useState<'anime' | 'manga' | 'ln' | 'users'>('anime');
     const [hoveredCard, setHoveredCard] = useState<{ title: string, top: number } | null>(null);
     const [isExploreEpisodesOpen, setIsExploreEpisodesOpen] = useState(false);
-    const [isMobileChatOpen, setIsMobileChatOpen] = useState(false);
     const [isMobileDiscordOpen, setIsMobileDiscordOpen] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [pendingMenuSubpage, setPendingMenuSubpage] = useState<PendingMenuSubpage | null>(null);
@@ -97,7 +95,6 @@ export default function Sidebar() {
         const handleOpenSubpage = (event: Event) => {
             const detail = (event as CustomEvent<{ subpage?: DesktopSubpageId; tab?: string }>).detail;
             if (!detail?.subpage) return;
-            setIsMobileChatOpen(false);
             setPendingMenuSubpage({
                 subpage: detail.subpage,
                 tab: detail.tab,
@@ -443,7 +440,6 @@ export default function Sidebar() {
                                 isActive={isSearchOpen}
                                 activeColorClass="text-white"
                                 onClick={() => {
-                                    setIsMobileChatOpen(false);
                                     setIsMobileMenuOpen(false);
                                     const isLibrary = location.pathname.startsWith('/library');
                                     const isManga = location.pathname.startsWith('/manga');
@@ -459,7 +455,6 @@ export default function Sidebar() {
                                 showDot={incognitoMode}
                                 activeColorClass="text-white"
                                 onClick={() => {
-                                    setIsMobileChatOpen(false);
                                     setPendingMenuSubpage(null);
                                     setIsMobileMenuOpen(true);
                                 }}
@@ -499,7 +494,6 @@ export default function Sidebar() {
                             <button
                                 type="button"
                                 onClick={() => {
-                                    setIsMobileChatOpen(false);
                                     setIsMobileMenuOpen(false);
                                     navigate('/search');
                                 }}
@@ -512,7 +506,6 @@ export default function Sidebar() {
                             <button
                                 type="button"
                                 onClick={() => {
-                                    setIsMobileChatOpen(false);
                                     setIsMobileMenuOpen(true);
                                 }}
                                 aria-label="Open menu"
@@ -544,7 +537,7 @@ export default function Sidebar() {
                 </>
             )}
 
-            {/* Always mounted so Tablet Navigation Rail Menu, Global Chat & Join Us work on Details tabs too */}
+            {/* Always mounted so Tablet Navigation Rail Menu and Telegram work on Details tabs too */}
             <MobileMenuDrawer
                 isOpen={isMobileMenuOpen && !location.pathname.startsWith('/menu/')}
                 onClose={() => {
@@ -552,10 +545,8 @@ export default function Sidebar() {
                     setPendingMenuSubpage(null);
                 }}
                 onOpenDiscord={() => setIsMobileDiscordOpen(true)}
-                onOpenChat={() => setIsMobileChatOpen(true)}
                 pendingSubpage={pendingMenuSubpage}
             />
-            <GlobalChatDrawer isOpen={isMobileChatOpen} onClose={() => setIsMobileChatOpen(false)} />
             <DiscordInviteModal isOpen={isMobileDiscordOpen} onClose={() => setIsMobileDiscordOpen(false)} />
 
             {isSearchOpen && (

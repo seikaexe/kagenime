@@ -11,7 +11,6 @@ import {
     AboutPage,
     DataStoragePage,
     DownloadQueuePage,
-    GlobalChatPage,
     HistoryPage,
     SettingsPage,
     StatisticsPage,
@@ -282,7 +281,6 @@ export function AppRoutes({ pageRevision = 0 }: { pageRevision?: number }) {
                     <Route path="/menu/activity" element={<MenuRouteOrSidebar subpage="history"><HistoryPage /></MenuRouteOrSidebar>} />
                     <Route path="/menu/statistics" element={<MenuRouteOrSidebar subpage="statistics"><StatisticsPage /></MenuRouteOrSidebar>} />
                     <Route path="/menu/storage" element={<MenuRouteOrSidebar subpage="storage"><DataStoragePage /></MenuRouteOrSidebar>} />
-                    <Route path="/menu/chat" element={<GlobalChatPage />} />
                     <Route path="/menu/settings" element={<MenuRouteOrSidebar subpage="settings"><SettingsPage /></MenuRouteOrSidebar>} />
                     <Route path="/menu/about" element={<MenuRouteOrSidebar subpage="about"><AboutPage /></MenuRouteOrSidebar>} />
                     <Route path="/explore" element={<ExplorePage />} />

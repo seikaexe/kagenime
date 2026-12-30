@@ -1,3 +1,5 @@
+import EpisodeGate from './EpisodeGate'
+import { tauriAndroid } from '../../../platform/tauri/android'
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
 import Hls from 'hls.js';
 import { Maximize, X } from 'lucide-react';
@@ -235,6 +237,14 @@ export interface VideoPlayerProps {
 }
 
 export default function VideoPlayer(props: VideoPlayerProps) {
+    if(!tauriAndroid()||!props.animeId)return <Playback {...props}/>
+    const episode=props.episodeNumber??props.episodeSession??1
+    return <EpisodeGate key={[props.animeId,props.seasonNumber,episode].join('/')}>
+        <Playback {...props}/>
+    </EpisodeGate>
+}
+
+function Playback(props: VideoPlayerProps) {
     const {
         streamUrl,
         episodeSession,
@@ -331,7 +341,8 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         let minDiff = Infinity;
         hls.levels.forEach((lvl: any, idx: number) => {
             const h = lvl.height || 0;
-            const diff = Math.abs(h - targetHeight);
+            if(h>1080)return;
+            const diff = Math.abs(h - Math.min(targetHeight,1080));
             if (diff < minDiff) {
                 minDiff = diff;
                 bestIndex = idx;
@@ -757,7 +768,9 @@ export default function VideoPlayer(props: VideoPlayerProps) {
         });
         hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
             const parsed = (data?.levels || hls.levels || []).map((lvl: any) => lvl.height).filter(Boolean);
-            setHlsLevels(parsed);
+            setHlsLevels(parsed.filter((h:number)=>h<=1080));
+            const cap=hls.levels.reduce((last:number,lvl,idx)=>lvl.height>0 && lvl.height<=1080 ? idx : last,-1);
+            if(cap>=0)hls.autoLevelCapping=cap;
             if (wanted.current!=='Auto') handleHlsQualitySelect(wanted.current);
 
             const getValidHlsStart = () => {

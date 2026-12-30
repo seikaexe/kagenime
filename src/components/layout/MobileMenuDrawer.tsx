@@ -11,7 +11,6 @@ import {
     EyeOff,
     HardDrive,
     Info,
-    MessageCircle,
     Settings,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext'
@@ -54,7 +53,6 @@ interface MobileMenuDrawerProps {
     isOpen: boolean;
     onClose: () => void;
     onOpenDiscord: () => void;
-    onOpenChat?: () => void;
     pendingSubpage?: PendingMenuSubpage | null;
 }
 
@@ -69,7 +67,6 @@ export default function MobileMenuDrawer({
     isOpen,
     onClose,
     onOpenDiscord,
-    onOpenChat,
     pendingSubpage,
 }: MobileMenuDrawerProps) {
     const navigate = useNavigate();
@@ -419,18 +416,6 @@ export default function MobileMenuDrawer({
                                     onClick={() => {
                                         onClose();
                                         onOpenDiscord();
-                                    }}
-                                />
-                                <MenuRow
-                                    icon={MessageCircle}
-                                    label="Global chat"
-                                    onClick={() => {
-                                        if (isDesktopViewport && onOpenChat) {
-                                            onClose();
-                                            onOpenChat();
-                                        } else {
-                                            goToPage('/menu/chat');
-                                        }
                                     }}
                                 />
                             </>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronUp, Play, BookOpen, UsersRound, CloudOff, ShieldCheck, Mail, ChevronDown, Globe2, AlertCircle } from 'lucide-react'
+import { ChevronUp, Play, BookOpen, Download, CloudOff, ShieldCheck, Mail, ChevronDown, Globe2, AlertCircle } from 'lucide-react'
 import {translate} from '../../utils/language'
 import { useAuth } from '../../context/AuthContext'
 import { androidCall, tauriAndroid } from '../../platform/tauri/android'
@@ -18,9 +18,20 @@ function Mark(){
 }
 
 export function Welcome({children}:{children:ReactNode}){
-    const {loggedIn,user}=useAuth()
-    if(!tauriAndroid()||loggedIn)return <section key={user.uid} style={{display:'contents'}}>{children}</section>
+    const {loggedIn,user,justSignedIn}=useAuth()
+    if(!tauriAndroid()||loggedIn)return <section key={user.uid} style={{display:'contents'}}>{children}{justSignedIn&&<LoginSplash/>}</section>
     return <Introduction/>
+}
+
+function LoginSplash(){
+    const [done,finish]=useState(false)
+    useEffect(()=>{
+        const timeout=window.setTimeout(()=>finish(true),1050)
+        return ()=>clearTimeout(timeout)
+    },[])
+    return done?null:<div className="kg-login-splash" aria-hidden onAnimationEnd={e=>{if(e.target===e.currentTarget)finish(true)}}>
+        <img width="100" height="100" src="/kagenime.webp" alt=""/>
+    </div>
 }
 
 // Logging out remounts the introduction at the first slide in the current language.
@@ -81,11 +92,11 @@ function Introduction(){
                 <Mark/>
                 <p>{en?'Welcome to':'Selamat datang di'}</p>
                 <h1>Kage<span>nime</span></h1>
-                <p>{en?'Watch anime, read manga and share the moments you love':'Nonton anime, baca manga, dan ceritakan momen favoritmu'}</p>
+                <p>{en?'Watch anime, read manga and discover new novels':'Nonton anime, baca manga, dan temukan novel favoritmu'}</p>
                 <div className="kg-genres">
                     <span><Play size={13} fill="currentColor"/>Anime</span>
                     <span><BookOpen size={14}/>Manga</span>
-                    <span><UsersRound size={15}/>{en?'Community':'Komunitas'}</span>
+                    <span><Download size={15}/>{en?'Downloads':'Unduhan'}</span>
                 </div>
             </div>
             {next(1)}

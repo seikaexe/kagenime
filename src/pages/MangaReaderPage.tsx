@@ -154,7 +154,7 @@ export default function MangaReaderPage() {
     if ((mangaLoading && !activeManga) || (mangaChaptersLoading && !routeChapter && cachedOfflineChapters.length === 0) || !activeManga || (!currentMangaChapter && effectiveChapters.length > 0)) {
         return (
             <div className="fixed inset-0 z-[130] md:z-[90] flex flex-col items-center justify-center gap-4 bg-black/95 backdrop-blur-md text-center">
-                <img src={sleepingGif} alt="Loading..." className="w-32 h-32 object-contain animate-bounce" />
+                <img src={sleepingGif} alt="Loading..." className="w-24 h-24 object-contain rounded-full" />
                 <p className="text-yorumi-manga font-bold text-base tracking-wide animate-pulse">Loading chapter content...</p>
             </div>
         );

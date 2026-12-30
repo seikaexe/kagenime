@@ -84,7 +84,7 @@ export default function MobilePlayerSettings({ actions, settings, toggles, volum
                                 </button>
                             ))}
                         </div>
-                        <label className="flex min-h-12 items-center gap-3 px-2 font-semibold">
+                        {prefs.controls&&<><label className="flex min-h-12 items-center gap-3 px-2 font-semibold">
                             <span>Kecerahan video</span>
                             <input className="ml-auto w-1/2 accent-white" type="range" min={15} max={100} value={light}
                                 onChange={e=>setLight(Number(e.target.value))}
@@ -95,7 +95,7 @@ export default function MobilePlayerSettings({ actions, settings, toggles, volum
                             <Volume2 size={20} />Volume
                             <input className="ml-auto w-1/2 accent-white" type="range" min={0} max={1} step={0.05}
                                 value={volume} onChange={e => setVolume(Number(e.target.value))} />
-                        </label>
+                        </label></>}
                         {toggles.map(({ label, enabled, toggle }) => (
                             <button key={label} role="switch" aria-checked={enabled} onClick={toggle}
                                 className="flex min-h-12 w-full items-center justify-between px-2 font-semibold">

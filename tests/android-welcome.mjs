@@ -20,7 +20,7 @@ const {outputFiles}=await build({
         import {installTextPolicy} from './src/utils/displayText'
         installTextPolicy(document.body)
         createRoot(document.getElementById('root')).render(
-            <HashRouter><AuthProvider><Welcome><Settings/><LogoutButton/><SocialPanel/></Welcome></AuthProvider></HashRouter>
+            <HashRouter><AuthProvider><Welcome><div className="kg-menu"><Settings/><LogoutButton/></div><SocialPanel/></Welcome></AuthProvider></HashRouter>
         )
     `,resolveDir:process.cwd(),loader:'tsx'},
     define:{'import.meta.env':'{}','process.env.NODE_ENV':'"production"'},
@@ -56,6 +56,7 @@ try{
     await page.setUserAgent('Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/140 Mobile')
     await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true})
     await page.exposeFunction('nativeTest',async({method,args})=>{
+        if(method==='adInfo')return {enabled:false,privacy:false}
         if(method==='accountState')return token?request('me'):{}
         if(method==='accountLogin'){
             assert.equal(args.server,'')
@@ -135,13 +136,36 @@ try{
     await page.click('.kg-google')
     await page.waitForSelector('.kg-settings .kg-admin')
     assert.equal(await page.$('.kg-google'),null)
-    await page.click('.kg-tabs label')
-    await page.waitForSelector('.kg-settings [role=status]')
+    await page.waitForSelector('.kg-login-splash',{hidden:true})
+    assert.equal(await page.$eval('.kp-account small',el=>el.textContent),'@kagenimeofficial')
+    assert.equal(await page.$('.kg-settings select'),null)
+    assert.doesNotMatch(await page.$eval('.kg-settings',el=>el.textContent),/Leaderboard|Global Chat|Sosial|TMDB|Clan|Komentar/)
+    await page.screenshot({path:'snapshots/id.png'})
+    const row=async label=>page.click('.kp-row[aria-label="'+label+'"]')
+    const closed=async()=>page.waitForSelector('.kp-sheet',{hidden:true})
+    await row('Nama profil')
+    await page.waitForSelector('.kp-inputs textarea')
+    await page.type('.kp-inputs textarea','Anime & manga')
+    await page.screenshot({path:'snapshots/edit.png'})
+    await page.click('.kp-sheet .kg-save')
+    await closed()
+    assert.equal((await request('me')).account.profile.bio,'Anime & manga')
+    await row('Kualitas default')
+    assert.deepEqual(await page.$eval('.kp-choices button',buttons=>buttons.map(b=>b.textContent)),['Auto','360p','480p','720p','1080p'])
+    await page.screenshot({path:'snapshots/quality.png'})
+    await page.click('.kp-choices button:last-child')
+    await closed()
+    assert.equal((await request('me')).account.profile.quality,'1080p')
+    await row('Banner')
+    await page.click('.kp-pick')
+    await closed()
     const photo=(await request('me')).account.profile.banner
     assert(photo.startsWith('data:image/jpeg;base64,'))
     assert.deepEqual(await page.evaluate(async src=>{const image=new Image();image.src=src;await image.decode();return [image.width,image.height]},photo),[640,360])
-    await page.select('.kg-row select[aria-label="Bahasa"]','en')
-    await page.waitForFunction(()=>document.body.innerText.includes('Video brightness'))
+    await row('Bahasa')
+    await page.click('.kp-choices button:last-child')
+    await closed()
+    await page.waitForSelector('button[aria-label="Autoplay next episode"]')
     await page.click('button[aria-label="Autoplay next episode"]')
     await page.waitForFunction(()=>document.querySelector('button[aria-label="Autoplay next episode"]').getAttribute('aria-checked')==='false')
     for(let i=0;i<25&&(await request('me')).account.profile.autoNext;i++)await new Promise(r=>setTimeout(r,100))
@@ -151,7 +175,7 @@ try{
     assert.equal(await page.$('.kg-google'),null)
     assert.equal(await page.$eval('button[aria-label="Autoplay next episode"]',b=>b.getAttribute('aria-checked')),'false')
     await page.screenshot({path:'snapshots/settings.png'})
-    await page.click('.kg-tabs button')
+    await page.click('.kp-account')
     await page.waitForSelector('.kg-panel .kg-stats')
     await page.screenshot({path:'snapshots/profile.png'})
     await page.keyboard.press('Escape')

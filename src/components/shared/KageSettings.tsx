@@ -1,9 +1,12 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate,useLocation } from 'react-router-dom'
+import { createPortal } from 'react-dom'
 import { androidCall,tauriAndroid } from '../../platform/tauri/android'
-import { Admin,openSocial,profileCover,showProfile } from './SocialPanel'
-import { useEffect, useState } from 'react'
-import { useAuth, backgrounds } from '../../context/AuthContext'
-import { Camera, Check, LogOut, Play } from 'lucide-react'
+import { Admin,profileCover,showProfile } from './SocialPanel'
+import { useEffect, useState, type ReactNode } from 'react'
+import { useAuth, backgrounds, type Preferences } from '../../context/AuthContext'
+import { storage } from '../../utils/storage'
+import { clearOfflineImageCache } from '../../services/offlineImageCache'
+import { Camera,Check,LogOut,ChevronRight,ArrowLeft,Image,Contact,EyeOff,Play,SlidersHorizontal,FastForward,Timer,MonitorPlay,Bell,Trash2,Mail,Languages,Info,Send,Shield,Settings2,X, type LucideIcon } from 'lucide-react'
 
 const colors=['#c3b5ff','#80e8d2','#ffcf74','#ff92ba','#94c8ff','#ffffff']
 const explain=(e:unknown)=>e instanceof Error?e.message:'Gagal menyimpan perubahan'
@@ -31,14 +34,6 @@ export function ContactAdmin(){
         else location.href='mailto:kagenimeofficial@gmail.com'
     }}><span>Hubungi admin</span>{failed&&<small data-verbatim>kagenimeofficial@gmail.com</small>}</button>
 }
-function Slider({label,min,max,unit,value,save}:{label:string,min:number,max:number,unit:string,value:number,save:(n:number)=>void}){
-    const [n,set]=useState(value)
-    useEffect(()=>set(value),[value])
-    return <label className="kg-slider"><span>{label}</span><b>{n}{unit}</b>
-        <input type="range" min={min} max={max} value={n} onChange={e=>set(Number(e.target.value))}
-            onPointerUp={e=>save(Number(e.currentTarget.value))} onKeyUp={e=>save(Number(e.currentTarget.value))}/>
-    </label>
-}
 export function LogoutButton(){
     const {loggedIn,logout,isLoading}=useAuth()
     const navigate=useNavigate()
@@ -48,100 +43,188 @@ export function LogoutButton(){
         navigate('/',{replace:true})
     }}><LogOut size={19}/>Logout</button>
 }
-export default function KageSettings(){
-    const {prefs:p,update,admin,syncEnabled,loggedIn,error,user,server}=useAuth()
-    const [nickname,name]=useState(p.nickname)
-    const [username,handle]=useState(p.username)
+
+type Extras={language:string,setLanguage:(l:'eng'|'jpy')=>void,downloadedOnly:boolean,setDownloadedOnly:(v:boolean)=>void,
+    incognitoMode:boolean,setIncognitoMode:(v:boolean)=>void,refreshUpdates:()=>void}
+type Sheet='edit'|'banner'|'quality'|'intro'|'language'|'clear'|'more'|'mix'
+type RowProps={icon:LucideIcon,tint:string,title:string,detail?:string,value?:string,checked?:boolean,click?:()=>void}
+function Row({icon:Icon,tint,title,detail,value,checked,click}:RowProps){
+    const toggle=checked!==undefined
+    return <button type="button" className="kp-row" disabled={!click} role={toggle?'switch':undefined}
+        aria-label={title} aria-checked={checked} onClick={click}>
+        <span className="kp-symbol" style={{color:tint,backgroundColor:tint+'18'}}><Icon size={17} strokeWidth={2}/></span>
+        <span className="kp-caption"><span>{title}</span>{detail&&<small>{detail}</small>}</span>
+        {toggle?<i aria-hidden/>:<>{value&&<span className="kp-value">{value}</span>}{click&&<ChevronRight size={15}/>}</>}
+    </button>
+}
+function Group({title,children}:{title:string,children:ReactNode}){
+    return <section><h3>{title}</h3><div className="kp-list">{children}</div></section>
+}
+const headers={edit:'Edit profil',banner:'Banner',quality:'Kualitas default',intro:'Durasi intro default',language:'Bahasa',
+    clear:'Hapus cache gambar?',more:'Pengaturan lainnya',mix:'Kecerahan dan volume'}
+const blue='#75afff',red='#ff7b88',green='#58d7a0',gold='#f3bb63',violet='#b799ff'
+export default function KageSettings({extra}:{extra?:Extras}){
+    const {prefs:p,update,admin,loggedIn,error,user,server,syncEnabled}=useAuth()
+    const location=useLocation()
     const navigate=useNavigate()
+    const [sheet,open]=useState<Sheet|null>(()=>location.state?.editProfile?'edit':null)
+    const [draft,setDraft]=useState(p)
     const [notice,say]=useState('')
-    useEffect(()=>{name(p.nickname);handle(p.username)},[p.nickname,p.username,user.uid])
-    async function change(next:Parameters<typeof update>[0]){
-        say('')
-        try{await update(next);say(loggedIn&&server?'Perubahan tersimpan':'Tersimpan di perangkat ini')}
-        catch(e){say(explain(e))}
-    }
-    function choose(e:React.MouseEvent,banner:boolean){
+    const [busy,setBusy]=useState(false)
+    const [privacy,setPrivacy]=useState(false)
+    const xp=Math.floor(storage.getAnimeWatchTimeTotalSeconds()/60)*10
+    const lang=p.language||localStorage.getItem('kagenime.lang')||(navigator.language.startsWith('id')?'id':'en')
+    function present(next:Sheet){setDraft(p);say('');open(next)}
+    useEffect(()=>{
+        if(location.state?.editProfile){
+            navigate(location.pathname,{replace:true,state:null})
+        }
+    },[location,navigate])
+    useEffect(()=>{
         if(!tauriAndroid())return
-        e.preventDefault()
-        void androidCall<{image?:string}>('pickProfileImage').then(async({image})=>{
-            if(!image)return
-            const compressed=await photo(await (await fetch(image)).blob(),banner)
-            await change(banner?{banner:compressed}:{avatar:compressed})
-        }).catch(err=>say(explain(err)))
+        const check=()=>void androidCall<{privacy?:boolean}>('adInfo').then(r=>setPrivacy(!!r.privacy)).catch(()=>{})
+        check()
+        window.addEventListener('focus',check)
+        return ()=>window.removeEventListener('focus',check)
+    },[])
+    useEffect(()=>{
+        if(!sheet)return
+        function back(e:Event){
+            if(e instanceof KeyboardEvent&&e.key!=='Escape')return
+            e.stopImmediatePropagation()
+            open(null)
+        }
+        window.addEventListener('yorumi-native-back',back,true)
+        window.addEventListener('keydown',back,true)
+        return ()=>{window.removeEventListener('yorumi-native-back',back,true);window.removeEventListener('keydown',back,true)}
+    },[sheet])
+    async function change(next:Partial<Preferences>,close=false){
+        say('');setBusy(true)
+        try{
+            await update(next)
+            if(close)open(null)
+        }catch(e){say(explain(e))}
+        finally{setBusy(false)}
+    }
+    async function choose(file:Blob,banner:boolean){
+        try{
+            const data=await photo(file,banner)
+            if(banner)await change({banner:data},true)
+            else setDraft(prev=>({...prev,avatar:data}))
+        }catch(e){say(explain(e))}
+    }
+    function picker(banner:boolean){
+        return <label className="kp-pick" onClick={async e=>{
+            if(!tauriAndroid())return
+            e.preventDefault()
+            try{
+                const {image}=await androidCall<{image?:string}>('pickProfileImage')
+                if(image)await choose(await (await fetch(image)).blob(),banner)
+            }catch(err){say(explain(err))}
+        }}><Camera size={16}/><span>{banner?'Pilih dari galeri':'Ganti foto profil'}</span>
+            <input type="file" hidden accept="image/jpeg,image/webp,image/png" onChange={e=>{
+                const file=e.target.files?.[0];e.target.value=''
+                if(file)void choose(file,banner)
+            }}/>
+        </label>
     }
     function save(){
-        if(!nickname.trim()||nickname.trim().length>30)return say('Nama panggilan harus berisi 1–30 karakter')
-        if(!/^[a-z0-9_]{3,24}$/.test(username))return say('Gunakan 3–24 huruf kecil, angka atau garis bawah')
-        void change({nickname:nickname.trim(),username})
+        const nickname=draft.nickname.trim()
+        if(!nickname)return say('Nama panggilan harus berisi 1–30 karakter')
+        if(!/^[a-z0-9_]{3,24}$/.test(draft.username))return say('Gunakan 3–24 huruf kecil, angka atau garis bawah')
+        void change({...draft,nickname,bio:draft.bio.trim()},true)
     }
-    function toggle(field:'privateProfile'|'shareLibrary'|'autoNext'|'animeUpdates'|'skip',label:string){
-        return <div className="kg-row"><span>{label}</span><button role="switch" aria-checked={p[field]} aria-label={label}
-            onClick={()=>void change({[field]:!p[field]})}><i/></button></div>
+    function options(choices:string[],value:string,pick:(v:string)=>void){
+        return <div role="group" className="kp-choices">{choices.map(v=><button key={v} disabled={busy} data-verbatim
+            aria-pressed={v===value} onClick={()=>pick(v)}>{v}{v===value&&<Check size={18}/>}</button>)}</div>
     }
-    return <section className="kg-settings">
-        <div className="kg-id kg-cover" style={{background:profileCover(p.banner,p.background)}}>
-            <label onClick={e=>choose(e,false)} className="kg-avatar" style={{borderColor:p.border}} aria-label="Ubah foto profil">
-                <img src={p.avatar} alt="Foto profil"/><span><Camera size={15}/></span>
-                <input type="file" hidden accept="image/jpeg,image/webp,image/png" onChange={async e=>{
-                    const file=e.target.files?.[0];e.target.value=''
-                    if(file)try{await change({avatar:await photo(file)})}catch(err){say(explain(err))}
-                }}/>
-            </label>
-            <div style={{minWidth:0,cursor:"pointer"}} onClick={()=>showProfile(user.uid)} data-verbatim>
-                <strong style={{color:p.color}}>{nickname||p.nickname}<Admin active={admin}/></strong>
-                <div>{username?'@'+username:'Profil lokal'}</div>
-            </div>
+    const status=(error||notice)&&<p role="status" className="kg-note">{error||notice}</p>
+    return <section className="kg-settings kp">
+        <button className="kp-account" onClick={()=>loggedIn?showProfile(user.uid):present('edit')}>
+            <img src={p.avatar} alt="" style={{borderColor:p.border}} referrerPolicy="no-referrer"/>
+            <span data-verbatim><strong style={{color:p.color}}>{p.nickname}<Admin active={admin}/></strong>
+                <small>{p.username?'@'+p.username:'Kagenime'}</small></span><ChevronRight size={19}/>
+        </button>
+        <div className="kp-xp"><div><b>{xp} XP</b><b>Lv {1+Math.floor(xp/100)}</b><small>{xp%100}%</small></div>
+            <progress max="100" value={xp%100}/><small>{100-xp%100} XP <span>ke level berikutnya</span></small>
         </div>
-        <div className="kg-tabs">
-            <button onClick={()=>showProfile(user.uid)}>Lihat profil</button>
-            <label onClick={e=>choose(e,true)}>Banner 16:9<input type="file" hidden accept="image/jpeg,image/webp,image/png" onChange={async e=>{
-                const file=e.target.files?.[0];e.target.value=''
-                if(file)try{await change({banner:await photo(file,true)})}catch(err){say(explain(err))}
-            }}/></label>
-            {p.banner&&<button onClick={()=>void change({banner:''})}>Hapus banner</button>}
-        </div>
-        {(error||notice)&&<p role="status" className="kg-note">{error||notice}</p>}
-        <div className="kg-fields">
-            <label>Nickname<input value={nickname} maxLength={30} onChange={e=>name(e.target.value)}/></label>
-            <label>Username<input autoCapitalize="none" autoCorrect="off" placeholder="nama_kamu" value={username} maxLength={24} onChange={e=>handle(e.target.value.toLowerCase())}/></label>
-        </div>
-        <button className="kg-save" onClick={save}><Check size={16}/>Simpan profil</button>
-        {(['color','border','background'] as const).map(field=><div className="kg-options" key={field}>
-            <span>{{color:'Warna nama',border:'Bingkai foto',background:'Latar profil'}[field]}</span>
-            <div>{(field==='background'?Object.keys(backgrounds):colors).map(v=><button key={v} type="button" aria-label={field+' '+v}
-                aria-pressed={p[field]===v} style={{background:backgrounds[v]||v}} onClick={()=>void change({[field]:v})}>
-                {p[field]===v&&<Check size={14} color={field==='background'?'white':'black'}/>}</button>)}</div></div>)}
-        <h3>Privasi</h3>
-        {toggle('privateProfile','Profil privat')}
-        {server&&!p.privateProfile&&<>{(syncEnabled||p.shareLibrary)&&toggle('shareLibrary','Bagikan favorit dan riwayat tersinkron')}
-            <p className="kg-note">Atur sinkronisasi di Data dan penyimpanan</p></>}
-        <h3>Pemutar</h3>
-        {toggle('autoNext','Putar episode berikutnya otomatis')}
-        <Slider label="Kecerahan video" min={15} max={100} unit="%" value={p.brightness} save={brightness=>void change({brightness})}/>
-        <Slider label="Volume video" min={0} max={100} unit="%" value={p.volume} save={volume=>void change({volume})}/>
-        {toggle('skip','Lewati intro otomatis')}
-        <Slider label="Durasi intro default" min={0} max={300} unit=" s" value={p.intro} save={intro=>void change({intro})}/>
-        <p className="kg-note">Jika waktu intro tidak tersedia, lewati dari awal video · 0 untuk menonaktifkan</p>
-        <div className="kg-row"><Play size={16}/>Kualitas default
-            <select aria-label="Resolusi default" value={p.quality} onChange={e=>void change({quality:e.target.value})}>
-                {['Auto','360p','480p','720p','1080p','1440p','2160p'].map(q=><option key={q}>{q}</option>)}
-            </select>
-        </div>
-        <h3>Notifikasi</h3>
-        {toggle('animeUpdates','Update anime')}
-        <h3>Sosial</h3>
-        <div className="kg-tabs">
-            <button onClick={()=>openSocial({action:'friends'})}>Teman</button>
-            <button onClick={()=>navigate('/menu/chat')}>Global Chat</button>
-            <button onClick={()=>openSocial({action:'ranking'})}>Leaderboard EXP</button>
-            <button onClick={()=>openSocial({action:'clans'})}>Clan</button>
-        </div>
-        <h3>Tentang</h3>
-        <div className="kg-row"><span>Bahasa</span><select aria-label="Bahasa" value={p.language||localStorage.getItem('kagenime.lang')||(navigator.language.startsWith('id')?'id':'en')} onChange={e=>void change({language:e.target.value==='id'?'id':'en'})}>
-            <option value="id">Bahasa Indonesia</option><option value="en">English</option>
-        </select></div>
-        <button className="kg-action" onClick={()=>void androidCall('joinTelegram').catch(()=>window.open('https://t.me/kagenime','_blank','noopener'))}>Join Telegram</button>
-        <ContactAdmin/>
-        <div className="kg-spread"><span>Versi aplikasi</span><b>1.0.0</b></div>
+        {!sheet&&status}
+        <Group title="Profil">
+            <Row icon={Contact} tint={blue} title="Nama profil" value={p.nickname} click={()=>present('edit')}/>
+            <Row icon={Image} tint={violet} title="Banner" value={p.banner?'16:9':'Belum diatur'} click={()=>present('banner')}/>
+            <Row icon={EyeOff} tint={green} title="Profil privat" detail="Sembunyikan statistik dan koleksi" checked={p.privateProfile}
+                click={()=>void change({privateProfile:!p.privateProfile,...(!p.privateProfile?{shareLibrary:false}:{})})}/>
+            {server&&!p.privateProfile&&(syncEnabled||p.shareLibrary)&&<Row icon={Shield} tint={green} title="Bagikan favorit dan riwayat tersinkron"
+                checked={p.shareLibrary} click={()=>void change({shareLibrary:!p.shareLibrary})}/>}
+        </Group>
+        <Group title="Pemutaran">
+            <Row icon={Play} tint={green} title="Putar episode berikutnya otomatis" checked={p.autoNext} click={()=>void change({autoNext:!p.autoNext})}/>
+            <Row icon={SlidersHorizontal} tint={gold} title="Kontrol kecerahan dan volume" detail="Tampilkan penggeser di pemutar" checked={p.controls} click={()=>void change({controls:!p.controls})}/>
+            {p.controls&&<Row icon={Settings2} tint={gold} title="Kecerahan dan volume" value={p.brightness+'% · '+p.volume+'%'} click={()=>present('mix')}/>}
+            <Row icon={FastForward} tint={red} title="Lewati intro otomatis" checked={p.skip} click={()=>void change({skip:!p.skip})}/>
+            <Row icon={Timer} tint={red} title="Durasi intro default" value={p.intro+' s'} click={()=>present('intro')}/>
+            <Row icon={MonitorPlay} tint={blue} title="Kualitas default" value={p.quality} click={()=>present('quality')}/>
+        </Group>
+        <Group title="Notifikasi">
+            <Row icon={Bell} tint="#ff76be" title="Update anime" checked={p.animeUpdates} click={()=>void change({animeUpdates:!p.animeUpdates})}/>
+        </Group>
+        <Group title="Penyimpanan">
+            <Row icon={Trash2} tint="#c0cad8" title="Cache gambar" detail="Kosongkan ruang penyimpanan" click={()=>present('clear')}/>
+            {extra&&<Row icon={Settings2} tint={violet} title="Pengaturan lainnya" click={()=>present('more')}/>}
+        </Group>
+        <Group title="Tentang">
+            <Row icon={Languages} tint={blue} title="Bahasa" value={lang==='id'?'Bahasa Indonesia':'English'} click={()=>present('language')}/>
+            <Row icon={Send} tint={blue} title="Join Telegram" click={()=>void androidCall('joinTelegram').catch(()=>window.open('https://t.me/kagenime','_blank','noopener'))}/>
+            <Row icon={Mail} tint={green} title="Hubungi admin" detail="kagenimeofficial@gmail.com" click={()=>void androidCall('contactAdmin').catch(()=>location.href='mailto:kagenimeofficial@gmail.com')}/>
+            {privacy&&<Row icon={Shield} tint={green} title="Privasi iklan" click={()=>void androidCall('adPrivacy').catch(e=>say(explain(e)))}/>}
+            <Row icon={Info} tint="#bac5db" title="Versi aplikasi" value="1.0.0"/>
+        </Group>
+        {sheet&&createPortal(<div className={'kp-overlay '+(sheet==='edit'?'kp-editor':'')} onClick={e=>{if(e.target===e.currentTarget)open(null)}}>
+            <section role="dialog" aria-modal="true" aria-label={headers[sheet]} className="kp-sheet" key={sheet}>
+                <header><button aria-label="Kembali" onClick={()=>open(null)}>{sheet==='edit'?<ArrowLeft size={22}/>:<X size={21}/>}</button>
+                    <h2>{headers[sheet]}</h2></header>
+                {sheet==='quality'&&options(['Auto','360p','480p','720p','1080p'],p.quality,quality=>void change({quality},true))}
+                {sheet==='language'&&options(['Bahasa Indonesia','English'],lang==='id'?'Bahasa Indonesia':'English',v=>void change({language:v==='English'?'en':'id'},true))}
+                {sheet==='edit'&&<>
+                    <div className="kp-portrait"><img alt="" style={{borderColor:draft.border}} src={draft.avatar}/>{picker(false)}</div>
+                    <div className="kp-inputs">
+                        <label>Nama<input value={draft.nickname} maxLength={30} onChange={e=>setDraft({...draft,nickname:e.target.value})}/></label>
+                        <label>Username<input value={draft.username} maxLength={24} autoCapitalize="none" autoCorrect="off"
+                            onChange={e=>setDraft({...draft,username:e.target.value.toLowerCase()})}/></label>
+                        <label>Bio<textarea placeholder="Ceritakan tentang dirimu" value={draft.bio} maxLength={180} rows={3} onChange={e=>setDraft({...draft,bio:e.target.value})}/></label>
+                    </div>
+                    {(['color','border','background'] as const).map(field=><div className="kg-options" key={field}>
+                        <span>{{color:'Warna nama',border:'Bingkai foto',background:'Latar profil'}[field]}</span>
+                        <div>{(field==='background'?Object.keys(backgrounds):colors).map(v=><button key={v} aria-label={field+' '+v}
+                            aria-pressed={draft[field]===v} style={{background:backgrounds[v]||v}} onClick={()=>setDraft({...draft,[field]:v})}>
+                            {draft[field]===v&&<Check size={14} color={field==='background'?'white':'black'}/>}</button>)}</div></div>)}
+                    <button className="kg-save" disabled={busy} onClick={save}>Simpan perubahan</button>
+                </>}
+                {sheet==='banner'&&<>
+                    <div className="kg-cover" style={{background:profileCover(p.banner,p.background)}}><img src={p.avatar} alt="" style={{borderColor:p.border}}/><b data-verbatim>{p.nickname}</b></div>
+                    <small>16:9 · JPG, PNG, WebP · 8 MB</small>{picker(true)}
+                    {p.banner&&<button onClick={()=>void change({banner:''},true)}>Hapus banner</button>}
+                </>}
+                {(sheet==='intro'||sheet==='mix')&&<>
+                    {(sheet==='intro'?['intro'] as const:['brightness','volume'] as const).map(k=><label className="kg-slider" key={k}>
+                        <span>{{intro:'Durasi intro default',brightness:'Kecerahan video',volume:'Volume video'}[k]}</span><b>{draft[k]}{k==='intro'?' s':'%'}</b>
+                        <input type="range" min={k==='brightness'?15:0} max={k==='intro'?300:100} value={draft[k]} onChange={e=>setDraft({...draft,[k]:Number(e.target.value)})}/>
+                    </label>)}
+                    {sheet==='intro'&&<small>Jika waktu intro tidak tersedia, lewati dari awal video · 0 untuk menonaktifkan</small>}
+                    <button className="kg-save" disabled={busy} onClick={()=>void change({intro:draft.intro,brightness:draft.brightness,volume:draft.volume},true)}>Simpan</button>
+                </>}
+                {sheet==='clear'&&<>
+                    <p>Unduhan, favorit, dan riwayat tetap tersimpan</p>
+                    <button className="kg-save" onClick={async()=>{await clearOfflineImageCache();open(null);say('Cache gambar dibersihkan')}}>Hapus cache</button>
+                </>}
+                {sheet==='more'&&extra&&<>
+                    <span>Bahasa judul</span>{options(['English','Romaji'],extra.language==='eng'?'English':'Romaji',v=>extra.setLanguage(v==='English'?'eng':'jpy'))}
+                    <Row icon={EyeOff} tint={gold} title="Mode samaran" checked={extra.incognitoMode} click={()=>extra.setIncognitoMode(!extra.incognitoMode)}/>
+                    <Row icon={Play} tint={blue} title="Hanya unduhan" checked={extra.downloadedOnly} click={()=>extra.setDownloadedOnly(!extra.downloadedOnly)}/>
+                    <Row icon={Bell} tint={red} title="Periksa episode baru" click={()=>{extra.refreshUpdates();open(null)}}/>
+                </>}
+                {status}
+            </section>
+        </div>,document.body)}
     </section>
 }

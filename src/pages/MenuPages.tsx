@@ -49,10 +49,8 @@ import {
 import { deleteOfflineHistoryKey, persistOfflineHistoryKey } from '../services/offlineHistoryStore';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { cloudSyncService } from '../services/cloudSyncService';
-import { tmdbService } from '../services/tmdbService';
 import { useAuth } from '../context/AuthContext';
 import { isNativeMobile } from '../platform/runtime';
-import GlobalChatDrawer from '../components/shared/GlobalChatDrawer';
 import { TelegramIcon } from '../components/shared/DiscordInviteModal';
 
 const APP_VERSION = '1.0.0';
@@ -1224,206 +1222,16 @@ export function DataStoragePage() {
     );
 }
 
-/* ============================================================================
- * 5. Global Chat Dedicated Page
- * ========================================================================== */
-export function GlobalChatPage() {
-    const navigate = useNavigate();
-    return <GlobalChatDrawer isOpen asPage onClose={() => navigate(-1)} />;
-}
-
-/* ============================================================================
- * 6. Settings Page
- * ========================================================================== */
 export function SettingsPage() {
     const { language, setLanguage } = useTitleLanguage();
     const { downloadedOnly, setDownloadedOnly, incognitoMode, setIncognitoMode } = useAppPrefs();
     const { refresh: refreshUpdates } = useWatchlistNotifications();
-    const [notice, setNotice] = useState<string | null>(null);
-    const [tmdbTokenInput, setTmdbTokenInput] = useState(() => tmdbService.getToken());
-    const [hasTmdbToken, setHasTmdbToken] = useState(() => tmdbService.hasToken());
-    const [tmdbSaving, setTmdbSaving] = useState(false);
-    const [tmdbError, setTmdbError] = useState<string | null>(null);
-
-    const handleSaveTmdbToken = async () => {
-        const trimmed = tmdbTokenInput.trim();
-        if (!trimmed) {
-            setTmdbError('Paste your TMDB API Read Access Token first.');
-            return;
-        }
-        setTmdbSaving(true);
-        setTmdbError(null);
-        const result = await tmdbService.validateToken(trimmed);
-        setTmdbSaving(false);
-        if (!result.ok) {
-            setTmdbError(
-                result.reason === 'invalid_token'
-                    ? 'Invalid TMDB Read Access Token (use the v4 Read Access Token, not the v3 API key).'
-                    : result.reason === 'timeout' || result.reason === 'unreachable'
-                        ? 'Could not reach TMDB right now. Check your connection and try again.'
-                        : 'TMDB rejected this token. Please check it and try again.'
-            );
-            return;
-        }
-        tmdbService.saveToken(trimmed);
-        try {
-            localStorage.removeItem('yorumi_logo_cache_v6');
-        } catch {
-            // Best effort
-        }
-        setHasTmdbToken(true);
-        setNotice('TMDB connected — 4K backdrops, crisp title logos & episode thumbnails enabled.');
-        window.setTimeout(() => setNotice(null), 4000);
-    };
-
-    const handleClearTmdbToken = () => {
-        tmdbService.clearToken();
-        try {
-            localStorage.removeItem('yorumi_logo_cache_v6');
-        } catch {
-            // Best effort
-        }
-        setTmdbTokenInput('');
-        setHasTmdbToken(false);
-        setTmdbError(null);
-        setNotice('Removed custom TMDB token — using default artwork sources.');
-        window.setTimeout(() => setNotice(null), 3500);
-    };
-
-    return (
-        <MenuPageShell title="Pengaturan Kagenime">
-            <div className="space-y-4 p-4">
-                <KageSettings />
-                {notice && (
-                    <div className="rounded-xl bg-yorumi-accent/15 px-3.5 py-2.5 text-xs font-semibold text-yorumi-accent">
-                        {notice}
-                    </div>
-                )}
-
-                <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4">
-                    <p className="text-sm font-semibold text-white">Title language</p>
-                    <p className="mt-0.5 text-xs text-zinc-400">
-                        Choose how anime and manga titles are displayed
-                    </p>
-                    <div className="mt-3 grid grid-cols-2 gap-2">
-                        <button
-                            type="button"
-                            onClick={() => setLanguage('eng')}
-                            className={`rounded-xl py-2.5 text-xs font-semibold transition-colors ${
-                                language === 'eng' ? 'bg-yorumi-accent text-black' : 'bg-white/5 text-zinc-300'
-                            }`}
-                        >
-                            English
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setLanguage('jpy')}
-                            className={`rounded-xl py-2.5 text-xs font-semibold transition-colors ${
-                                language === 'jpy' ? 'bg-yorumi-accent text-black' : 'bg-white/5 text-zinc-300'
-                            }`}
-                        >
-                            Romaji (JPY)
-                        </button>
-                    </div>
-                </div>
-
-                <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141414]">
-                    <button
-                        type="button"
-                        onClick={() => setDownloadedOnly(!downloadedOnly)}
-                        className="flex w-full items-center justify-between px-4 py-3.5 text-left"
-                    >
-                        <div>
-                            <p className="text-sm font-semibold text-white">Downloaded only</p>
-                            <p className="text-xs text-zinc-400">Filters all entries in your library</p>
-                        </div>
-                        <SwitchPill checked={downloadedOnly} />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setIncognitoMode(!incognitoMode)}
-                        className="flex w-full items-center justify-between px-4 py-3.5 text-left"
-                    >
-                        <div>
-                            <p className="text-sm font-semibold text-white">Incognito mode</p>
-                            <p className="text-xs text-zinc-400">Pauses watch, read & search history</p>
-                        </div>
-                        <SwitchPill checked={incognitoMode} />
-                    </button>
-                </div>
-
-                <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4">
-                    <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-semibold text-white">TMDB API Key (Optional)</p>
-                        <span
-                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                                hasTmdbToken
-                                    ? 'bg-emerald-500/15 text-emerald-400'
-                                    : 'bg-white/[0.06] text-zinc-400'
-                            }`}
-                        >
-                            {hasTmdbToken ? 'Connected' : tmdbService.hasProxy() ? 'Using proxy' : 'Default'}
-                        </span>
-                    </div>
-                    <p className="mt-1 text-xs text-zinc-400">
-                        Override default artwork with your own free TMDB Read Access Token for 4K backdrops, title logos, and episode stills.
-                    </p>
-                    <input
-                        type="password"
-                        value={tmdbTokenInput}
-                        onChange={(e) => {
-                            setTmdbTokenInput(e.target.value);
-                            if (tmdbError) setTmdbError(null);
-                        }}
-                        placeholder="Paste TMDB Read Access Token (eyJ...)"
-                        className="mt-3 w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-yorumi-accent"
-                    />
-                    {tmdbError && (
-                        <p className="mt-2 text-xs font-medium text-rose-400">{tmdbError}</p>
-                    )}
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <button
-                            type="button"
-                            disabled={tmdbSaving}
-                            onClick={() => void handleSaveTmdbToken()}
-                            className="rounded-xl bg-yorumi-accent px-4 py-2 text-xs font-semibold text-black transition-opacity disabled:opacity-50 cursor-pointer"
-                        >
-                            {tmdbSaving ? 'Verifying…' : 'Save & Verify'}
-                        </button>
-                        {hasTmdbToken && (
-                            <button
-                                type="button"
-                                onClick={handleClearTmdbToken}
-                                className="rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/15 cursor-pointer"
-                            >
-                                Remove
-                            </button>
-                        )}
-                    </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4">
-                    <p className="text-sm font-semibold text-white">Episode update notifications</p>
-                    <p className="mt-0.5 text-xs text-zinc-400">
-                        New episodes from your watchlist are sent as Android push notifications.
-                    </p>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            refreshUpdates();
-                            setNotice('Checking watchlist for new episodes…');
-                            window.setTimeout(() => setNotice(null), 3000);
-                        }}
-                        className="mt-3 flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold text-white active:bg-white/15"
-                    >
-                        <RefreshCw className="h-3.5 w-3.5" />
-                        Check for new episodes now
-                    </button>
-                </div>
-                <LogoutButton/>
-            </div>
-        </MenuPageShell>
-    );
+    return <MenuPageShell title="Pengaturan">
+        <div className="kg-menu">
+            <KageSettings extra={{ language, setLanguage, downloadedOnly, setDownloadedOnly, incognitoMode, setIncognitoMode, refreshUpdates }}/>
+            <LogoutButton/>
+        </div>
+    </MenuPageShell>
 }
 
 /* ============================================================================
@@ -1445,10 +1253,6 @@ const ABOUT_FEATURES = [
     {
         title: 'Offline Downloads',
         detail: 'Download anime episodes, manga chapters, and light novel chapters to enjoy without Wi-Fi.',
-    },
-    {
-        title: 'Global Chat & Cloud Sync',
-        detail: 'Sinkronkan progres, kategori, dan favorit antarperangkat Android',
     },
 ];
 
@@ -1567,6 +1371,7 @@ export function AboutPage() {
                         <ExternalLink className="h-4 w-4 shrink-0 text-zinc-500" />
                     </a>
 
+                    <img src="/telegram.webp" className="w-full aspect-video object-cover" alt="Kagenime Telegram"/>
                     <a
                         href="https://t.me/kagenime"
                         onClick={e=>{if(tauriAndroid()){e.preventDefault();void androidCall('joinTelegram').catch(()=>window.open('https://t.me/kagenime','_blank','noopener'))}}}
@@ -1621,22 +1426,6 @@ function StatBox({ label, value }: { label: string; value: string }) {
             <p className="text-xs font-medium text-zinc-400">{label}</p>
             <p className="mt-1 text-xl font-bold text-white">{value}</p>
         </div>
-    );
-}
-
-function SwitchPill({ checked }: { checked: boolean }) {
-    return (
-        <span
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
-                checked ? 'border-yorumi-accent bg-yorumi-accent' : 'border-white/25 bg-[#262626]'
-            }`}
-        >
-            <span
-                className={`inline-block h-4 w-4 rounded-full transition-transform ${
-                    checked ? 'translate-x-5 bg-black' : 'translate-x-1 bg-zinc-400'
-                }`}
-            />
-        </span>
     );
 }
 
