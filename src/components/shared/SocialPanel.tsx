@@ -25,30 +25,29 @@ function MemberProfile({target,close}:{target:string,close:()=>void}){
     const {user,social,prefs,admin}=useAuth()
     const navigate=useNavigate()
     const self=target===user.uid
-    const [profile,setProfile]=useState<Profile>()
+    const [remote,setRemote]=useState<Profile>()
     const [notice,say]=useState('')
     const [tab,select]=useState<'favorites'|'history'>('favorites')
-    async function load(){
-        if(self){
-            const minutes=Math.floor(storage.getAnimeWatchTimeTotalSeconds()/60)
-            setProfile({...prefs,uid:user.uid,admin,hidden:false,created:user.metadata.creationTime||new Date().toISOString(),
-                minutes,xp:minutes*10,level:1+Math.floor(minutes/10)})
-            return
-        }
-        say('')
-        try{setProfile(await social<Profile>({action:'profile',target}))}
-        catch(e){say((e as Error).message)}
-
-    }
-    useEffect(()=>{void load()},[target])
-    if(!profile)return <p>{notice||'Memuat profil…'}</p>
-    const p=profile
+    useEffect(()=>{
+        if(self)return
+        let active=true
+        void social<Profile>({action:'profile',target}).then(profile=>{
+            if(active)setRemote(profile)
+        }).catch(e=>{if(active)say(e.message)})
+        return ()=>{active=false}
+    },[self,social,target])
+    const localMinutes=Math.floor(storage.getAnimeWatchTimeTotalSeconds()/60)
+    const p:Profile|undefined=self?{
+        ...prefs,uid:user.uid,admin,hidden:false,created:user.metadata.creationTime||new Date().toISOString(),
+        minutes:localMinutes,xp:localMinutes*10,level:1+Math.floor(localMinutes/10)
+    }:remote
+    if(!p)return <p>{notice||'Memuat profil…'}</p>
     const d=new Date(p.created),t=new Date()
     const months=Math.max(0,(t.getFullYear()-d.getFullYear())*12+t.getMonth()-d.getMonth()-Number(t.getDate()<d.getDate()))
     const favorites=self?readTitles(['favorite_anime','favorite_manga','favorite_ln']):p.favorites
     const history=self?readTitles(['continue_watching','continue_reading','ln_continue_reading_v1']):p.history
     const list=tab==='favorites'?favorites:history
-    const minutes=self?Math.max(p.minutes,Math.floor(storage.getAnimeWatchTimeTotalSeconds()/60)):p.minutes
+    const minutes=p.minutes
     return <>
         <div className="kg-cover" style={{background:profileCover(p.banner,p.background)}}>
             <img src={p.avatar} referrerPolicy="no-referrer" style={{borderColor:p.border}} alt=""/>

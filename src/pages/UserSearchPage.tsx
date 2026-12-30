@@ -88,7 +88,7 @@ export default function UserSearchPage() {
                         Find <span className="text-kagenime-accent">Users</span>
                     </h1>
                     <p className="text-gray-400 text-lg md:text-xl font-medium mb-10">
-                        Search for friends and explore their anime & manga profiles
+                        Find profiles by name or username
                     </p>
 
                     {/* Search Bar */}

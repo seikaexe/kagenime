@@ -1,12 +1,14 @@
 ---
 type: decision
-status: accepted
+status: superseded
 date: 2026-12-29
 owners: []
-source_paths: [src/services/deviceChat.ts, community/social.mjs]
+source_paths: [community/social.mjs, community/test.mjs]
 ---
 
 # Device chat
+
+Retired on 2026-12-30. Kagenime removes peer discovery, chats, episode threads, friends, rankings and clans. The Android profile and viewing statistics remain. Existing databases are left intact. The original decision below is retained for historical context
 
 ## Context
 
@@ -26,4 +28,4 @@ Users must be online concurrently. Direct peers can discover each other's IP add
 
 ## Validation
 
-Run the HTTP suite and the Chromium pair test in tests/kagenime-chat.cjs. Check that admin impersonation fails, discovery receives no chat text, the local history survives reload and a different user cannot read it through the chat UI
+Run community/test.mjs to confirm that retired actions return 404 and profile access remains restricted

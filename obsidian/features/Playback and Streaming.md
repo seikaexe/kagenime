@@ -1,7 +1,7 @@
 ---
 type: feature-map
 status: maintained
-last_verified: 2026-10-16
+last_verified: 2026-12-30
 source_paths:
   - src/features/player/context/PersistentPlayerContext.tsx
   - src/features/player/hooks/usePlayer.ts
@@ -12,6 +12,12 @@ source_paths:
 ---
 
 # Playback and Streaming
+
+## Kagenime for Android
+
+EpisodeGate surrounds playback once per series, season and episode. Switching sources or quality preserves that boundary. Rewarded viewing is optional, with a one-use pass for the next offer when the SDK confirms completion. A single rewarded placement can contain an AdMob video pod. On failure or missing consent, go straight to playback. Exercise both paths in tests/kagenime-reader.mjs
+
+The preferred quality sheet in KageSettings ranges from Auto to 1080p. The brightness and volume preference controls the sliders on mobile. Loading uses the same sleeping.gif as the two readers
 
 ## Frontend
 

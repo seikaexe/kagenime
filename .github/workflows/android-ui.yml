@@ -32,7 +32,8 @@ jobs:
       - run: node tests/android-welcome.mjs
         env:
           KAGENIME_PREVIEW: '1'
-      - run: npx eslint src/components/shared/Welcome.tsx
+      - name: Lint Android settings, login, reader and episode offer
+        run: npx eslint src/components/shared/{Welcome,KageLoader,KageSettings,ReaderTranslate,SocialPanel}.tsx src/features/player/components/EpisodeGate.tsx
       - uses: actions/upload-artifact@v6
         if: always()
         with:

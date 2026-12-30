@@ -1,7 +1,7 @@
 ---
 type: feature-map
 status: maintained
-last_verified: 2026-11-12
+last_verified: 2026-12-30
 source_paths:
   - src/services/lnService.ts
   - src/platform/sources/novelbin.ts
@@ -12,6 +12,10 @@ source_paths:
 ---
 
 # Light Novels
+
+## Android translation
+
+LNReaderPage exposes the current chapter via data-novel-chapter. ReaderTranslate batches visible text paragraphs, supports language identification and passes them to ReaderTranslation.kt. Android downloads translation models on demand. Back closes the result and cancels pending work. Treat original chapter content and reading progress as authoritative
 
 ## Architecture
 

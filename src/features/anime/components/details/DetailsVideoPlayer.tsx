@@ -5,7 +5,7 @@ import { usePersistentPlayer } from '../../../player/context/PersistentPlayerCon
 import { usePlayer } from '../../../player/hooks/usePlayer';
 import type { Anime, Episode } from '../../../../types/anime';
 import { isMobileShell } from '../../../../platform/runtime';
-import { ArrowLeft, ListVideo, X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { animeService } from '../../../../services/animeService';
 
 interface DetailsVideoPlayerProps {

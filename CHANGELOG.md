@@ -6,13 +6,17 @@
 
 - Swipe up twice to open Android's Google account picker from the third screen, with no address fields or manual setup in the app
 - Keep a device profile under Android Keystore when there is no community service. Use the red Logout button at the bottom of Settings to switch accounts
-- Add private profiles, gallery banners, social and player preferences, activity EXP, clans, friends and episode discussions
-- Replace the stored chat feed with direct WebRTC delivery and per-account IndexedDB history
+- Prefill the handle from verified Google identity and animate the K logo after sign-in
+- Add a profile editor, 16:9 gallery banners, a 1080p quality sheet and playback controls
+- Show sleeping.gif for anime, manga and light novels and the supplied 16:9 image for Telegram
+- Translate visible manga pages via OCR and novel chapters via local ML Kit models into Indonesian
+- Offer optional AdMob rewarded playback with consent and a one-episode pass. The debug package uses Google test ads
+- Remove the TMDB key prompts, Global Chat, leaderboard, friends, clans and episode comments. Keep private profiles and viewing activity
 
 - Start a separate application ID and signing lineage with version code 1
-- Use the supplied K logo, a chibi portrait with a separate animated progress indicator and Telegram invitations
-- Apply a rendered-text policy for app-owned sentence endings and preserve technical values and chat messages
-- Add Google identity, native encrypted sessions, a SQLite community server, live chat and opt-in private library sync
+- Use Kagenime naming in the Android channel, Rust crates, exports and UI. Keep persistent media paths and library keys compatible
+- Apply a rendered-text policy for app-owned sentence endings and preserve technical values
+- Add Google identity, native encrypted sessions, a SQLite account service and opt-in private library sync
 - Apply profile colors, photos, borders, backgrounds, default quality and automatic intro skipping
 - Build debug APK, release APK and release AAB, then sign release files outside CI
 - Validate 16 KiB native library alignment, offline media paths and Android 15 installation via CI

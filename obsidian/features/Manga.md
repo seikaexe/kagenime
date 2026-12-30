@@ -1,7 +1,7 @@
 ---
 type: feature-map
 status: maintained
-last_verified: 2026-11-12
+last_verified: 2026-12-30
 source_paths:
   - src/services/mangaService.ts
   - src/platform/sources/mangakatana.ts
@@ -12,6 +12,10 @@ source_paths:
 ---
 
 # Manga
+
+## Android translation
+
+The header opens ReaderTranslate for the most visible image marked data-manga-page. Canvas exports bounded JPEG strips and retries through the local media transport when canvas reads are blocked. The user selects the script for ML Kit text recognition. Results appear in a dismissible Indonesian text panel. The original chapter remains mounted. The page and details loading indicator uses sleeping.gif
 
 ## Architecture
 

@@ -238,7 +238,7 @@ export interface VideoPlayerProps {
 
 export default function VideoPlayer(props: VideoPlayerProps) {
     if(!tauriAndroid()||!props.animeId)return <Playback {...props}/>
-    const episode=props.episodeNumber??props.episodeSession??1
+    const episode=Number.isFinite(props.episodeNumber)?props.episodeNumber:(props.episodeSession??1)
     return <EpisodeGate key={[props.animeId,props.seasonNumber,episode].join('/')}>
         <Playback {...props}/>
     </EpisodeGate>
@@ -323,7 +323,7 @@ function Playback(props: VideoPlayerProps) {
         return [...suppliedSkips,{start:0,end:intro,type:'op',episode:props.episodeNumber||1,skipType:'intro'}]
     },[intro,suppliedSkips,skipTimestampsLoading,props.episodeNumber])
     const wanted = useRef(preferredQuality)
-    wanted.current=preferredQuality
+    useEffect(()=>{wanted.current=preferredQuality},[preferredQuality])
     const handleHlsQualitySelect = useCallback((quality: string) => {
         if (!hlsRef.current) return false;
         const hls = hlsRef.current;
@@ -339,7 +339,7 @@ function Playback(props: VideoPlayerProps) {
 
         let bestIndex = -1;
         let minDiff = Infinity;
-        hls.levels.forEach((lvl: any, idx: number) => {
+        hls.levels.forEach((lvl, idx) => {
             const h = lvl.height || 0;
             if(h>1080)return;
             const diff = Math.abs(h - Math.min(targetHeight,1080));

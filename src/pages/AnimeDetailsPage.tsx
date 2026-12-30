@@ -1521,39 +1521,8 @@ function AnimeDetailsPageContent({
         };
     }, [offlineSavedMeta, rawActiveSelectedAnime]);
 
-    const currentWatchingAnime = activeSeasonAnime || activeSelectedAnime || selectedAnime;
     const currentActiveEpParam = searchParams.get('ep');
     const currentSeekParam = Number(searchParams.get('t') || 0);
-    const currentWatchSeasonNumber = currentWatchingAnime
-        ? (getExplicitSeasonNumber(currentWatchingAnime)
-            || activeDisplayChip?.tmdbSeasonNumber
-            || activeMappingSegments.find((segment) => segment.tmdbSeason > 0)?.tmdbSeason
-            || undefined)
-        : undefined;
-
-    useEffect(() => {
-        const win = window as Window & {
-            __kagenimeNowWatching?: {
-                title: string;
-                seasonNumber?: number;
-                episodeNumber: string;
-                routeBase: string;
-            } | null;
-        };
-        if (currentActiveEpParam && currentWatchingAnime && currentWatchingAnime.status !== 'NOT_YET_RELEASED') {
-            win.__kagenimeNowWatching = {
-                title: currentWatchingAnime.title_english || currentWatchingAnime.title || 'Anime',
-                seasonNumber: currentWatchSeasonNumber,
-                episodeNumber: currentActiveEpParam,
-                routeBase: `${location.pathname}?ep=${encodeURIComponent(currentActiveEpParam)}`,
-            };
-        } else {
-            win.__kagenimeNowWatching = null;
-        }
-        return () => {
-            win.__kagenimeNowWatching = null;
-        };
-    }, [currentActiveEpParam, currentWatchSeasonNumber, currentWatchingAnime, location.pathname]);
 
     useEffect(() => {
         if (!currentActiveEpParam || !Number.isFinite(currentSeekParam) || currentSeekParam <= 0) return;

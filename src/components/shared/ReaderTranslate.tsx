@@ -28,7 +28,8 @@ async function raster(page:HTMLImageElement,signal:AbortSignal){
     if(!ctx)throw Error('Gambar tidak dapat dibuka')
     const ratio=Math.min(1,1550/page.naturalWidth)
     const height=Math.round(page.naturalHeight*ratio)
-    canvas.width=Math.max(1,Math.round(page.naturalWidth*ratio))
+    const width=Math.max(1,Math.round(page.naturalWidth*ratio))
+    canvas.width=width
     async function* tiles(){
         let source:HTMLImageElement|ImageBitmap=page
         try{
@@ -50,13 +51,13 @@ async function raster(page:HTMLImageElement,signal:AbortSignal){
                     const response=await fetch(local,{signal})
                     if(!response.ok)throw Error('Gambar tidak dapat dibuka')
                     source=await createImageBitmap(await response.blob())
-                    canvas.width=canvas.width
+                    canvas.width=width
                     data=draw()
                 }
                 yield data
             }
         }finally{
-            if(source instanceof ImageBitmap)source.close()
+            if(typeof ImageBitmap!=='undefined' && source instanceof ImageBitmap)source.close()
             canvas.width=canvas.height=0
         }
     }
@@ -145,7 +146,7 @@ export default function ReaderTranslate({manga=false}:{manga?:boolean}){
         setOpen(true);write([]);setBusy(false);note('')
     }
     return <>
-        <button type="button" className="kt-trigger" aria-label="Terjemahkan ke bahasa Indonesia" onClick={start}>
+        <button type="button" className="kt-trigger" aria-label={en?'Translate to Indonesian':'Terjemahkan ke bahasa Indonesia'} onClick={start}>
             <Languages size={18}/><span>Terjemahkan</span>
         </button>
         {open&&createPortal(<div className="kp-overlay" onClick={e=>{e.stopPropagation();if(e.target===e.currentTarget)setOpen(false)}}>

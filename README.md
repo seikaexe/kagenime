@@ -6,7 +6,7 @@
 
 Aplikasi Android untuk menonton anime, membaca manga dan novel, serta mengelola koleksi offline
 
-- [Instalasi, Google OAuth, chat dan pengaturan](KAGENIME.md)
+- [Instalasi, Google OAuth, terjemahan, AdMob dan pengaturan](KAGENIME.md)
 - [Build dan signing Android](MOBILE_RELEASE.md)
 - [Join Telegram](https://t.me/kagenime)
 - [Proyek GitHub](https://github.com/seikaexe/kagenime)
@@ -25,7 +25,7 @@ Dikembangkan dari Yorumi oleh davenarchives. Lisensi dan atribusi asli dipertaha
 
 <br />
 
-![Yorumi Desktop Spotlight](./website/public/previews/desktop/anime-spotlight.jpg)
+![Desktop Spotlight](./website/public/previews/desktop/anime-spotlight.jpg)
 
 ## ✨ Features
 
@@ -34,12 +34,11 @@ Dikembangkan dari Yorumi oleh davenarchives. Lisensi dan atribusi asli dipertaha
 - **📚 Manga & Manhwa Reader**: Browse trending & Top 100 manga/manhwa with full chapter search, vertical strip or paged reading modes, zoom controls, and fast preloading.
 - **📖 Light & Web Novel Reader**: Read Japanese light novels alongside Korean and Chinese web novels with customizable typography, font sizing, spacing, and dark themes.
 - **📥 Offline Downloads**: Download anime episodes, manga chapters, and light novel chapters directly to your computer or Android phone to enjoy without Wi-Fi.
-- **Google and Global Chat** — Sign in on Android to use chat and optional private library sync on your Kagenime server
+- **Android** — Google sign-in with a device profile, Indonesian translation for manga and novels, a custom quality picker up to 1080p and optional rewarded video before playback
 - **📊 Personal Library & Stats**: Track your activity heatmap, daily streaks, accurate watch hours, top genres, and custom lists — plus public profiles and Global Chat.
 - **💻 True Cross-Platform**:
   - **Desktop**: Native **Tauri v2** app for Windows (`.exe`), macOS (`.dmg`), and Linux (`.AppImage`).
   - **Mobile**: Native **Tauri** Android app (`.apk`) with immersive landscape playback and native HTTP/download support.
-  - **Terminal**: Standalone **[Yorumi CLI](./yorumi-cli)** (`yorumi-cli`) for watching anime directly from your terminal with zero backend setup.
 
 ## 📸 Screenshots
 
@@ -210,10 +209,6 @@ npm run android:build:release
 npm run build --prefix website
 ```
 
-### 4. Standalone Terminal CLI (`yorumi-cli`)
-
-Want to watch anime straight from your terminal without running any backend? Check out [yorumi-cli](./yorumi-cli) or the [CLI docs](https://yorumi-cli.vercel.app/docs.html).
-
 ## 📁 Project Structure
 
 ```text
@@ -229,7 +224,6 @@ kagenime/
 ├── src-tauri/            # Tauri v2 desktop wrapper (Rust)
 ├── android/              # Shared native Android sources
 ├── website/              # Landing page & documentation site
-├── yorumi-cli/           # Standalone anime streaming CLI
 └── package.json          # Workspace scripts & dependencies
 ```
 

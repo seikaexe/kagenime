@@ -13,6 +13,14 @@ rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-andro
 
 Jika ingin memasang alamat layanan secara bawaan, ekspor VITE_KAGENIME_API dengan origin HTTPS sebelum menjalankan build. Lihat [panduan pengguna dan layanan](KAGENIME.md)
 
+## Paket uji dan unduhan GitHub
+
+Buka Actions → Kagenime Android → run yang berhasil → Artifacts. Ambil Kagenime-debug-apk lalu ekstrak APK. Paket com.kagenime.app.debug terpisah dari com.kagenime.app. Lihat SHA-1 di langkah Verify application and ABI metadata dan daftarkan pasangan paket serta sertifikat sebagai klien OAuth Android. Jika sertifikat berubah, simpan cadangan sebelum berpindah APK uji
+
+Kagenime-release-apk dan Kagenime-release-aab berisi paket unsigned. CI menguji pemasangannya dengan kunci sementara dan tidak menerbitkan kunci. Tanpa kunci asli, jangan memakai kunci pengganti untuk memperbarui APK yang didistribusikan langsung. Untuk aplikasi yang dikelola Play App Signing, periksa sertifikat penandatangan aplikasi dan prosedur pemulihan kunci upload melalui Play Console
+
+Buka Actions → Kagenime source ZIP untuk arsip sumber. Artefak berisi Kagenime-source.zip tanpa APK lama, folder dist-electron dan materi signing lokal
+
 ## Build lengkap dalam satu perintah
 
 Setelah toolchain siap, jalankan perintah ini dari direktori utama hasil ekstraksi pada Linux
