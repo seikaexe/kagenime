@@ -34,9 +34,9 @@ const DOC_SECTIONS: DocSection[] = [
     anchorId: 'sec-intro',
     label: 'Getting Started',
     title: 'Getting Started',
-    lede: 'Yorumi is a free, ad-free app for watching anime and reading manga and light novels on Windows, macOS, Linux, and Android — with offline downloads and optional Discord sync.',
+    lede: 'Kagenime is a free, ad-free app for watching anime and reading manga and light novels on Windows, macOS, Linux, and Android — with offline downloads and optional Discord sync.',
     subsections: [
-      { id: 'what-is-yorumi', label: 'What You Can Do' },
+      { id: 'what-is-kagenime', label: 'What You Can Do' },
       { id: 'platforms', label: 'Platforms' },
       { id: 'disclaimer', label: 'Media & Privacy' },
     ],
@@ -46,7 +46,7 @@ const DOC_SECTIONS: DocSection[] = [
     anchorId: 'sec-setup',
     label: 'Self-Host & Setup',
     title: 'Self-Host & Setup',
-    lede: 'Normal users can just download the desktop app or Android APK. Use this guide if you want to run Yorumi from source or deploy the web version yourself.',
+    lede: 'Normal users can just download the desktop app or Android APK. Use this guide if you want to run Kagenime from source or deploy the web version yourself.',
     subsections: [
       { id: 'local-setup', label: 'Run Locally' },
       { id: 'backend-deploy', label: 'Deploy Backend' },
@@ -69,7 +69,7 @@ const DOC_SECTIONS: DocSection[] = [
     anchorId: 'sec-scraper',
     label: 'How It Works',
     title: 'How It Works',
-    lede: 'How Yorumi loads anime streams, manga chapters, light novels, and artwork — and keeps your library synced across devices.',
+    lede: 'How Kagenime loads anime streams, manga chapters, light novels, and artwork — and keeps your library synced across devices.',
     subsections: [
       { id: 'native-apps', label: 'Native Apps' },
       { id: 'source-fallbacks', label: 'Source Fallbacks' },
@@ -79,8 +79,8 @@ const DOC_SECTIONS: DocSection[] = [
   {
     id: 'cli',
     anchorId: 'sec-cli',
-    label: 'Yorumi CLI',
-    title: 'Yorumi CLI',
+    label: 'Kagenime CLI',
+    title: 'Kagenime CLI',
     lede: 'A separate standalone command-line tool for watching and downloading anime directly from your terminal with mpv or VLC — no local backend required.',
     subsections: [
       { id: 'cli-install', label: 'Installation' },
@@ -93,7 +93,7 @@ const DOC_SECTIONS: DocSection[] = [
     anchorId: 'sec-changelogs',
     label: 'Changelogs',
     title: 'Changelogs',
-    lede: 'Track Yorumi releases, new features, and fixes across desktop, Android and iOS.',
+    lede: 'Track Kagenime releases, new features, and fixes across desktop, Android and iOS.',
     subsections: [
       { id: 'release-v5-1-1', label: 'v5.1.1' },
       { id: 'release-v5-1-0', label: 'v5.1.0' },
@@ -118,7 +118,7 @@ const CHANGELOG_ENTRIES = [
     date: 'December 19, 2026',
     summary: 'Choose Sub or Dub for playback and downloads, resume from Spotlight or details, and try Chitanda for Japanese light novels.',
     highlights: [
-      { title: 'Sub and Dub', body: 'Choose audio above Episodes or in player settings. Yorumi remembers your choice for playback and downloads. Single and batch downloads report unavailable audio so you can choose another source or language.' },
+      { title: 'Sub and Dub', body: 'Choose audio above Episodes or in player settings. Kagenime remembers your choice for playback and downloads. Single and batch downloads report unavailable audio so you can choose another source or language.' },
       { title: 'Resume', body: 'Tap Resume in Spotlight or details to return to your saved episode and timestamp or the last available manga or novel chapter. Reading history can use a saved novel title and cover when a provider link lacks catalog details.' },
       { title: 'Light novels', body: 'Latest Updates keeps the full AniList list in its original order. Open a novel to look up chapters. Tap the provider name to try Chitanda (Baka-Tsuki), Klein (NovelBuddy), Violet (NovelCool) or Maomao (NovGo). Klein and Violet recognize more title variations. Some catalog entries have no available chapters. Manga updates still use MangaKatana.' },
       { title: 'Mobile player', body: 'Settings slide up below the video. Scroll to the top and drag down to close, just like Explore episodes. The Android navigation bar follows the sheet color. Playback icons keep their tap areas without dark circles. Long season names wrap inside the dropdown beside Sub and Dub.' },
@@ -136,7 +136,7 @@ const CHANGELOG_ENTRIES = [
       { title: 'Reading sources', body: 'Tap the character name beside More like this. For manga, Zoro uses MangaKatana, Levi uses Comizy and Denji uses MangaDex. For novels, Maomao uses NovGo, Klein uses NovelBuddy and Violet uses NovelCool. Light novel Latest Updates shows recent AniList catalog edits. Manga Latest Updates comes from MangaKatana. Chapter availability depends on the provider. Picks are saved for each title. Saved NovelFire chapters keep their original IDs. Chapter numbering and availability may differ, so check the chapter title before switching or downloading.' },
       { title: 'Mobile navigation', body: 'Browse, studio and list pages use a plain back arrow aligned with Search and Menu. Continue Watching has a compact title on smaller phones and See all opens the full list.' },
       { title: 'Anime home', body: 'Open Studio Ghibli in Studios. Airing now shows ongoing titles from the current quarter. The heading changes in January, April, July and October.' },
-      { title: 'Updating Android', body: 'Install the signed APK over v5.0.9. Keep the app installed and leave its data intact. On first launch, Yorumi copies your settings, lists, history and download records. If interrupted, reopen the app and tap Retry if prompted. Yorumi Audit has separate storage.' },
+      { title: 'Updating Android', body: 'Install the signed APK over v5.0.9. Keep the app installed and leave its data intact. On first launch, Kagenime copies your settings, lists, history and download records. If interrupted, reopen the app and tap Retry if prompted. Kagenime Audit has separate storage.' },
       { title: 'Offline access', body: 'Missing library entries are restored from completed downloads without resetting progress. Startup no longer waits for Google Fonts. Episodes with no recorded file size can play offline.' },
       { title: 'iOS', body: 'The iOS beta remains on v5.0.9 while signed upgrades are tested.' },
       { title: 'Library and search', body: 'Anime, manga and light novels match downloads to existing entries using catalog IDs, source IDs and title variants. Downloaded manga chapters stay visible while details refresh.' },
@@ -148,7 +148,7 @@ const CHANGELOG_ENTRIES = [
     date: 'December 17, 2026',
     summary: 'Faster mobile navigation, more reliable light novel chapters, smoother Explore controls and better recovery for offline libraries.',
     highlights: [
-      { title: "Android installer", body: "Build 511 opens the system installation prompt directly. If an older build stalls at 100%, close Yorumi, download Yorumi.apk from the release page and open it from Downloads. Keep the existing app installed to preserve your data." },
+      { title: "Android installer", body: "Build 511 opens the system installation prompt directly. If an older build stalls at 100%, close Kagenime, download Kagenime.apk from the release page and open it from Downloads. Keep the existing app installed to preserve your data." },
       { title: "Light novel chapters", body: "The details page shows saved and downloaded chapters while it checks for updates. The app connects directly to the new AllNovelFull address, reuses the page that identified the book, and lets either provider return a match without waiting for the other. If neither returns chapters, tap Retry chapters." },
       { title: "Continue Watching and details", body: "Saved shows appear while the anime catalog loads. Episode numbers from watch history can appear before fresh metadata arrives. Anime, manga and novel details show available artwork and text while episode and chapter requests run. Standalone mobile builds skip unavailable backend requests." },
       { title: "Navigation and artwork", body: "Mobile tabs remember where you scrolled. The account drawer opens with a shorter animation. Offscreen home rows and episode artwork load later, and overlapping requests for the same source or thumbnail share the result." },
@@ -252,7 +252,7 @@ const CHANGELOG_ENTRIES = [
     highlights: [
       { title: 'Light & Web Novel Reader', body: 'Read Japanese, Korean, and Chinese novels with customizable text size, spacing, and dark themes.' },
       { title: 'Custom Library Categories', body: 'Organize your Anime, Manga, and Light Novels into custom lists alongside Watchlist and Favorites.' },
-      { title: 'Global Anime Chat', body: 'Chat live with other Yorumi fans and jump straight to episodes others are watching.' },
+      { title: 'Global Anime Chat', body: 'Chat live with other Kagenime fans and jump straight to episodes others are watching.' },
     ],
   },
   {
@@ -277,13 +277,13 @@ function CodeBlock({ code }: { code: string }) {
   };
 
   return (
-    <div className="relative rounded-xl bg-yorumi-card p-4 pr-14 font-mono text-xs sm:text-[13px] text-yorumi-text overflow-x-auto my-4">
+    <div className="relative rounded-xl bg-kagenime-card p-4 pr-14 font-mono text-xs sm:text-[13px] text-kagenime-text overflow-x-auto my-4">
       <pre className="whitespace-pre leading-relaxed">{code}</pre>
       <button
         type="button"
         onClick={handleCopy}
         aria-label="Copy command"
-        className="absolute top-3 right-3 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-yorumi-bg text-yorumi-muted hover:text-yorumi-text transition-colors cursor-pointer"
+        className="absolute top-3 right-3 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-kagenime-bg text-kagenime-muted hover:text-kagenime-text transition-colors cursor-pointer"
       >
         {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
       </button>
@@ -295,7 +295,7 @@ export const DocumentationGuide: React.FC<DocumentationGuideProps> = ({ activeTa
   const [expandedImage, setExpandedImage] = useState<string | null>(null);
   const [visibleSectionId, setVisibleSectionId] = useState<DocTabId>(activeTab);
   const [visibleSubId, setVisibleSubId] = useState<string>(
-    DOC_SECTIONS.find((s) => s.id === activeTab)?.subsections[0]?.id || 'what-is-yorumi'
+    DOC_SECTIONS.find((s) => s.id === activeTab)?.subsections[0]?.id || 'what-is-kagenime'
   );
 
   const scrollToElement = (elementId: string) => {
@@ -373,10 +373,10 @@ export const DocumentationGuide: React.FC<DocumentationGuideProps> = ({ activeTa
       {/* Left Sticky Sidebar */}
       <aside
         aria-label="Documentation navigation"
-        className="lg:sticky lg:top-24 self-start lg:border-r lg:border-yorumi-text/10 lg:pr-5 pb-6 lg:pb-0 border-b lg:border-b-0 border-yorumi-text/10"
+        className="lg:sticky lg:top-24 self-start lg:border-r lg:border-kagenime-text/10 lg:pr-5 pb-6 lg:pb-0 border-b lg:border-b-0 border-kagenime-text/10"
       >
-        <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-yorumi-muted mb-3 px-2.5">
-          Yorumi Docs
+        <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-kagenime-muted mb-3 px-2.5">
+          Kagenime Docs
         </div>
         <nav className="flex lg:flex-col gap-1 overflow-x-auto no-scrollbar">
           {DOC_SECTIONS.map((sec) => {
@@ -392,8 +392,8 @@ export const DocumentationGuide: React.FC<DocumentationGuideProps> = ({ activeTa
                 }}
                 className={`block text-left px-2.5 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-yorumi-card text-yorumi-text'
-                    : 'text-yorumi-muted hover:text-yorumi-text hover:bg-yorumi-card/70 hover:translate-x-0.5'
+                    ? 'bg-kagenime-card text-kagenime-text'
+                    : 'text-kagenime-muted hover:text-kagenime-text hover:bg-kagenime-card/70 hover:translate-x-0.5'
                 }`}
               >
                 {sec.label}
@@ -402,24 +402,24 @@ export const DocumentationGuide: React.FC<DocumentationGuideProps> = ({ activeTa
           })}
         </nav>
 
-        <div className="hidden lg:block mt-8 pt-6 border-t border-yorumi-text/10 space-y-1">
-          <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-yorumi-muted mb-2.5 px-2.5">
+        <div className="hidden lg:block mt-8 pt-6 border-t border-kagenime-text/10 space-y-1">
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-kagenime-muted mb-2.5 px-2.5">
             Links
           </div>
           <a
             href="https://yorumi-cli.vercel.app/docs.html"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-bold text-yorumi-muted hover:text-yorumi-text hover:bg-yorumi-card/70 transition-colors"
+            className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-bold text-kagenime-muted hover:text-kagenime-text hover:bg-kagenime-card/70 transition-colors"
           >
-            <span>Yorumi CLI Docs</span>
+            <span>Kagenime CLI Docs</span>
             <ExternalLink className="w-3.5 h-3.5 opacity-70" />
           </a>
           <a
-            href="https://github.com/davenarchives/Yorumi"
+            href="https://github.com/seikaexe/kagenime"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-bold text-yorumi-muted hover:text-yorumi-text hover:bg-yorumi-card/70 transition-colors"
+            className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-bold text-kagenime-muted hover:text-kagenime-text hover:bg-kagenime-card/70 transition-colors"
           >
             <span>GitHub</span>
             <ExternalLink className="w-3.5 h-3.5 opacity-70" />
@@ -432,36 +432,36 @@ export const DocumentationGuide: React.FC<DocumentationGuideProps> = ({ activeTa
         {/* SECTION 1: GETTING STARTED */}
         <section id="sec-intro" className="scroll-mt-24 pb-12 space-y-10">
           <div>
-            <h1 className="text-4xl sm:text-5xl font-display font-extrabold tracking-tight text-yorumi-text mb-4">
+            <h1 className="text-4xl sm:text-5xl font-display font-extrabold tracking-tight text-kagenime-text mb-4">
               Getting Started
             </h1>
-            <p className="text-base sm:text-lg text-yorumi-muted leading-relaxed">
-              Yorumi is a free, ad-free app for watching anime and reading manga and light novels on Windows, macOS, Linux, and Android — with offline downloads and optional Discord sync.
+            <p className="text-base sm:text-lg text-kagenime-muted leading-relaxed">
+              Kagenime is a free, ad-free app for watching anime and reading manga and light novels on Windows, macOS, Linux, and Android — with offline downloads and optional Discord sync.
             </p>
           </div>
 
-          <div id="what-is-yorumi" className="space-y-3">
-            <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-yorumi-text">
+          <div id="what-is-kagenime" className="space-y-3">
+            <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-kagenime-text">
               What You Can Do
             </h2>
-            <ul className="space-y-2.5 text-sm sm:text-base text-yorumi-muted leading-relaxed list-disc pl-5">
+            <ul className="space-y-2.5 text-sm sm:text-base text-kagenime-muted leading-relaxed list-disc pl-5">
               <li>
-                <strong className="text-yorumi-text">Watch anime in HD</strong> — play new episodes and classics in one tap, switch between sub and dub, skip intros, and swipe through trailers in Explore.
+                <strong className="text-kagenime-text">Watch anime in HD</strong> — play new episodes and classics in one tap, switch between sub and dub, skip intros, and swipe through trailers in Explore.
               </li>
               <li>
-                <strong className="text-yorumi-text">Read manga &amp; light novels</strong> — browse manga, manhwa, manhua, and web novels in clean readers with adjustable text size, spacing, and dark themes.
+                <strong className="text-kagenime-text">Read manga &amp; light novels</strong> — browse manga, manhwa, manhua, and web novels in clean readers with adjustable text size, spacing, and dark themes.
               </li>
               <li>
-                <strong className="text-yorumi-text">Save for offline</strong> — download episodes, manga chapters, and light novel chapters right to your device for trips with no Wi-Fi.
+                <strong className="text-kagenime-text">Save for offline</strong> — download episodes, manga chapters, and light novel chapters right to your device for trips with no Wi-Fi.
               </li>
               <li>
-                <strong className="text-yorumi-text">Organize &amp; sync</strong> — track your watchlist with custom categories locally, or sign in with Discord anytime to keep your library synced across devices.
+                <strong className="text-kagenime-text">Organize &amp; sync</strong> — track your watchlist with custom categories locally, or sign in with Discord anytime to keep your library synced across devices.
               </li>
             </ul>
           </div>
 
           <div id="platforms" className="space-y-3">
-            <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-yorumi-text">
+            <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-kagenime-text">
               Platforms
             </h2>
             <div className="overflow-x-auto">
@@ -473,9 +473,9 @@ export const DocumentationGuide: React.FC<DocumentationGuideProps> = ({ activeTa
                     { platform: 'Linux', details: 'Portable AppImage (.AppImage) for Ubuntu, Fedora, Arch & more' },
                     { platform: 'Android', details: 'Native Android APK (.apk) with offline downloads & mobile reader' },
                   ].map((row) => (
-                    <tr key={row.platform} className="border-t border-yorumi-text/10 first:border-t-0">
-                      <th className="py-3.5 pr-6 font-bold text-yorumi-text whitespace-nowrap w-32">{row.platform}</th>
-                      <td className="py-3.5 text-yorumi-muted">{row.details}</td>
+                    <tr key={row.platform} className="border-t border-kagenime-text/10 first:border-t-0">
+                      <th className="py-3.5 pr-6 font-bold text-kagenime-text whitespace-nowrap w-32">{row.platform}</th>
+                      <td className="py-3.5 text-kagenime-muted">{row.details}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -484,100 +484,100 @@ export const DocumentationGuide: React.FC<DocumentationGuideProps> = ({ activeTa
           </div>
 
           <div id="disclaimer" className="space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-yorumi-text">
+            <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-kagenime-text">
               Media &amp; Privacy
             </h2>
-            <p className="text-sm sm:text-base text-yorumi-muted leading-relaxed">
-              Yorumi does not host or upload any video, manga, or novel files — all content is fetched directly from publicly available sources. Your watchlist and history stay on your device unless you choose to sign in with Discord to sync them.
+            <p className="text-sm sm:text-base text-kagenime-muted leading-relaxed">
+              Kagenime does not host or upload any video, manga, or novel files — all content is fetched directly from publicly available sources. Your watchlist and history stay on your device unless you choose to sign in with Discord to sync them.
             </p>
           </div>
         </section>
 
         {/* SECTION 2: SELF-HOST & SETUP */}
-        <section id="sec-setup" className="scroll-mt-24 pt-12 pb-12 border-t border-yorumi-text/10 space-y-10">
+        <section id="sec-setup" className="scroll-mt-24 pt-12 pb-12 border-t border-kagenime-text/10 space-y-10">
           <div>
-            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-yorumi-text mb-3">
+            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-kagenime-text mb-3">
               Self-Host &amp; Setup
             </h2>
-            <p className="text-base text-yorumi-muted leading-relaxed">
-              Normal users can just download the desktop app or Android APK. Use this guide if you want to run Yorumi from source or deploy the web version yourself.
+            <p className="text-base text-kagenime-muted leading-relaxed">
+              Normal users can just download the desktop app or Android APK. Use this guide if you want to run Kagenime from source or deploy the web version yourself.
             </p>
           </div>
 
           <div id="local-setup" className="space-y-3">
-            <h3 className="text-xl font-display font-bold text-yorumi-text">Run Locally</h3>
-            <p className="text-sm sm:text-base text-yorumi-muted leading-relaxed">
-              Requires <strong className="text-yorumi-text">Node.js 18+</strong>. Clone the repository, install dependencies, and start both the web frontend and backend API:
+            <h3 className="text-xl font-display font-bold text-kagenime-text">Run Locally</h3>
+            <p className="text-sm sm:text-base text-kagenime-muted leading-relaxed">
+              Requires <strong className="text-kagenime-text">Node.js 18+</strong>. Clone the repository, install dependencies, and start both the web frontend and backend API:
             </p>
             <CodeBlock
-              code={`git clone https://github.com/davenarchives/Yorumi.git\ncd Yorumi\nnpm install\nnpm install --prefix backend\nnpm run dev`}
+              code={`git clone https://github.com/seikaexe/kagenime.git\ncd Kagenime\nnpm install\nnpm install --prefix backend\nnpm run dev`}
             />
-            <p className="text-sm text-yorumi-muted leading-relaxed">
+            <p className="text-sm text-kagenime-muted leading-relaxed">
               To run the native desktop app locally (requires Rust), use{' '}
-              <code className="px-1.5 py-0.5 rounded bg-yorumi-card text-yorumi-text font-mono text-xs">npm run dev:tauri</code>.
+              <code className="px-1.5 py-0.5 rounded bg-kagenime-card text-kagenime-text font-mono text-xs">npm run dev:tauri</code>.
             </p>
           </div>
 
           <div id="backend-deploy" className="space-y-3">
-            <h3 className="text-xl font-display font-bold text-yorumi-text">Deploy Backend</h3>
-            <p className="text-sm sm:text-base text-yorumi-muted leading-relaxed">
+            <h3 className="text-xl font-display font-bold text-kagenime-text">Deploy Backend</h3>
+            <p className="text-sm sm:text-base text-kagenime-muted leading-relaxed">
               Host the Express backend on Render, Railway, or any Node.js host:
             </p>
-            <ul className="space-y-2 text-sm sm:text-base text-yorumi-muted list-disc pl-5">
-              <li>Root directory: <code className="text-yorumi-main font-mono text-xs sm:text-sm">backend/</code></li>
-              <li>Build command: <code className="text-yorumi-main font-mono text-xs sm:text-sm">npm install &amp;&amp; npm run build</code></li>
-              <li>Start command: <code className="text-yorumi-main font-mono text-xs sm:text-sm">npm start</code></li>
-              <li>Optional env vars: <code className="text-yorumi-main font-mono text-xs sm:text-sm">TMDB_API_KEY</code> and Upstash Redis keys for faster caching.</li>
+            <ul className="space-y-2 text-sm sm:text-base text-kagenime-muted list-disc pl-5">
+              <li>Root directory: <code className="text-kagenime-main font-mono text-xs sm:text-sm">backend/</code></li>
+              <li>Build command: <code className="text-kagenime-main font-mono text-xs sm:text-sm">npm install &amp;&amp; npm run build</code></li>
+              <li>Start command: <code className="text-kagenime-main font-mono text-xs sm:text-sm">npm start</code></li>
+              <li>Optional env vars: <code className="text-kagenime-main font-mono text-xs sm:text-sm">TMDB_API_KEY</code> and Upstash Redis keys for faster caching.</li>
             </ul>
           </div>
 
           <div id="frontend-deploy" className="space-y-3">
-            <h3 className="text-xl font-display font-bold text-yorumi-text">Deploy Web App</h3>
-            <p className="text-sm sm:text-base text-yorumi-muted leading-relaxed">
+            <h3 className="text-xl font-display font-bold text-kagenime-text">Deploy Web App</h3>
+            <p className="text-sm sm:text-base text-kagenime-muted leading-relaxed">
               Import the repository root into Vercel (Vite is detected automatically) and add the environment variable{' '}
-              <code className="text-yorumi-main font-mono text-xs sm:text-sm">VITE_API_URL</code> pointing to your backend URL ending in{' '}
-              <code className="text-yorumi-main font-mono text-xs sm:text-sm">/api</code>.
+              <code className="text-kagenime-main font-mono text-xs sm:text-sm">VITE_API_URL</code> pointing to your backend URL ending in{' '}
+              <code className="text-kagenime-main font-mono text-xs sm:text-sm">/api</code>.
             </p>
           </div>
         </section>
 
         {/* SECTION 3: TMDB API KEY */}
-        <section id="sec-tmdb" className="scroll-mt-24 pt-12 pb-12 border-t border-yorumi-text/10 space-y-10">
+        <section id="sec-tmdb" className="scroll-mt-24 pt-12 pb-12 border-t border-kagenime-text/10 space-y-10">
           <div>
-            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-yorumi-text mb-3">
+            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-kagenime-text mb-3">
               TMDB API Key
             </h2>
-            <p className="text-base text-yorumi-muted leading-relaxed">
+            <p className="text-base text-kagenime-muted leading-relaxed">
               Add a free The Movie Database (TMDB) API key to unlock widescreen backdrops, official anime title logos, and crisp episode thumbnails.
             </p>
           </div>
 
           <div id="why-tmdb" className="space-y-2">
-            <h3 className="text-xl font-display font-bold text-yorumi-text">Why Add a Key</h3>
-            <p className="text-sm sm:text-base text-yorumi-muted leading-relaxed">
-              Yorumi now includes a built-in global TMDB edge proxy so widescreen backdrops, official show logos, and crisp episode thumbnails work out of the box. Adding your own free TMDB API key in Settings is completely optional if you prefer your own dedicated rate limit.
+            <h3 className="text-xl font-display font-bold text-kagenime-text">Why Add a Key</h3>
+            <p className="text-sm sm:text-base text-kagenime-muted leading-relaxed">
+              Kagenime now includes a built-in global TMDB edge proxy so widescreen backdrops, official show logos, and crisp episode thumbnails work out of the box. Adding your own free TMDB API key in Settings is completely optional if you prefer your own dedicated rate limit.
             </p>
           </div>
 
           <div id="tmdb-steps" className="space-y-8">
-            <h3 className="text-xl font-display font-bold text-yorumi-text">Step-by-Step Guide</h3>
+            <h3 className="text-xl font-display font-bold text-kagenime-text">Step-by-Step Guide</h3>
             {[
               { step: 1, title: 'Create a free TMDB account', img: '/tmdb/image-2.png', alt: 'Create TMDB Account' },
               { step: 2, title: 'Open your account Settings', img: '/tmdb/image.png', alt: 'Open Settings' },
               { step: 3, title: 'Select API and request a new key', img: '/tmdb/image-1.png', alt: 'Request API Key' },
               { step: 4, title: 'Choose Developer / Personal use', img: '/tmdb/image-3.png', alt: 'Personal use only' },
               { step: 5, title: 'Fill out the quick application form', img: '/tmdb/opera-snapshot.png', alt: 'Fill out application' },
-              { step: 6, title: 'Copy your API key into Yorumi Settings', img: '/tmdb/image-5.png', alt: 'Copy API Key' },
+              { step: 6, title: 'Copy your API key into Kagenime Settings', img: '/tmdb/image-5.png', alt: 'Copy API Key' },
             ].map((item) => (
               <div key={item.step} className="space-y-3">
-                <h4 className="text-base sm:text-lg font-display font-bold text-yorumi-text">
+                <h4 className="text-base sm:text-lg font-display font-bold text-kagenime-text">
                   {item.step}. {item.title}
                 </h4>
                 <img
                   src={item.img}
                   alt={item.alt}
                   onClick={() => setExpandedImage(item.img)}
-                  className="rounded-xl w-full aspect-video object-contain bg-yorumi-card cursor-pointer hover:opacity-95 transition-opacity"
+                  className="rounded-xl w-full aspect-video object-contain bg-kagenime-card cursor-pointer hover:opacity-95 transition-opacity"
                 />
               </div>
             ))}
@@ -585,81 +585,81 @@ export const DocumentationGuide: React.FC<DocumentationGuideProps> = ({ activeTa
         </section>
 
         {/* SECTION 4: HOW IT WORKS */}
-        <section id="sec-scraper" className="scroll-mt-24 pt-12 pb-12 border-t border-yorumi-text/10 space-y-10">
+        <section id="sec-scraper" className="scroll-mt-24 pt-12 pb-12 border-t border-kagenime-text/10 space-y-10">
           <div>
-            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-yorumi-text mb-3">
+            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-kagenime-text mb-3">
               How It Works
             </h2>
-            <p className="text-base text-yorumi-muted leading-relaxed">
-              How Yorumi loads anime streams, manga chapters, light novels, and artwork — and keeps your library synced across devices.
+            <p className="text-base text-kagenime-muted leading-relaxed">
+              How Kagenime loads anime streams, manga chapters, light novels, and artwork — and keeps your library synced across devices.
             </p>
           </div>
 
           <div id="native-apps" className="space-y-2">
-            <h3 className="text-xl font-display font-bold text-yorumi-text">Native Apps</h3>
-            <p className="text-sm sm:text-base text-yorumi-muted leading-relaxed">
-              Yorumi desktop and Android use <strong className="text-yorumi-text">Tauri (Rust + React 19)</strong>. Android also uses native services for downloads, notifications and updates. Video playback, chapter fetching, and offline downloads run directly on your device without needing a separate server.
+            <h3 className="text-xl font-display font-bold text-kagenime-text">Native Apps</h3>
+            <p className="text-sm sm:text-base text-kagenime-muted leading-relaxed">
+              Kagenime desktop and Android use <strong className="text-kagenime-text">Tauri (Rust + React 19)</strong>. Android also uses native services for downloads, notifications and updates. Video playback, chapter fetching, and offline downloads run directly on your device without needing a separate server.
             </p>
           </div>
 
           <div id="source-fallbacks" className="space-y-2">
-            <h3 className="text-xl font-display font-bold text-yorumi-text">Source Fallbacks</h3>
-            <p className="text-sm sm:text-base text-yorumi-muted leading-relaxed">
-              Yorumi checks multiple public anime, manga, and light novel sources automatically. If one server is slow or temporarily unavailable, it falls back to the next working source so playback and reading stay uninterrupted.
+            <h3 className="text-xl font-display font-bold text-kagenime-text">Source Fallbacks</h3>
+            <p className="text-sm sm:text-base text-kagenime-muted leading-relaxed">
+              Kagenime checks multiple public anime, manga, and light novel sources automatically. If one server is slow or temporarily unavailable, it falls back to the next working source so playback and reading stay uninterrupted.
             </p>
           </div>
 
           <div id="artwork-sync" className="space-y-2">
-            <h3 className="text-xl font-display font-bold text-yorumi-text">Artwork &amp; Cloud Sync</h3>
-            <p className="text-sm sm:text-base text-yorumi-muted leading-relaxed">
-              Catalog details, scores, and airing schedules come from <strong className="text-yorumi-text">AniList</strong>, while widescreen backdrops, episode thumbnails, and show logos come from <strong className="text-yorumi-text">TMDB</strong>. Your watchlist, custom categories, and progress are saved locally first, and signing in with Discord syncs them across your devices automatically.
+            <h3 className="text-xl font-display font-bold text-kagenime-text">Artwork &amp; Cloud Sync</h3>
+            <p className="text-sm sm:text-base text-kagenime-muted leading-relaxed">
+              Catalog details, scores, and airing schedules come from <strong className="text-kagenime-text">AniList</strong>, while widescreen backdrops, episode thumbnails, and show logos come from <strong className="text-kagenime-text">TMDB</strong>. Your watchlist, custom categories, and progress are saved locally first, and signing in with Discord syncs them across your devices automatically.
             </p>
           </div>
         </section>
 
-        {/* SECTION 5: YORUMI CLI */}
-        <section id="sec-cli" className="scroll-mt-24 pt-12 pb-12 border-t border-yorumi-text/10 space-y-10">
+        {/* SECTION 5: KAGENIME CLI */}
+        <section id="sec-cli" className="scroll-mt-24 pt-12 pb-12 border-t border-kagenime-text/10 space-y-10">
           <div>
-            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-yorumi-text mb-3">
-              Yorumi CLI
+            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-kagenime-text mb-3">
+              Kagenime CLI
             </h2>
-            <p className="text-base text-yorumi-muted leading-relaxed">
+            <p className="text-base text-kagenime-muted leading-relaxed">
               A separate standalone command-line tool for watching and downloading anime directly from your terminal with mpv or VLC — no local backend required.
             </p>
           </div>
 
           <div id="cli-install" className="space-y-3">
-            <h3 className="text-xl font-display font-bold text-yorumi-text">Installation</h3>
-            <h4 className="text-sm font-bold text-yorumi-text pt-1">Windows (PowerShell)</h4>
-            <CodeBlock code="iwr -useb https://raw.githubusercontent.com/davenarchives/yorumi-cli/main/install.ps1 | iex" />
-            <h4 className="text-sm font-bold text-yorumi-text pt-1">macOS / Linux</h4>
-            <CodeBlock code="curl -fsSL https://raw.githubusercontent.com/davenarchives/yorumi-cli/main/install.sh | bash" />
+            <h3 className="text-xl font-display font-bold text-kagenime-text">Installation</h3>
+            <h4 className="text-sm font-bold text-kagenime-text pt-1">Windows (PowerShell)</h4>
+            <CodeBlock code="iwr -useb https://raw.githubusercontent.com/seikaexe/kagenime-cli/main/install.ps1 | iex" />
+            <h4 className="text-sm font-bold text-kagenime-text pt-1">macOS / Linux</h4>
+            <CodeBlock code="curl -fsSL https://raw.githubusercontent.com/seikaexe/kagenime-cli/main/install.sh | bash" />
           </div>
 
           <div id="cli-usage" className="space-y-3">
-            <h3 className="text-xl font-display font-bold text-yorumi-text">Quick Usage</h3>
+            <h3 className="text-xl font-display font-bold text-kagenime-text">Quick Usage</h3>
             <CodeBlock
-              code={`# Search and stream in mpv\nyorumi-cli watch "Frieren" --episode 1\n\n# Download an episode in 720p\nyorumi-cli download "One Piece" -e 1089 --quality 720\n\n# Update to the latest version\nyorumi-cli --update`}
+              code={`# Search and stream in mpv\nkagenime-cli watch "Frieren" --episode 1\n\n# Download an episode in 720p\nkagenime-cli download "One Piece" -e 1089 --quality 720\n\n# Update to the latest version\nkagenime-cli --update`}
             />
           </div>
 
           <div id="cli-links" className="space-y-3">
-            <h3 className="text-xl font-display font-bold text-yorumi-text">Links</h3>
+            <h3 className="text-xl font-display font-bold text-kagenime-text">Links</h3>
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href="https://yorumi-cli.vercel.app/docs.html"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-yorumi-main hover:bg-yorumi-main/90 text-white font-bold text-sm transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-kagenime-main hover:bg-kagenime-main/90 text-white font-bold text-sm transition-colors"
               >
-                <span>Full Yorumi CLI Docs</span>
+                <span>Full Kagenime CLI Docs</span>
                 <ExternalLink className="w-4 h-4" />
               </a>
               <a
-                href="https://github.com/davenarchives/yorumi-cli"
+                href="https://github.com/seikaexe/kagenime-cli"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full tarsi-card hover:opacity-90 text-yorumi-text font-bold text-sm transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full tarsi-card hover:opacity-90 text-kagenime-text font-bold text-sm transition-colors"
               >
                 <span>GitHub Repository</span>
                 <ExternalLink className="w-4 h-4" />
@@ -669,13 +669,13 @@ export const DocumentationGuide: React.FC<DocumentationGuideProps> = ({ activeTa
         </section>
 
         {/* SECTION 6: CHANGELOGS */}
-        <section id="sec-changelogs" className="scroll-mt-24 pt-12 pb-6 border-t border-yorumi-text/10 space-y-8">
+        <section id="sec-changelogs" className="scroll-mt-24 pt-12 pb-6 border-t border-kagenime-text/10 space-y-8">
           <div>
-            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-yorumi-text mb-3">
+            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-kagenime-text mb-3">
               Changelogs
             </h2>
-            <p className="text-base text-yorumi-muted leading-relaxed">
-              Track Yorumi releases, new features, and fixes across desktop, Android and iOS.
+            <p className="text-base text-kagenime-muted leading-relaxed">
+              Track Kagenime releases, new features, and fixes across desktop, Android and iOS.
             </p>
           </div>
 
@@ -687,26 +687,26 @@ export const DocumentationGuide: React.FC<DocumentationGuideProps> = ({ activeTa
                 className="tarsi-card rounded-2xl p-6 sm:p-8 space-y-4"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
-                  <h3 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-yorumi-text">
+                  <h3 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-kagenime-text">
                     {entry.version}
                   </h3>
-                  <time className="text-xs sm:text-sm font-bold text-yorumi-muted">
+                  <time className="text-xs sm:text-sm font-bold text-kagenime-muted">
                     {entry.date}
                   </time>
                 </div>
 
-                <p className="text-sm sm:text-base text-yorumi-muted leading-relaxed">
+                <p className="text-sm sm:text-base text-kagenime-muted leading-relaxed">
                   {entry.summary}
                 </p>
 
                 <div className="pt-1 space-y-2.5">
-                  <h4 className="text-base font-display font-bold text-yorumi-text">
+                  <h4 className="text-base font-display font-bold text-kagenime-text">
                     What&apos;s New
                   </h4>
-                  <ul className="space-y-2.5 text-sm text-yorumi-muted leading-relaxed list-disc pl-5">
+                  <ul className="space-y-2.5 text-sm text-kagenime-muted leading-relaxed list-disc pl-5">
                     {entry.highlights.map((h) => (
                       <li key={h.title}>
-                        <strong className="text-yorumi-text">{h.title}:</strong> {h.body}
+                        <strong className="text-kagenime-text">{h.title}:</strong> {h.body}
                       </li>
                     ))}
                   </ul>
@@ -714,10 +714,10 @@ export const DocumentationGuide: React.FC<DocumentationGuideProps> = ({ activeTa
 
                 <div className="pt-2">
                   <a
-                    href={`https://github.com/davenarchives/Yorumi/releases/tag/${entry.version}`}
+                    href={`https://github.com/seikaexe/kagenime/releases/tag/${entry.version}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-yorumi-muted hover:text-yorumi-main transition-colors"
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-kagenime-muted hover:text-kagenime-main transition-colors"
                   >
                     <Tag className="w-4 h-4" />
                     <span>{entry.version}</span>
@@ -732,9 +732,9 @@ export const DocumentationGuide: React.FC<DocumentationGuideProps> = ({ activeTa
       {/* Right Sticky TOC Sidebar (dynamically updates per scrolled section) */}
       <aside
         aria-label="On this page"
-        className="hidden xl:block sticky top-24 self-start border-l border-yorumi-text/10 pl-5"
+        className="hidden xl:block sticky top-24 self-start border-l border-kagenime-text/10 pl-5"
       >
-        <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-yorumi-muted mb-3 px-2.5">
+        <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-kagenime-muted mb-3 px-2.5">
           On this page
         </div>
         <div className="space-y-1">
@@ -747,8 +747,8 @@ export const DocumentationGuide: React.FC<DocumentationGuideProps> = ({ activeTa
                 onClick={() => scrollToElement(sub.id)}
                 className={`block w-full text-left px-2.5 py-1.5 rounded-lg text-sm font-bold transition-all cursor-pointer ${
                   isSubActive
-                    ? 'bg-yorumi-card text-yorumi-text'
-                    : 'text-yorumi-muted hover:text-yorumi-text hover:bg-yorumi-card/70 hover:translate-x-0.5'
+                    ? 'bg-kagenime-card text-kagenime-text'
+                    : 'text-kagenime-muted hover:text-kagenime-text hover:bg-kagenime-card/70 hover:translate-x-0.5'
                 }`}
               >
                 {sub.label}

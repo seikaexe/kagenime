@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Yorumi Trailer</title>
+  <title>Kagenime Trailer</title>
   <style>
     html, body {
       margin: 0;
@@ -42,7 +42,7 @@
         '&vq=hd1080';
       document.body.appendChild(iframe);
 
-      // Bridge postMessage commands from parent (Yorumi iOS WebView) <-> YouTube iframe
+      // Bridge postMessage commands from parent (Kagenime iOS WebView) <-> YouTube iframe
       window.addEventListener('message', function (event) {
         if (!iframe.contentWindow) return;
         if (event.source === iframe.contentWindow) {

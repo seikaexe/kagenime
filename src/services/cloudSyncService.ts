@@ -2,7 +2,7 @@ import { setLocalStorageWithCleanup } from '../utils/localStorageQuota';
 import { storage } from '../utils/storage';
 
 const SESSION_EVENT = 'kagenime-sync-changed';
-const STORAGE_UPDATED_EVENT = 'yorumi-storage-updated';
+const STORAGE_UPDATED_EVENT = 'kagenime-storage-updated';
 const LAST_SYNCED_UID_KEY = 'yorumi_cloud_sync_uid_v1';
 
 const PUSH_DEBOUNCE_MS = 15_000;

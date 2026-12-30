@@ -2,7 +2,7 @@ import { preference, resolveReading } from './readingSources';
 import { comizyDetails, dexDetails, nativeMangaPages, type MangaSourceDetails } from '../platform/sources/reading';
 // API Service for Manga operations - Using AniList
 import type { Manga, MangaChapter } from '../types/manga';
-import { buildYorumiId } from '../utils/contentIdentity';
+import { buildKagenimeId } from '../utils/contentIdentity';
 import axios from 'axios';
 import { API_BASE, USES_LOCAL_SOURCES } from '../config/api';
 import { getDisplayImageUrl } from '../utils/image';
@@ -192,7 +192,7 @@ interface AniListManga {
 const mapAnilistToManga = (item: AniListManga) => ({
     mal_id: item.id, // Use AniList ID as primary for routing to match backend expectation
     id: item.id,
-    yorumiId: buildYorumiId('manga', 'anilist', item.id),
+    kagenimeId: buildKagenimeId('manga', 'anilist', item.id),
     externalIds: { anilist: item.id },
     mappingStatus: 'unresolved' as const,
     title: item.title?.english || item.title?.romaji || item.title?.native || 'Unknown',
@@ -257,7 +257,7 @@ const mapScraperToManga = (scraperData: ScraperManga) => {
     mal_id: scraperData.id,
     id: scraperData.id,
     scraper_id: scraperData.id,
-    yorumiId: buildYorumiId('manga', 'mangakatana', scraperData.id),
+    kagenimeId: buildKagenimeId('manga', 'mangakatana', scraperData.id),
     externalIds: { mangakatana: scraperData.id },
     mappingStatus: 'verified' as const,
     readingProvider: 'mangakatana',

@@ -9,7 +9,7 @@ function checkBackend() {
       res.on('end', () => {
         try {
           const response = JSON.parse(body);
-          resolve(res.statusCode === 200 && response?.data?.message === 'Yorumi Backend is running' ? 'ready' : 'occupied');
+          resolve(res.statusCode === 200 && response?.data?.message === 'Kagenime Backend is running' ? 'ready' : 'occupied');
         } catch { resolve('occupied'); }
       });
     });

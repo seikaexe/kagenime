@@ -7,7 +7,7 @@ export interface ActivityData {
 
 const ACTIVITY_KEY = 'yorumi_activity_history';
 const ACTIVITY_SEEN_KEY = 'yorumi_activity_seen';
-const STORAGE_EVENT = 'yorumi-storage-updated';
+const STORAGE_EVENT = 'kagenime-storage-updated';
 
 const readJson = <T,>(key: string, fallback: T): T => {
     try {

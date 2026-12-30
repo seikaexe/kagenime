@@ -15,7 +15,7 @@ export interface LNReadingProgress {
 }
 
 const STORAGE_KEY = 'yorumi_ln_continue_reading_v1';
-const STORAGE_EVENT = 'yorumi-storage-updated';
+const STORAGE_EVENT = 'kagenime-storage-updated';
 
 const readLNProgress = (): LNReadingProgress[] => {
     try {

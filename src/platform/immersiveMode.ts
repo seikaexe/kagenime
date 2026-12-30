@@ -11,15 +11,15 @@ interface ImmersiveModePlugin {
 }
 
 // Injected by the Tauri Android MainActivity (real OS-level orientation control).
-interface YorumiNativeBridge {
+interface KagenimeNativeBridge {
     enterLandscape(): void;
     exitLandscape(): void;
     enterImmersive(): void;
     exitImmersive(): void;
 }
 
-const getTauriBridge = (): YorumiNativeBridge | null =>
-    (window as unknown as { YorumiNative?: YorumiNativeBridge }).YorumiNative ?? null;
+const getTauriBridge = (): KagenimeNativeBridge | null =>
+    (window as unknown as { KagenimeNative?: KagenimeNativeBridge }).KagenimeNative ?? null;
 
 const ImmersiveMode = tauriAndroid() ? androidModule<ImmersiveModePlugin>() : registerPlugin<ImmersiveModePlugin>('ImmersiveMode');
 

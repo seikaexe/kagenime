@@ -205,8 +205,8 @@ public class MainActivity extends BridgeActivity {
 
     private void dispatchNetworkStateToWebView(boolean online) {
         if (getBridge() == null || getBridge().getWebView() == null) return;
-        String js = "if(window.__YORUMI_ONLINE__!==" + online + "){window.__YORUMI_ONLINE__=" + online + ";" +
-            "window.dispatchEvent(new CustomEvent('yorumi-network-change',{detail:{online:" + (online ? "true" : "false") + "}}));}";
+        String js = "if(window.__KAGENIME_ONLINE__!==" + online + "){window.__KAGENIME_ONLINE__=" + online + ";" +
+            "window.dispatchEvent(new CustomEvent('kagenime-network-change',{detail:{online:" + (online ? "true" : "false") + "}}));}";
         getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(js, null));
     }
 
@@ -256,8 +256,8 @@ public class MainActivity extends BridgeActivity {
     private void dispatchNativeRoute(String targetRoute) {
         if (targetRoute == null || targetRoute.trim().isEmpty() || getBridge() == null || getBridge().getWebView() == null) return;
         String quotedRoute = org.json.JSONObject.quote(targetRoute.trim());
-        String js = "window.__YORUMI_PENDING_ROUTE__=" + quotedRoute + ";" +
-            "window.dispatchEvent(new CustomEvent('yorumi-native-navigate',{detail:{path:" + quotedRoute + "}}));";
+        String js = "window.__KAGENIME_PENDING_ROUTE__=" + quotedRoute + ";" +
+            "window.dispatchEvent(new CustomEvent('kagenime-native-navigate',{detail:{path:" + quotedRoute + "}}));";
         getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(js, null));
     }
 

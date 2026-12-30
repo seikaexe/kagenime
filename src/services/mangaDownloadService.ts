@@ -318,7 +318,7 @@ export const mangaDownloadService = {
         });
 
         if (typeof window !== 'undefined') {
-            window.dispatchEvent(new CustomEvent('yorumi-manga-downloads-updated'));
+            window.dispatchEvent(new CustomEvent('kagenime-manga-downloads-updated'));
         }
 
         return chapterRecord;
@@ -362,7 +362,7 @@ export const mangaDownloadService = {
             await chapters.remove(key);
 
             if (typeof window !== 'undefined') {
-                window.dispatchEvent(new CustomEvent('yorumi-manga-downloads-updated'));
+                window.dispatchEvent(new CustomEvent('kagenime-manga-downloads-updated'));
             }
         } catch (error) {
             console.error('Failed to delete manga chapter download:', error);

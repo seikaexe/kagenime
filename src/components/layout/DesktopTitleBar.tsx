@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { Menu, ArrowDownToLine } from 'lucide-react';
 import { isTauri } from '../../platform/runtime';
-const yorumiIcon = '/kagenime.webp';
+const kagenimeIcon = '/kagenime.webp';
 import { useWatchlistNotifications } from '../../hooks/useWatchlistNotifications';
 import { useAppUpdater } from '../../hooks/useAppUpdater';
 import DiscordInviteModal, { TelegramIcon } from '../shared/DiscordInviteModal';
@@ -366,7 +366,7 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                 className="pointer-events-none absolute left-1/2 top-0 bottom-0 -translate-x-1/2 flex items-center justify-center max-w-[45vw] select-none"
             >
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-300 max-w-full">
-                    <img src={yorumiIcon} alt="" className="w-3.5 h-3.5 shrink-0 object-contain opacity-85" />
+                    <img src={kagenimeIcon} alt="" className="w-3.5 h-3.5 shrink-0 object-contain opacity-85" />
                     <span className="truncate">{title || pageContext}</span>
                 </div>
             </div>
@@ -385,7 +385,7 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                             onClick={() => {
                                 setIsMenuOpen(false);
                                 setIsUpdateOpen(false);
-                                window.dispatchEvent(new Event('yorumi-open-update-modal'));
+                                window.dispatchEvent(new Event('kagenime-open-update-modal'));
                             }}
                             title={`Update Ready (v${updater.latestVersion})`}
                             aria-label={`Update Ready (v${updater.latestVersion})`}
@@ -439,7 +439,7 @@ export default function DesktopTitleBar({ className = '', title }: DesktopTitleB
                 >
                     <Menu className="w-3.5 h-3.5" />
                     {unreadCount > 0 && (
-                        <span className="absolute top-1 right-1.5 h-1.5 w-1.5 rounded-full bg-yorumi-accent" />
+                        <span className="absolute top-1 right-1.5 h-1.5 w-1.5 rounded-full bg-kagenime-accent" />
                     )}
                 </button>
 

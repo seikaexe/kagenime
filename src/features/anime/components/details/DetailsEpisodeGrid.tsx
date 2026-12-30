@@ -284,7 +284,7 @@ const EpisodeCard = memo(function EpisodeCard({
         <div
             key={episode.session || episode.episodeNumber}
             onClick={() => onEpisodeClick(episode)}
-            className="yorumi-episode-card group relative flex flex-row items-start gap-3 text-left cursor-pointer select-none sm:flex-col sm:gap-0"
+            className="kagenime-episode-card group relative flex flex-row items-start gap-3 text-left cursor-pointer select-none sm:flex-col sm:gap-0"
             title={displayTitle}
         >
             {/* 16:9 Landscape Thumbnail Box */}
@@ -664,15 +664,15 @@ export default function DetailsEpisodeGrid({
             const mode = (event as CustomEvent<BatchDownloadMode>).detail || 'unread';
             void handleDownloadByMode(mode);
         };
-        window.addEventListener('yorumi:anime:toggle-sort', toggleSort);
-        window.addEventListener('yorumi:anime:toggle-view', toggleView);
-        window.addEventListener('yorumi:anime:download-all', downloadAll);
-        window.addEventListener('yorumi:anime:download-mode', downloadByMode);
+        window.addEventListener('kagenime:anime:toggle-sort', toggleSort);
+        window.addEventListener('kagenime:anime:toggle-view', toggleView);
+        window.addEventListener('kagenime:anime:download-all', downloadAll);
+        window.addEventListener('kagenime:anime:download-mode', downloadByMode);
         return () => {
-            window.removeEventListener('yorumi:anime:toggle-sort', toggleSort);
-            window.removeEventListener('yorumi:anime:toggle-view', toggleView);
-            window.removeEventListener('yorumi:anime:download-all', downloadAll);
-            window.removeEventListener('yorumi:anime:download-mode', downloadByMode);
+            window.removeEventListener('kagenime:anime:toggle-sort', toggleSort);
+            window.removeEventListener('kagenime:anime:toggle-view', toggleView);
+            window.removeEventListener('kagenime:anime:download-all', downloadAll);
+            window.removeEventListener('kagenime:anime:download-mode', downloadByMode);
         };
     }, [handleDownloadByMode]);
 

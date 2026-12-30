@@ -54,12 +54,12 @@ export default function MangaContinueReading({
                                 <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors flex items-center justify-center">
                                     {/* Icon Removed */}
                                 </div>
-                                <div className="absolute top-2 left-2 bg-yorumi-manga/90 backdrop-blur text-white text-[10px] font-bold px-1.5 py-0.5 rounded border border-white/10 shadow-lg">
+                                <div className="absolute top-2 left-2 bg-kagenime-manga/90 backdrop-blur text-white text-[10px] font-bold px-1.5 py-0.5 rounded border border-white/10 shadow-lg">
                                     CH {item.chapterNumber}
                                 </div>
                             </div>
                             <div className="px-1">
-                                <h4 className="text-sm font-bold text-white/90 truncate group-hover:text-yorumi-manga transition-colors">
+                                <h4 className="text-sm font-bold text-white/90 truncate group-hover:text-kagenime-manga transition-colors">
                                     {item.mangaTitle}
                                 </h4>
                                 <p className="text-xs text-gray-500 truncate mt-0.5">
@@ -96,7 +96,7 @@ export default function MangaContinueReading({
                         <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors flex items-center justify-center">
                             {/* Icon Removed */}
                         </div>
-                        <div className="absolute top-2 left-2 bg-yorumi-manga/80 backdrop-blur text-white text-[10px] font-bold px-1.5 py-0.5 rounded border border-white/10 shadow-lg">
+                        <div className="absolute top-2 left-2 bg-kagenime-manga/80 backdrop-blur text-white text-[10px] font-bold px-1.5 py-0.5 rounded border border-white/10 shadow-lg">
                             CH {item.chapterNumber}
                         </div>
                         {/* Remove Button */}
@@ -112,7 +112,7 @@ export default function MangaContinueReading({
                         </button>
                     </div>
                     <div className="px-1">
-                        <h4 className="text-sm font-bold text-white/90 truncate group-hover:text-yorumi-manga transition-colors">
+                        <h4 className="text-sm font-bold text-white/90 truncate group-hover:text-kagenime-manga transition-colors">
                             {item.mangaTitle}
                         </h4>
                         <p className="text-xs text-gray-400 truncate mt-0.5">

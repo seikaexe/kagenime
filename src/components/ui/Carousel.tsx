@@ -44,7 +44,7 @@ const Carousel: React.FC<CarouselProps> = ({ title, children, variant = 'portrai
                 <>
                     <button
                         onClick={scrollPrev}
-                        className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-20 bg-yorumi-bg/90 p-3 rounded-full shadow-xl shadow-black/50 transition-all duration-300 hover:bg-yorumi-accent hover:text-yorumi-bg text-white hover:scale-110 opacity-0 group-hover/carousel:opacity-100"
+                        className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-20 bg-kagenime-bg/90 p-3 rounded-full shadow-xl shadow-black/50 transition-all duration-300 hover:bg-kagenime-accent hover:text-kagenime-bg text-white hover:scale-110 opacity-0 group-hover/carousel:opacity-100"
                         aria-label="Previous Slide"
                     >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" /></svg>
@@ -52,7 +52,7 @@ const Carousel: React.FC<CarouselProps> = ({ title, children, variant = 'portrai
 
                     <button
                         onClick={scrollNext}
-                        className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-20 bg-yorumi-bg/90 p-3 rounded-full shadow-xl shadow-black/50 transition-all duration-300 hover:bg-yorumi-accent hover:text-yorumi-bg text-white hover:scale-110 opacity-0 group-hover/carousel:opacity-100"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-20 bg-kagenime-bg/90 p-3 rounded-full shadow-xl shadow-black/50 transition-all duration-300 hover:bg-kagenime-accent hover:text-kagenime-bg text-white hover:scale-110 opacity-0 group-hover/carousel:opacity-100"
                         aria-label="Next Slide"
                     >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" /></svg>

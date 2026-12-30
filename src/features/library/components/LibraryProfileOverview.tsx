@@ -119,9 +119,9 @@ export default function LibraryProfileOverview({
     useEffect(() => {
         if (publicProfileOverride) return;
         const onStorageUpdated = () => setStorageTick((t) => t + 1);
-        window.addEventListener('yorumi-storage-updated', onStorageUpdated);
+        window.addEventListener('kagenime-storage-updated', onStorageUpdated);
         return () => {
-            window.removeEventListener('yorumi-storage-updated', onStorageUpdated);
+            window.removeEventListener('kagenime-storage-updated', onStorageUpdated);
         };
     }, [publicProfileOverride]);
 

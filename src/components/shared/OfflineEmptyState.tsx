@@ -99,7 +99,7 @@ export default function OfflineEmptyState({
                 <button
                     type="button"
                     onClick={() => navigate('/library')}
-                    className="inline-flex items-center gap-2 rounded-full bg-yorumi-accent hover:bg-yorumi-accent/90 active:scale-95 px-5 py-2.5 text-sm font-bold text-white transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-full bg-kagenime-accent hover:bg-kagenime-accent/90 active:scale-95 px-5 py-2.5 text-sm font-bold text-white transition-all cursor-pointer"
                 >
                     <Library className="w-4 h-4" />
                     <span>Open Library</span>

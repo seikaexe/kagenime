@@ -1,10 +1,10 @@
 [package]
-name = "yorumi-core"
+name = "kagenime-core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Shared pure-Rust core engine for Yorumi (Desktop GPUI, Android/iOS UniFFI, Tauri)"
+description = "Shared pure-Rust core engine for Kagenime (Desktop GPUI, Android/iOS UniFFI, Tauri)"
 
 [dependencies]
 serde.workspace = true

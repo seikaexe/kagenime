@@ -67,7 +67,7 @@ class MainActivity : TauriActivity() {
         }
     }
     private fun connection(online: Boolean) {
-        runOnUiThread { view?.evaluateJavascript("window.dispatchEvent(new CustomEvent('yorumi-network-change',{detail:{online:$online}}))", null) }
+        runOnUiThread { view?.evaluateJavascript("window.dispatchEvent(new CustomEvent('kagenime-network-change',{detail:{online:$online}}))", null) }
     }
     override fun onCreate(state: Bundle?) {
         enableEdgeToEdge(
@@ -82,7 +82,7 @@ class MainActivity : TauriActivity() {
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (ready) view?.evaluateJavascript("window.dispatchEvent(new Event('yorumi-native-back'))", null)
+                if (ready) view?.evaluateJavascript("window.dispatchEvent(new Event('kagenime-native-back'))", null)
                 else moveTaskToBack(true)
             }
         })
@@ -93,7 +93,7 @@ class MainActivity : TauriActivity() {
         val path = intent.getStringExtra("openRoute") ?: id?.let { "/$kind/details/" + android.net.Uri.encode(it) } ?: return
         if (!path.startsWith("/") || path.startsWith("//")) return
         val quoted = JSONObject.quote(path)
-        view?.evaluateJavascript("window.__YORUMI_PENDING_ROUTE__=$quoted;window.dispatchEvent(new CustomEvent('yorumi-native-navigate',{detail:{path:$quoted}}))", null)
+        view?.evaluateJavascript("window.__KAGENIME_PENDING_ROUTE__=$quoted;window.dispatchEvent(new CustomEvent('kagenime-native-navigate',{detail:{path:$quoted}}))", null)
         listOf("openRoute","downloadEntryId","downloadAnimeId").forEach { intent.removeExtra(it) }
     }
     override fun onNewIntent(intent: Intent) {
@@ -123,7 +123,7 @@ class MainActivity : TauriActivity() {
         downloads.attach(this)
         notifications.attach(this)
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
-        WebViewCompat.addWebMessageListener(webView, "YorumiAndroid", setOf("http://tauri.localhost","https://tauri.localhost")) { _, message, _, mainFrame, reply ->
+        WebViewCompat.addWebMessageListener(webView, "KagenimeAndroid", setOf("http://tauri.localhost","https://tauri.localhost")) { _, message, _, mainFrame, reply ->
             if (!mainFrame) return@addWebMessageListener
             val request = JSONObject(message.data ?: return@addWebMessageListener)
             val call = NativeModule.PluginCall(this, request, reply)

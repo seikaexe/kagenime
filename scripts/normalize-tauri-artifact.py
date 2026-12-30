@@ -15,9 +15,9 @@ candidate_roots = [
 target = Path('release-assets/desktop')
 target.mkdir(parents=True, exist_ok=True)
 patterns = {
-    'win32': ('nsis/*-setup.exe', 'Yorumi.exe'),
-    'darwin': ('dmg/*.dmg', 'Yorumi.dmg'),
-    'linux': ('appimage/*.AppImage', 'Yorumi.AppImage'),
+    'win32': ('nsis/*-setup.exe', 'Kagenime.exe'),
+    'darwin': ('dmg/*.dmg', 'Kagenime.dmg'),
+    'linux': ('appimage/*.AppImage', 'Kagenime.AppImage'),
 }
 pattern, name = patterns[sys.platform]
 

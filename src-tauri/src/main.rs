@@ -5,5 +5,5 @@ fn main() {
     std::panic::set_hook(Box::new(|info| {
         eprintln!("[FATAL PANIC] {}", info);
     }));
-    yorumi_lib::run();
+    kagenime_lib::run();
 }

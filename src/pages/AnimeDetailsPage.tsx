@@ -1533,7 +1533,7 @@ function AnimeDetailsPageContent({
 
     useEffect(() => {
         const win = window as Window & {
-            __yorumiNowWatching?: {
+            __kagenimeNowWatching?: {
                 title: string;
                 seasonNumber?: number;
                 episodeNumber: string;
@@ -1541,17 +1541,17 @@ function AnimeDetailsPageContent({
             } | null;
         };
         if (currentActiveEpParam && currentWatchingAnime && currentWatchingAnime.status !== 'NOT_YET_RELEASED') {
-            win.__yorumiNowWatching = {
+            win.__kagenimeNowWatching = {
                 title: currentWatchingAnime.title_english || currentWatchingAnime.title || 'Anime',
                 seasonNumber: currentWatchSeasonNumber,
                 episodeNumber: currentActiveEpParam,
                 routeBase: `${location.pathname}?ep=${encodeURIComponent(currentActiveEpParam)}`,
             };
         } else {
-            win.__yorumiNowWatching = null;
+            win.__kagenimeNowWatching = null;
         }
         return () => {
-            win.__yorumiNowWatching = null;
+            win.__kagenimeNowWatching = null;
         };
     }, [currentActiveEpParam, currentWatchSeasonNumber, currentWatchingAnime, location.pathname]);
 
@@ -2193,7 +2193,7 @@ function AnimeDetailsPageContent({
                 </div>
             )}
             {!searchParams.get('ep') && <div
-                className={`${isEmbedded ? 'sticky top-0 -mb-[calc(max(env(safe-area-inset-top,0px),24px)+3.5rem)]' : 'fixed inset-x-0 yorumi-mobile-details-header'} z-40 md:hidden border-b transition-colors duration-300 ${compactToolbar ? 'border-purple-400/15 bg-[#24202b]/95 backdrop-blur-xl' : 'border-transparent bg-transparent'}`}
+                className={`${isEmbedded ? 'sticky top-0 -mb-[calc(max(env(safe-area-inset-top,0px),24px)+3.5rem)]' : 'fixed inset-x-0 kagenime-mobile-details-header'} z-40 md:hidden border-b transition-colors duration-300 ${compactToolbar ? 'border-purple-400/15 bg-[#24202b]/95 backdrop-blur-xl' : 'border-transparent bg-transparent'}`}
                 style={isEmbedded ? { paddingTop: 'max(env(safe-area-inset-top, 0px), 24px)' } : undefined}
             >
                 <div className="flex h-14 items-center gap-3 px-4">
@@ -2203,10 +2203,10 @@ function AnimeDetailsPageContent({
                     <div className={`min-w-0 flex-1 truncate text-[20px] font-semibold text-white/90 transition-opacity duration-300 ${compactToolbar ? 'opacity-100' : 'opacity-0'}`}>
                         {displayAnime.title_english || displayAnime.title}
                     </div>
-                    <button type="button" onClick={() => window.dispatchEvent(new Event('yorumi:anime:toggle-sort'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85" aria-label="Reverse episode order">
+                    <button type="button" onClick={() => window.dispatchEvent(new Event('kagenime:anime:toggle-sort'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85" aria-label="Reverse episode order">
                         <ArrowUpDown className="h-5 w-5" />
                     </button>
-                    <button type="button" onClick={() => window.dispatchEvent(new Event('yorumi:anime:toggle-view'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85" aria-label="Toggle episode view">
+                    <button type="button" onClick={() => window.dispatchEvent(new Event('kagenime:anime:toggle-view'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85" aria-label="Toggle episode view">
                         <Grid2X2 className="h-5 w-5" />
                     </button>
                     <div className="relative">
@@ -2224,7 +2224,7 @@ function AnimeDetailsPageContent({
                             unit="episode"
                             placement="bottom-right"
                             onSelect={(mode: BatchDownloadMode) => {
-                                window.dispatchEvent(new CustomEvent('yorumi:anime:download-mode', { detail: mode }));
+                                window.dispatchEvent(new CustomEvent('kagenime:anime:download-mode', { detail: mode }));
                             }}
                         />
                     </div>

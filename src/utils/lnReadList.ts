@@ -2,7 +2,7 @@ import { setLocalStorageWithCleanup } from './localStorageQuota';
 import type { LNReadListItem } from '../types/ln';
 
 const STORAGE_KEY = 'yorumi_ln_read_list_v1';
-export const STORAGE_EVENT = 'yorumi-storage-updated';
+export const STORAGE_EVENT = 'kagenime-storage-updated';
 
 export const readLNReadList = (): LNReadListItem[] => {
     try {

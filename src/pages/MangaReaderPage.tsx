@@ -155,7 +155,7 @@ export default function MangaReaderPage() {
         return (
             <div className="fixed inset-0 z-[130] md:z-[90] flex flex-col items-center justify-center gap-4 bg-black/95 backdrop-blur-md text-center">
                 <img src={sleepingGif} alt="Loading..." className="w-24 h-24 object-contain rounded-full" />
-                <p className="text-yorumi-manga font-bold text-base tracking-wide animate-pulse">Loading chapter content...</p>
+                <p className="text-kagenime-manga font-bold text-base tracking-wide animate-pulse">Loading chapter content...</p>
             </div>
         );
     }

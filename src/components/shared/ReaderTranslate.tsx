@@ -93,10 +93,10 @@ export default function ReaderTranslate({manga=false}:{manga?:boolean}){
             event.stopImmediatePropagation()
             setOpen(false)
         }
-        window.addEventListener('yorumi-native-back',back,true)
+        window.addEventListener('kagenime-native-back',back,true)
         window.addEventListener('keydown',back,true)
         return ()=>{
-            window.removeEventListener('yorumi-native-back',back,true)
+            window.removeEventListener('kagenime-native-back',back,true)
             window.removeEventListener('keydown',back,true)
             if(request.current){
                 request.current.abort()

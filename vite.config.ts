@@ -14,9 +14,9 @@ export default defineConfig(({ command }) => ({
     port: 5173,
     strictPort: true,
     host: host || '0.0.0.0',
-    hmr: process.env.YORUMI_MOBILE_HMR_HOST ? {
-      host: process.env.YORUMI_MOBILE_HMR_HOST,
-      clientPort: Number(process.env.YORUMI_MOBILE_HMR_PORT || 5174),
+    hmr: process.env.KAGENIME_MOBILE_HMR_HOST ? {
+      host: process.env.KAGENIME_MOBILE_HMR_HOST,
+      clientPort: Number(process.env.KAGENIME_MOBILE_HMR_PORT || 5174),
     } : host
       ? {
           protocol: 'ws',
@@ -25,7 +25,7 @@ export default defineConfig(({ command }) => ({
         }
       : undefined,
     watch: {
-      // Cargo owns these; watching locked build artifacts (e.g. yorumi_lib.dll) crashes Vite with EBUSY.
+      // Cargo owns these; watching locked build artifacts (e.g. kagenime_lib.dll) crashes Vite with EBUSY.
       ignored: ['**/src-tauri/**', '**/target/**', '**/backend/dist/**', '**/dist-electron/**', '**/.git/**'],
     },
     proxy: {
@@ -63,7 +63,7 @@ export default defineConfig(({ command }) => ({
       writeBundle(options) {
         if (!options.dir) return
         // Keep archived branding in the upstream sources out of the Android package
-        for (const file of ['yorumi-icon.png','yorumi-logo-mark.png','discord-invite-banner.gif','apple-touch-icon.png','pwa-192x192.png','pwa-512x512.png']) {
+        for (const file of ['kagenime-icon.png','kagenime-logo-mark.png','discord-invite-banner.gif','apple-touch-icon.png','pwa-192x192.png','pwa-512x512.png']) {
           rmSync(options.dir + '/' + file, { force:true })
         }
       }

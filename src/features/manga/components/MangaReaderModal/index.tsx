@@ -307,7 +307,7 @@ export default function MangaReaderModal({
                                                     onClick={() => handleSelectReadingMode(opt.id)}
                                                     className={`rounded-xl px-3.5 py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
                                                         active
-                                                            ? 'bg-yorumi-manga/25 text-white border border-yorumi-manga/70'
+                                                            ? 'bg-kagenime-manga/25 text-white border border-kagenime-manga/70'
                                                             : 'bg-white/[0.04] text-zinc-300 border border-white/15 hover:bg-white/[0.08] hover:text-white'
                                                     }`}
                                                 >

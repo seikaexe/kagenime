@@ -61,10 +61,10 @@ function Introduction(){
             else void androidCall('minimize').catch(()=>{})
         }
         track.addEventListener('scroll',move,{passive:true})
-        window.addEventListener('yorumi-native-back',back)
+        window.addEventListener('kagenime-native-back',back)
         return ()=>{
             track.removeEventListener('scroll',move)
-            window.removeEventListener('yorumi-native-back',back)
+            window.removeEventListener('kagenime-native-back',back)
         }
     },[])
     const labels=en?['Welcome','About the app','Sign in']:['Sambutan','Tentang aplikasi','Masuk']

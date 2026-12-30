@@ -1,8 +1,8 @@
 //! Live end-to-end check of the `yorumi-media` proxy against the real Zoko/HiAnime chain.
 //! Run with: cargo test --manifest-path src-tauri/Cargo.toml --test proxy_live -- --nocapture
 
-use yorumi_lib::media::protocol::proxy_request;
-use yorumi_lib::scrapers::ScraperClient;
+use kagenime_lib::media::protocol::proxy_request;
+use kagenime_lib::scrapers::ScraperClient;
 
 fn proxy_uri(url: &str, referer: &str) -> String {
     format!(

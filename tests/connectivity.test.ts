@@ -18,7 +18,7 @@ test('one shared monitor ignores stale probes, tolerates handoffs and releases i
         Reflect.deleteProperty(globalThis, 'document');
     });
     assert.equal(fetchMock.mock.callCount(), 1);
-    const network = (online: boolean) => win.dispatchEvent(new CustomEvent('yorumi-network-change', { detail: { online } }));
+    const network = (online: boolean) => win.dispatchEvent(new CustomEvent('kagenime-network-change', { detail: { online } }));
     network(false);
     network(true);
     failProbe!(new Error('late probe'));

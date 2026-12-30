@@ -1,5 +1,5 @@
 [package]
-name = "yorumi"
+name = "kagenime"
 version.workspace = true
 description = "Kagenime - Anime & Manga Streamer"
 authors = ["davenarchives"]
@@ -8,7 +8,7 @@ edition.workspace = true
 rust-version.workspace = true
 
 [lib]
-name = "yorumi_lib"
+name = "kagenime_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -16,7 +16,7 @@ cc = "1"
 tauri-build = { version = "2.0", features = [] }
 
 [dependencies]
-yorumi-core = { path = "../crates/yorumi-core" }
+kagenime-core = { path = "../crates/kagenime-core" }
 tauri = { version = "2.0", features = [] }
 tauri-plugin-log = "2.0"
 tauri-plugin-opener = "2.5.5"

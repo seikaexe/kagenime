@@ -19,7 +19,7 @@ export const OFFLINE_HISTORY_KEYS = [
     'yorumi_recent_searches_global_v1',
 ] as const;
 
-export const OFFLINE_HISTORY_RESTORED_EVENT = 'yorumi-offline-history-restored';
+export const OFFLINE_HISTORY_RESTORED_EVENT = 'kagenime-offline-history-restored';
 
 const OFFLINE_HISTORY_KEY_SET = new Set<string>(OFFLINE_HISTORY_KEYS);
 
@@ -174,7 +174,7 @@ export async function hydrateOfflineHistoryFromIdb(): Promise<void> {
         }
 
         if (restoredAny) {
-            window.dispatchEvent(new CustomEvent('yorumi-storage-updated'));
+            window.dispatchEvent(new CustomEvent('kagenime-storage-updated'));
         }
     } catch {
         // IndexedDB unavailable; fall back to localStorage only

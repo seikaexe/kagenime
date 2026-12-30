@@ -17,7 +17,7 @@ async (mode, root, version) => {
         yorumi_ln_continue_reading_v1: [{novelId:'85976',chapterId:'anf:overlord-ln/chapter-1',novelTitle:'LN fixture',scrollProgress:0.42,lastRead:1767356000000}],
         yorumi_episode_history: {'al-21':[1,4]},
         yorumi_chapter_history: {'30013':['c1','c3']},
-        yorumi_recent_searches_global_v1: ['Yorumi upgrade fixture'],
+        yorumi_recent_searches_global_v1: ['Kagenime upgrade fixture'],
     };
     assert(location.origin === (version === '5.0.9' ? 'http://localhost' : 'http://tauri.localhost'), 'wrong origin ' + location.origin);
     for (const [key, data] of Object.entries(prefs)) {

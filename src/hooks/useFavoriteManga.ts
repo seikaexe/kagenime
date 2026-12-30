@@ -8,7 +8,7 @@ export interface FavoriteMangaItem {
 }
 
 const FAVORITE_MANGA_KEY = 'yorumi_favorite_manga';
-const STORAGE_EVENT = 'yorumi-storage-updated';
+const STORAGE_EVENT = 'kagenime-storage-updated';
 
 const readFavorites = (): FavoriteMangaItem[] => {
     try {

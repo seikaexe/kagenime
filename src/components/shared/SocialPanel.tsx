@@ -90,9 +90,9 @@ export function SocialPanel(){
             if(e instanceof KeyboardEvent&&e.key!=='Escape')return
             e.stopImmediatePropagation();back()
         }
-        window.addEventListener('yorumi-native-back',close,true)
+        window.addEventListener('kagenime-native-back',close,true)
         window.addEventListener('keydown',close,true)
-        return ()=>{window.removeEventListener('yorumi-native-back',close,true);window.removeEventListener('keydown',close,true)}
+        return ()=>{window.removeEventListener('kagenime-native-back',close,true);window.removeEventListener('keydown',close,true)}
     },[view])
     if(!loggedIn||!view)return null
     return createPortal(<section className="kg-panel" role="dialog" aria-modal="true" aria-label={labels[view.action]} key={JSON.stringify(view)}>

@@ -90,7 +90,7 @@ export default function ReaderHeader({
                             type="button"
                             onClick={onToggleSettings}
                             className={`p-2 -mr-1 rounded-full transition-colors flex items-center justify-center shrink-0 active:scale-95 cursor-pointer ${
-                                isSettingsOpen ? 'text-yorumi-manga bg-white/10' : 'text-gray-300 hover:text-white hover:bg-white/10'
+                                isSettingsOpen ? 'text-kagenime-manga bg-white/10' : 'text-gray-300 hover:text-white hover:bg-white/10'
                             }`}
                             title="Reading settings"
                             aria-label="Reading settings"

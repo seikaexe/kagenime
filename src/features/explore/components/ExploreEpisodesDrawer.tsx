@@ -32,19 +32,19 @@ export default function ExploreEpisodesDrawer({ anime, isOpen, onClose }: Explor
         if (!isOpen || !anime) {
             document.documentElement.classList.remove('explore-episodes-open');
             document.body.classList.remove('explore-episodes-open');
-            window.dispatchEvent(new CustomEvent('yorumi-explore-episodes-toggle', { detail: { open: false } }));
+            window.dispatchEvent(new CustomEvent('kagenime-explore-episodes-toggle', { detail: { open: false } }));
             setNavigationBarColor('#000000');
             return;
         }
 
         document.documentElement.classList.add('explore-episodes-open');
         document.body.classList.add('explore-episodes-open');
-        window.dispatchEvent(new CustomEvent('yorumi-explore-episodes-toggle', { detail: { open: true } }));
+        window.dispatchEvent(new CustomEvent('kagenime-explore-episodes-toggle', { detail: { open: true } }));
         setNavigationBarColor('#121318');
         return () => {
             document.documentElement.classList.remove('explore-episodes-open');
             document.body.classList.remove('explore-episodes-open');
-            window.dispatchEvent(new CustomEvent('yorumi-explore-episodes-toggle', { detail: { open: false } }));
+            window.dispatchEvent(new CustomEvent('kagenime-explore-episodes-toggle', { detail: { open: false } }));
             setNavigationBarColor('#000000');
         };
     }, [isOpen, anime]);
@@ -124,8 +124,8 @@ export default function ExploreEpisodesDrawer({ anime, isOpen, onClose }: Explor
         const handleStorageUpdated = () => {
             setWatchedEpisodeNumbers(getWatchedEpisodeNumbers());
         };
-        window.addEventListener('yorumi-storage-updated', handleStorageUpdated);
-        return () => window.removeEventListener('yorumi-storage-updated', handleStorageUpdated);
+        window.addEventListener('kagenime-storage-updated', handleStorageUpdated);
+        return () => window.removeEventListener('kagenime-storage-updated', handleStorageUpdated);
     }, [getWatchedEpisodeNumbers]);
 
     // Find active progress from continue watching for this anime

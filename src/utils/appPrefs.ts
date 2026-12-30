@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 export const DOWNLOADED_ONLY_KEY = 'yorumi_downloaded_only_v1';
 export const INCOGNITO_MODE_KEY = 'yorumi_incognito_mode_v1';
-export const PREFS_UPDATED_EVENT = 'yorumi-prefs-updated';
+export const PREFS_UPDATED_EVENT = 'kagenime-prefs-updated';
 
 const readBool = (key: string): boolean => {
     try {

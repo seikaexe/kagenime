@@ -300,7 +300,7 @@ export default function AnimeBrowsePage() {
             setIsFilterDragging(false);
             document.documentElement.classList.remove('explore-episodes-open');
             document.body.classList.remove('explore-episodes-open');
-            window.dispatchEvent(new CustomEvent('yorumi-explore-episodes-toggle', { detail: { open: false } }));
+            window.dispatchEvent(new CustomEvent('kagenime-explore-episodes-toggle', { detail: { open: false } }));
             setNavigationBarColor('#000000');
             return;
         }
@@ -309,7 +309,7 @@ export default function AnimeBrowsePage() {
         document.body.style.overflow = 'hidden';
         document.documentElement.classList.add('explore-episodes-open');
         document.body.classList.add('explore-episodes-open');
-        window.dispatchEvent(new CustomEvent('yorumi-explore-episodes-toggle', { detail: { open: true } }));
+        window.dispatchEvent(new CustomEvent('kagenime-explore-episodes-toggle', { detail: { open: true } }));
         setNavigationBarColor('#121318');
 
         const onKeyDown = (e: KeyboardEvent) => {
@@ -321,7 +321,7 @@ export default function AnimeBrowsePage() {
             window.removeEventListener('keydown', onKeyDown);
             document.documentElement.classList.remove('explore-episodes-open');
             document.body.classList.remove('explore-episodes-open');
-            window.dispatchEvent(new CustomEvent('yorumi-explore-episodes-toggle', { detail: { open: false } }));
+            window.dispatchEvent(new CustomEvent('kagenime-explore-episodes-toggle', { detail: { open: false } }));
             setNavigationBarColor('#000000');
         };
     }, [isMobileFiltersOpen]);

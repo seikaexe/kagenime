@@ -2,7 +2,7 @@ pub mod commands;
 pub mod media;
 pub mod state;
 
-pub use yorumi_core::{db, downloader, scrapers};
+pub use kagenime_core::{db, downloader, scrapers};
 
 use state::AppState;
 use tauri::{Emitter, Manager};
@@ -13,11 +13,11 @@ const YT_HUD_CLEANER_SCRIPT: &str = r#"
     if (location.hostname !== 'www.youtube-nocookie.com' || !location.pathname.startsWith('/embed/')) return;
     var css = '.ytp-bezel,.ytp-bezel-text-wrapper,.ytp-bezel-icon,.ytp-doubletap-ui-legacy,.ytp-chrome-top,.ytp-chrome-bottom,.ytp-gradient-top,.ytp-gradient-bottom,.ytp-pause-overlay,.ytp-pause-overlay-container,.ytp-cued-thumbnail-overlay,.ytp-large-play-button,.ytp-watermark,.ytp-title,.ytp-show-cards-title,.player-controls-content,.player-controls-middle,.player-controls-top,.player-controls-bottom,.player-controls-background,.player-controls-background-container,ytm-custom-control,.ytm-autonav-overlay,.c3-overlay,.icon-button.player-control-play-pause-icon{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;}';
     var inject = function () {
-      if (document.getElementById('yorumi-yt-hud-hide')) return;
+      if (document.getElementById('kagenime-yt-hud-hide')) return;
       var root = document.head || document.documentElement;
       if (!root) return;
       var s = document.createElement('style');
-      s.id = 'yorumi-yt-hud-hide';
+      s.id = 'kagenime-yt-hud-hide';
       var nonceEl = document.querySelector('style[nonce],script[nonce]');
       if (nonceEl && nonceEl.nonce) s.nonce = nonceEl.nonce;
       s.textContent = css;
@@ -33,14 +33,14 @@ const YT_HUD_CLEANER_SCRIPT: &str = r#"
 #[tauri::command]
 fn ios_legacy(webview: tauri::Webview, action: i32) -> Result<(), String> {
     extern "C" {
-        fn yorumi_legacy(view: *mut std::ffi::c_void, action: i32, bytes: *const u8, len: usize);
+        fn kagenime_legacy(view: *mut std::ffi::c_void, action: i32, bytes: *const u8, len: usize);
     }
     let page = include_bytes!("../mobile/legacy.html");
     webview
         .with_webview(move |view| {
             // SAFETY: Tauri supplies the live WKWebView on the main thread.
             // The helper copies the static HTML and never takes ownership of the pointer.
-            unsafe { yorumi_legacy(view.inner(), action, page.as_ptr(), page.len()) }
+            unsafe { kagenime_legacy(view.inner(), action, page.as_ptr(), page.len()) }
         })
         .map_err(|error| error.to_string())
 }
@@ -57,7 +57,11 @@ pub fn run() {
         )
         .setup(|app| {
             #[cfg(mobile)]
-            let db_path = Some(app.path().app_data_dir()?.join("yorumi.db"));
+            let db_path = {
+                let root = app.path().app_data_dir()?;
+                let previous = root.join("yorumi.db");
+                Some(if previous.exists() { previous } else { root.join("kagenime.db") })
+            };
             #[cfg(not(mobile))]
             let db_path = None;
 
@@ -88,7 +92,7 @@ pub fn run() {
             #[cfg(mobile)]
             let downloads = ctx.app_handle().path().app_data_dir().ok().map(|p| p.join("downloads"));
             #[cfg(not(mobile))]
-            let downloads = yorumi_core::YorumiCore::default_downloads_dir().parent().map(|p| p.to_owned());
+            let downloads = kagenime_core::KagenimeCore::default_downloads_dir().parent().map(|p| p.to_owned());
             media::handle_media_protocol(client, request, responder, downloads);
         })
         .invoke_handler(tauri::generate_handler![

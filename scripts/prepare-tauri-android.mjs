@@ -8,7 +8,7 @@ if (!existsSync(app + '/build.gradle.kts')) {
 }
 const main = app + '/src/main';
 const original = 'android/app/src/main';
-const pkg = '/java/com/yorumi/app';
+const pkg = '/java/com/kagenime/app';
 const read = path => readFileSync(path, 'utf8');
 const put = (path, content) => writeFileSync(path, content);
 const java = main + '/java/com/kagenime/app';

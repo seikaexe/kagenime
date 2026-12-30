@@ -296,13 +296,13 @@ export function UpdatesPage() {
                             <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2">
                                     {notif.unread && (
-                                        <span className="h-2 w-2 shrink-0 rounded-full bg-yorumi-accent" />
+                                        <span className="h-2 w-2 shrink-0 rounded-full bg-kagenime-accent" />
                                     )}
                                     <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-white">
                                         {notif.title}
                                     </p>
                                 </div>
-                                <p className="mt-1 text-[13px] font-medium text-yorumi-accent">
+                                <p className="mt-1 text-[13px] font-medium text-kagenime-accent">
                                     <span className="mr-1.5 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-200">
                                         {badgeLabel}
                                     </span>
@@ -482,21 +482,21 @@ export function DownloadQueuePage() {
                             type="button"
                             onClick={() => setActiveTab(tab.id)}
                             className={`relative flex items-center justify-center gap-2 py-3 text-sm font-semibold transition-colors ${
-                                isSelected ? 'text-yorumi-accent' : 'text-zinc-400'
+                                isSelected ? 'text-kagenime-accent' : 'text-zinc-400'
                             }`}
                         >
                             <span>{tab.label}</span>
                             <span
                                 className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                                     isSelected
-                                        ? 'bg-yorumi-accent/20 text-yorumi-accent'
+                                        ? 'bg-kagenime-accent/20 text-kagenime-accent'
                                         : 'bg-white/10 text-zinc-400'
                                 }`}
                             >
                                 {tab.count}
                             </span>
                             {isSelected && (
-                                <span className="absolute inset-x-4 bottom-0 h-[2.5px] rounded-full bg-yorumi-accent" />
+                                <span className="absolute inset-x-4 bottom-0 h-[2.5px] rounded-full bg-kagenime-accent" />
                             )}
                         </button>
                     );
@@ -531,7 +531,7 @@ export function DownloadQueuePage() {
                                 </p>
                                 <div className="mt-2.5 h-[3px] w-full overflow-hidden rounded-full bg-white/15">
                                     <div
-                                        className="h-full rounded-full bg-yorumi-accent transition-all duration-200"
+                                        className="h-full rounded-full bg-kagenime-accent transition-all duration-200"
                                         style={{ width: `${Math.max(item.isDownloading ? 4 : 0, item.progress)}%` }}
                                     />
                                 </div>
@@ -583,8 +583,8 @@ export function HistoryPage() {
     // Keep search history synced when offline IndexedDB hydration completes
     useEffect(() => {
         const reloadSearch = () => setSearchHistory(readSearchHistory());
-        window.addEventListener('yorumi-storage-updated', reloadSearch);
-        return () => window.removeEventListener('yorumi-storage-updated', reloadSearch);
+        window.addEventListener('kagenime-storage-updated', reloadSearch);
+        return () => window.removeEventListener('kagenime-storage-updated', reloadSearch);
     }, []);
 
     const normalizedFilter = filterText.trim().toLowerCase();
@@ -1005,7 +1005,7 @@ export function StatisticsPage() {
                                     </div>
                                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                                         <div
-                                            className="h-full rounded-full bg-yorumi-accent"
+                                            className="h-full rounded-full bg-kagenime-accent"
                                             style={{ width: `${Math.round((count / stats.maxGenreCount) * 100)}%` }}
                                         />
                                     </div>
@@ -1104,7 +1104,7 @@ export function DataStoragePage() {
                 }
             });
             storage.invalidateMemoryCache();
-            window.dispatchEvent(new CustomEvent('yorumi-storage-updated'));
+            window.dispatchEvent(new CustomEvent('kagenime-storage-updated'));
             showNotice(`Restored ${restored} data groups`);
         } catch {
             showNotice('Failed to restore backup');
@@ -1126,7 +1126,7 @@ export function DataStoragePage() {
         <MenuPageShell title="Data and storage">
             <div className="space-y-4 p-4">
                 {notice && (
-                    <div className="rounded-xl bg-yorumi-accent/15 px-3.5 py-2.5 text-xs font-semibold text-yorumi-accent">
+                    <div className="rounded-xl bg-kagenime-accent/15 px-3.5 py-2.5 text-xs font-semibold text-kagenime-accent">
                         {notice}
                     </div>
                 )}
@@ -1292,7 +1292,7 @@ export function AboutPage() {
                     />
                     <p className="text-2xl font-bold tracking-tight text-white">Kagenime</p>
                     <ContactAdmin/>
-                    <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-yorumi-accent">
+                    <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-kagenime-accent">
                         Anime · Manga · Light Novels
                     </p>
                     <p className="mt-2.5 max-w-xs text-xs leading-relaxed text-zinc-400">
@@ -1315,7 +1315,7 @@ export function AboutPage() {
                             <RefreshCw className={`h-[18px] w-[18px] shrink-0 text-zinc-400 ${checkingUpdate ? 'animate-spin' : ''}`} />
                             <div>
                                 <p className="text-sm font-semibold text-white">Check for updates</p>
-                                <p className="mt-0.5 text-xs text-yorumi-accent">
+                                <p className="mt-0.5 text-xs text-kagenime-accent">
                                     {updateStatus || `Installed: v${APP_VERSION}`}
                                 </p>
                             </div>

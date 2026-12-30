@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
     buildProviderKey,
-    buildYorumiId,
+    buildKagenimeId,
     getCanonicalIdentityKey,
 } from '../src/utils/contentIdentity';
 import {
@@ -22,7 +22,7 @@ import { selectEnglishSubtitleTracks } from '../src/utils/subtitles';
 import { getDownloadEpisodeNumbers } from '../src/utils/episodeWatchKey';
 
 test('canonical content IDs remain provider-qualified', () => {
-    assert.equal(buildYorumiId('manga', 'AniList', 30013), 'manga:anilist:30013');
+    assert.equal(buildKagenimeId('manga', 'AniList', 30013), 'manga:anilist:30013');
     assert.equal(buildProviderKey('MangaKatana', 'one-piece'), 'mangakatana:one-piece');
     assert.equal(
         getCanonicalIdentityKey('manga', { mangakatana: 'one-piece', anilist: 30013 }, ['anilist', 'mangakatana']),

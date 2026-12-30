@@ -105,7 +105,7 @@ jobs:
           "$tools/zipalign" -c -P 16 4 "$apk"
           readelf="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
           for arch in arm64-v8a x86_64; do
-            unzip -p "$apk" "lib/$arch/libyorumi_lib.so" > "$RUNNER_TEMP/$arch.so"
+            unzip -p "$apk" "lib/$arch/libkagenime_lib.so" > "$RUNNER_TEMP/$arch.so"
             "$readelf" -lW "$RUNNER_TEMP/$arch.so" > "$RUNNER_TEMP/$arch.phdr"
             loads=$(awk '$1=="LOAD" {print $NF}' "$RUNNER_TEMP/$arch.phdr")
             test -n "$loads"

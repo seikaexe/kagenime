@@ -965,14 +965,14 @@ function Playback(props: VideoPlayerProps) {
         <div className={`watch-player-shell w-full max-w-full h-full max-h-full relative bg-black group transition-all duration-300 overflow-hidden rounded-none shadow-none outline-none ${displayMode === 'mini' ? 'rounded-xl shadow-2xl shadow-black/70' : (props.mobilePageLayout ? '' : 'md:rounded-2xl')}`}>
 
             {(resolvedStreamUrl || (props.mobilePageLayout && (isLoading || isServerSwitching) && !streamExhausted)) ? (
-                <div className={`yorumi-player-surface relative z-10 flex h-full w-full max-w-full items-center justify-center overflow-hidden bg-black rounded-none ${props.mobilePageLayout ? '' : 'md:rounded-2xl'}`}>
-                    <div className={`yorumi-player-surface flex h-full w-full max-h-full max-w-full items-center justify-center overflow-hidden bg-black rounded-none ${props.mobilePageLayout ? '' : 'md:rounded-2xl'}`}>
+                <div className={`kagenime-player-surface relative z-10 flex h-full w-full max-w-full items-center justify-center overflow-hidden bg-black rounded-none ${props.mobilePageLayout ? '' : 'md:rounded-2xl'}`}>
+                    <div className={`kagenime-player-surface flex h-full w-full max-h-full max-w-full items-center justify-center overflow-hidden bg-black rounded-none ${props.mobilePageLayout ? '' : 'md:rounded-2xl'}`}>
                         {(shouldUseNativeVideo || !resolvedStreamUrl) ? (
                             <>
                                 <video
                                     ref={videoRef}
                                     src={!resolvedStreamUrl || isHls || /\.m3u8/i.test(resolvedStreamUrl) ? undefined : resolvedStreamUrl}
-                                    className={`yorumi-player-video block w-full max-w-none bg-black cursor-pointer object-contain ${'h-full min-h-full'}`}
+                                    className={`kagenime-player-video block w-full max-w-none bg-black cursor-pointer object-contain ${'h-full min-h-full'}`}
                                     style={{ clipPath: 'inset(0 0 3px 0)',filter:brightness===100?undefined:'brightness('+brightness+'%)' }}
                                     onClick={() => {
                                         if (!videoRef.current || !resolvedStreamUrl) return;

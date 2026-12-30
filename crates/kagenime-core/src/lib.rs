@@ -13,9 +13,9 @@ use scrapers::{
     AniListClient, HiAnimeScraper, MangaKatanaScraper, NovelBinScraper, ScraperClient, TmdbClient,
 };
 
-/// Shared application core owned by every Yorumi client (Desktop GPUI, Android/iOS UniFFI, Tauri).
+/// Shared application core owned by every Kagenime client (Desktop GPUI, Android/iOS UniFFI, Tauri).
 /// Contains zero UI/WebView/Tauri dependencies.
-pub struct YorumiCore {
+pub struct KagenimeCore {
     pub client: Arc<ScraperClient>,
     pub hianime: Arc<HiAnimeScraper>,
     pub mangakatana: Arc<MangaKatanaScraper>,
@@ -27,14 +27,14 @@ pub struct YorumiCore {
     pub downloads_dir: PathBuf,
 }
 
-impl YorumiCore {
+impl KagenimeCore {
     pub fn default_db_path() -> PathBuf {
         #[cfg(target_os = "windows")]
         {
             if let Ok(app_data) = std::env::var("APPDATA") {
-                let dir = PathBuf::from(app_data).join("com.yorumi.app");
+                let dir = PathBuf::from(app_data).join("com.kagenime.app");
                 let _ = std::fs::create_dir_all(&dir);
-                return dir.join("yorumi.db");
+                return dir.join("kagenime.db");
             }
         }
 
@@ -44,13 +44,13 @@ impl YorumiCore {
                 let dir = PathBuf::from(home)
                     .join(".local")
                     .join("share")
-                    .join("com.yorumi.app");
+                    .join("com.kagenime.app");
                 let _ = std::fs::create_dir_all(&dir);
-                return dir.join("yorumi.db");
+                return dir.join("kagenime.db");
             }
         }
 
-        PathBuf::from("data").join("yorumi.db")
+        PathBuf::from("data").join("kagenime.db")
     }
 
     pub fn default_downloads_dir() -> PathBuf {
@@ -59,7 +59,7 @@ impl YorumiCore {
             if let Ok(profile) = std::env::var("USERPROFILE") {
                 return PathBuf::from(profile)
                     .join("Downloads")
-                    .join("Yorumi")
+                    .join("Kagenime")
                     .join("Anime");
             }
         }
@@ -69,12 +69,12 @@ impl YorumiCore {
             if let Ok(home) = std::env::var("HOME") {
                 return PathBuf::from(home)
                     .join("Downloads")
-                    .join("Yorumi")
+                    .join("Kagenime")
                     .join("Anime");
             }
         }
 
-        PathBuf::from("Downloads").join("Yorumi").join("Anime")
+        PathBuf::from("Downloads").join("Kagenime").join("Anime")
     }
 
     pub fn new(

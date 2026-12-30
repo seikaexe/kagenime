@@ -216,7 +216,7 @@ export const lnDownloadService = {
         });
 
         if (typeof window !== 'undefined') {
-            window.dispatchEvent(new CustomEvent('yorumi-ln-downloads-updated'));
+            window.dispatchEvent(new CustomEvent('kagenime-ln-downloads-updated'));
         }
 
         return chapterRecord;
@@ -253,7 +253,7 @@ export const lnDownloadService = {
             await chapters.remove(chapter?.id || key);
 
             if (typeof window !== 'undefined') {
-                window.dispatchEvent(new CustomEvent('yorumi-ln-downloads-updated'));
+                window.dispatchEvent(new CustomEvent('kagenime-ln-downloads-updated'));
             }
         } catch (error) {
             console.error('Failed to delete LN chapter download:', error);

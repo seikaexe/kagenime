@@ -226,7 +226,8 @@
 .kp-portrait img{height:94px;width:94px;object-fit:cover;border:3px solid;border-radius:50%}
 .kp-pick{justify-content:center;background:#ffffff10;border-radius:14px;cursor:pointer;padding:11px 16px;font-weight:650}
 .kp-inputs{padding:16px;background:#ffffff09;display:grid;gap:15px}
-.kp-inputs input,.kp-inputs textarea{display:block;width:100%;background:#ffffff09;border:1px solid #ffffff0d;border-radius:11px;font-size:15px;padding:12px;margin-top:7px;resize:vertical}
+.kp-inputs input,.kp-inputs textarea{font:inherit;color:#f5f3ff;caret-color:#c6baff;color-scheme:dark;display:block;width:100%;background:#ffffff09;border:1px solid #ffffff0d;border-radius:11px;font-size:15px;padding:12px;margin-top:7px;resize:vertical}
+.kp-inputs :is(input,textarea)::placeholder{color:#aaa8bc}
 .kp-inputs input:focus,.kp-inputs textarea:focus{outline:1px solid #977fff}
 .kp-sheet .kg-save{margin-top:6px;min-height:48px}
 .kp-sheet .kg-options button{height:30px;width:30px}

@@ -1001,8 +1001,8 @@ function App() {
         }
         if (activeDocTab === 'cli') {
           return {
-            title: 'Yorumi CLI | Watch Anime from Your Terminal',
-            description: 'Install and use yorumi-cli to stream anime directly from your terminal on Windows, macOS, and Linux.',
+            title: 'Kagenime CLI | Watch Anime from Your Terminal',
+            description: 'Install and use kagenime-cli to stream anime directly from your terminal on Windows, macOS, and Linux.',
             canonical: 'https://yorumi.cloud/docs/cli',
           };
         }
@@ -1166,12 +1166,12 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen font-sans selection:bg-yorumi-main selection:text-white transition-colors duration-500 bg-yorumi-bg text-yorumi-text overflow-x-clip relative z-0">
+    <div className="min-h-screen font-sans selection:bg-kagenime-main selection:text-white transition-colors duration-500 bg-kagenime-bg text-kagenime-text overflow-x-clip relative z-0">
       {/* Clean Flat Top Header (sticky on Docs & Changelogs) */}
       <header
         className={
           currentPage === 'docs'
-            ? 'sticky top-0 z-50 py-4 bg-yorumi-bg/90 backdrop-blur-md border-b border-yorumi-text/8'
+            ? 'sticky top-0 z-50 py-4 bg-kagenime-bg/90 backdrop-blur-md border-b border-kagenime-text/8'
             : 'relative z-50 py-5 bg-transparent'
         }
       >
@@ -1186,41 +1186,41 @@ function App() {
               alt="Kagenime"
               className="w-8 h-8 rounded-xl group-hover:scale-105 transition-transform"
             />
-            <span className="text-xl font-display font-extrabold tracking-tight text-yorumi-text">
+            <span className="text-xl font-display font-extrabold tracking-tight text-kagenime-text">
               Kagenime
             </span>
-            <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold bg-yorumi-main/15 text-yorumi-main">
+            <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold bg-kagenime-main/15 text-kagenime-main">
               {RELEASE_TAG}
             </span>
           </button>
 
           <nav className="flex items-center gap-2 sm:gap-5">
-            <div className="hidden md:flex items-center gap-6 text-sm font-semibold text-yorumi-muted">
+            <div className="hidden md:flex items-center gap-6 text-sm font-semibold text-kagenime-muted">
               <a
                 href="/#features"
                 onClick={(e) => handleSpaLinkClick(e, () => scrollToAnchor('features'))}
-                className="hover:text-yorumi-text transition-colors cursor-pointer"
+                className="hover:text-kagenime-text transition-colors cursor-pointer"
               >
                 Features
               </a>
               <a
                 href="/#previews"
                 onClick={(e) => handleSpaLinkClick(e, () => scrollToAnchor('previews'))}
-                className="hover:text-yorumi-text transition-colors cursor-pointer"
+                className="hover:text-kagenime-text transition-colors cursor-pointer"
               >
                 Previews
               </a>
               <a
                 href="/docs"
                 onClick={(e) => handleSpaLinkClick(e, () => handleOpenDoc('intro'))}
-                className="hover:text-yorumi-text transition-colors cursor-pointer"
+                className="hover:text-kagenime-text transition-colors cursor-pointer"
               >
                 Docs
               </a>
               <a
                 href="/changelogs"
                 onClick={(e) => handleSpaLinkClick(e, () => handleOpenDoc('changelogs'))}
-                className="hover:text-yorumi-text transition-colors cursor-pointer"
+                className="hover:text-kagenime-text transition-colors cursor-pointer"
               >
                 Changelogs
               </a>
@@ -1228,7 +1228,7 @@ function App() {
                 href="https://github.com/seikaexe/kagenime"
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-yorumi-text transition-colors inline-flex items-center gap-1.5"
+                className="hover:text-kagenime-text transition-colors inline-flex items-center gap-1.5"
               >
                 <GithubIcon className="w-4 h-4" />
                 <span className="inline-flex items-center gap-1">
@@ -1241,7 +1241,7 @@ function App() {
                 onClick={() => setIsDiscordModalOpen(true)}
                 aria-label="Join Telegram"
                 title="Join Telegram"
-                className="hover:text-yorumi-text transition-colors inline-flex items-center justify-center cursor-pointer"
+                className="hover:text-kagenime-text transition-colors inline-flex items-center justify-center cursor-pointer"
               >
                 <DiscordIcon className="w-4 h-4" />
               </button>
@@ -1250,7 +1250,7 @@ function App() {
             <button
               type="button"
               onClick={toggleDarkMode}
-              className="hidden md:flex relative items-center justify-center w-9 h-9 rounded-full text-yorumi-muted hover:text-yorumi-text hover:bg-yorumi-text/8 transition-colors cursor-pointer"
+              className="hidden md:flex relative items-center justify-center w-9 h-9 rounded-full text-kagenime-muted hover:text-kagenime-text hover:bg-kagenime-text/8 transition-colors cursor-pointer"
               aria-label="Toggle Dark Mode"
             >
               {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -1259,7 +1259,7 @@ function App() {
             <a
               href="/download"
               onClick={(e) => handleSpaLinkClick(e, () => navigateTo('get-started'))}
-              className="hidden md:inline-flex px-5 py-2 rounded-full bg-yorumi-text text-yorumi-bg font-bold text-sm hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+              className="hidden md:inline-flex px-5 py-2 rounded-full bg-kagenime-text text-kagenime-bg font-bold text-sm hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
             >
               Download Kagenime
             </a>
@@ -1269,7 +1269,7 @@ function App() {
               type="button"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
               aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl tarsi-card text-yorumi-text active:scale-95 transition-transform cursor-pointer"
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl tarsi-card text-kagenime-text active:scale-95 transition-transform cursor-pointer"
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -1290,7 +1290,7 @@ function App() {
                   key={item.label}
                   type="button"
                   onClick={item.onClick}
-                  className="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-yorumi-text hover:bg-yorumi-bg/60 transition-colors cursor-pointer"
+                  className="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-kagenime-text hover:bg-kagenime-bg/60 transition-colors cursor-pointer"
                 >
                   {item.label}
                 </button>
@@ -1302,11 +1302,11 @@ function App() {
                     href="https://github.com/seikaexe/kagenime"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 text-sm font-bold text-yorumi-muted hover:text-yorumi-text"
+                    className="inline-flex items-center gap-2 text-sm font-bold text-kagenime-muted hover:text-kagenime-text"
                   >
                     <GithubIcon className="w-4 h-4" />
                     <span>GitHub</span>
-                    <span className="inline-flex items-center gap-1 text-yorumi-text">
+                    <span className="inline-flex items-center gap-1 text-kagenime-text">
                       <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                       {starCount}
                     </span>
@@ -1317,7 +1317,7 @@ function App() {
                       setIsMobileMenuOpen(false);
                       setIsDiscordModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-yorumi-muted hover:text-yorumi-text cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-kagenime-muted hover:text-kagenime-text cursor-pointer"
                   >
                     <DiscordIcon className="w-4 h-4" />
                     <span>Telegram</span>
@@ -1327,7 +1327,7 @@ function App() {
                 <button
                   type="button"
                   onClick={toggleDarkMode}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-yorumi-bg text-xs font-bold text-yorumi-text cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-kagenime-bg text-xs font-bold text-kagenime-text cursor-pointer"
                 >
                   {isDarkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
                   <span>{isDarkMode ? 'Light' : 'Dark'}</span>
@@ -1338,7 +1338,7 @@ function App() {
                 <button
                   type="button"
                   onClick={() => navigateTo('get-started')}
-                  className="w-full py-3 rounded-2xl bg-yorumi-main text-white font-bold text-sm active:scale-[0.98] transition-transform cursor-pointer"
+                  className="w-full py-3 rounded-2xl bg-kagenime-main text-white font-bold text-sm active:scale-[0.98] transition-transform cursor-pointer"
                 >
                   Download Kagenime
                 </button>
@@ -1364,7 +1364,7 @@ function App() {
                 >
                   <div className="group relative w-[245px] sm:w-[265px] lg:w-[255px] cursor-pointer">
                     <img
-                      src="/yorumi-home.svg"
+                      src="/kagenime-home.svg"
                       alt="Kagenime Mobile App Preview"
                       className="w-full h-auto block select-none rotate-0 lg:-rotate-[6deg] lg:group-hover:rotate-0 lg:group-hover:scale-[1.03] transition-transform duration-500 ease-out [mask-image:linear-gradient(to_bottom,black_78%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_78%,transparent_100%)] lg:[mask-image:none] lg:[-webkit-mask-image:none]"
                     />
@@ -1387,10 +1387,10 @@ function App() {
                 >
                   <motion.h1
                     variants={itemVariants}
-                    className="text-[2.15rem] sm:text-5xl lg:text-[3.5rem] font-display font-extrabold leading-[1.14] tracking-tight text-yorumi-text"
+                    className="text-[2.15rem] sm:text-5xl lg:text-[3.5rem] font-display font-extrabold leading-[1.14] tracking-tight text-kagenime-text"
                   >
                     Your{' '}
-                    <span className="inline-block px-3.5 sm:px-4 py-0.5 rounded-full bg-yorumi-text text-yorumi-bg align-baseline">
+                    <span className="inline-block px-3.5 sm:px-4 py-0.5 rounded-full bg-kagenime-text text-kagenime-bg align-baseline">
                       all-in-one anime
                     </span>{' '}
                     companion.
@@ -1398,20 +1398,20 @@ function App() {
 
                   <motion.p
                     variants={itemVariants}
-                    className="text-[15px] sm:text-lg md:text-[19px] text-yorumi-muted leading-[1.9] font-medium max-w-xl mx-auto lg:mx-0"
+                    className="text-[15px] sm:text-lg md:text-[19px] text-kagenime-muted leading-[1.9] font-medium max-w-xl mx-auto lg:mx-0"
                   >
                     Watch{' '}
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mx-0.5 rounded-lg bg-yorumi-accent/15 text-yorumi-accent font-bold text-[0.9em] align-middle">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mx-0.5 rounded-lg bg-kagenime-accent/15 text-kagenime-accent font-bold text-[0.9em] align-middle">
                       <Tv className="w-3.5 h-3.5" />
                       anime
                     </span>{' '}
                     in HD, read{' '}
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mx-0.5 rounded-lg bg-yorumi-manga/15 text-yorumi-manga font-bold text-[0.9em] align-middle">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mx-0.5 rounded-lg bg-kagenime-manga/15 text-kagenime-manga font-bold text-[0.9em] align-middle">
                       <BookOpen className="w-3.5 h-3.5" />
                       manga
                     </span>{' '}
                     &amp;{' '}
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mx-0.5 rounded-lg bg-yorumi-ln/15 text-yorumi-ln font-bold text-[0.9em] align-middle">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mx-0.5 rounded-lg bg-kagenime-ln/15 text-kagenime-ln font-bold text-[0.9em] align-middle">
                       <BookText className="w-3.5 h-3.5" />
                       light novels
                     </span>
@@ -1435,7 +1435,7 @@ function App() {
                         type="button"
                         onClick={() => setHeroDropdown((prev) => (prev === 'desktop' ? null : 'desktop'))}
                         aria-expanded={heroDropdown === 'desktop'}
-                        className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 rounded-2xl bg-yorumi-main hover:bg-yorumi-main/90 text-white font-bold text-xs sm:text-base whitespace-nowrap transition-all hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 rounded-2xl bg-kagenime-main hover:bg-kagenime-main/90 text-white font-bold text-xs sm:text-base whitespace-nowrap transition-all hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
                       >
                         <Monitor className="w-4 h-4 shrink-0" />
                         <span>Desktop</span>
@@ -1443,42 +1443,42 @@ function App() {
                       </button>
 
                       {heroDropdown === 'desktop' && (
-                        <div className="absolute left-0 sm:left-0 mt-2.5 w-60 rounded-2xl border border-yorumi-text/10 bg-yorumi-card/95 backdrop-blur-2xl p-2 shadow-2xl text-left z-50">
+                        <div className="absolute left-0 sm:left-0 mt-2.5 w-60 rounded-2xl border border-kagenime-text/10 bg-kagenime-card/95 backdrop-blur-2xl p-2 shadow-2xl text-left z-50">
                           <a
                             href={releaseDownloadUrl('Kagenime.exe')}
                             onClick={() => setHeroDropdown(null)}
-                            className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-yorumi-text/10 transition-colors"
+                            className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-kagenime-text/10 transition-colors"
                           >
-                            <WindowsIcon className="w-4 h-4 text-yorumi-text shrink-0" />
+                            <WindowsIcon className="w-4 h-4 text-kagenime-text shrink-0" />
                             <div className="min-w-0 flex-1">
-                              <div className="text-sm font-bold text-yorumi-text">Windows</div>
-                              <div className="text-[11px] text-yorumi-muted">Kagenime.exe · Win 10/11</div>
+                              <div className="text-sm font-bold text-kagenime-text">Windows</div>
+                              <div className="text-[11px] text-kagenime-muted">Kagenime.exe · Win 10/11</div>
                             </div>
-                            <Download className="w-3.5 h-3.5 text-yorumi-muted shrink-0" />
+                            <Download className="w-3.5 h-3.5 text-kagenime-muted shrink-0" />
                           </a>
                           <a
                             href={releaseDownloadUrl('Kagenime.dmg')}
                             onClick={() => setHeroDropdown(null)}
-                            className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-yorumi-text/10 transition-colors"
+                            className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-kagenime-text/10 transition-colors"
                           >
-                            <AppleIcon className="w-4 h-4 text-yorumi-text shrink-0" />
+                            <AppleIcon className="w-4 h-4 text-kagenime-text shrink-0" />
                             <div className="min-w-0 flex-1">
-                              <div className="text-sm font-bold text-yorumi-text">macOS</div>
-                              <div className="text-[11px] text-yorumi-muted">Kagenime.dmg · Apple Silicon &amp; Intel</div>
+                              <div className="text-sm font-bold text-kagenime-text">macOS</div>
+                              <div className="text-[11px] text-kagenime-muted">Kagenime.dmg · Apple Silicon &amp; Intel</div>
                             </div>
-                            <Download className="w-3.5 h-3.5 text-yorumi-muted shrink-0" />
+                            <Download className="w-3.5 h-3.5 text-kagenime-muted shrink-0" />
                           </a>
                           <a
                             href={releaseDownloadUrl('Kagenime.AppImage')}
                             onClick={() => setHeroDropdown(null)}
-                            className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-yorumi-text/10 transition-colors"
+                            className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-kagenime-text/10 transition-colors"
                           >
-                            <LinuxIcon className="w-4 h-4 text-yorumi-text shrink-0" />
+                            <LinuxIcon className="w-4 h-4 text-kagenime-text shrink-0" />
                             <div className="min-w-0 flex-1">
-                              <div className="text-sm font-bold text-yorumi-text">Linux</div>
-                              <div className="text-[11px] text-yorumi-muted">Kagenime.AppImage</div>
+                              <div className="text-sm font-bold text-kagenime-text">Linux</div>
+                              <div className="text-[11px] text-kagenime-muted">Kagenime.AppImage</div>
                             </div>
-                            <Download className="w-3.5 h-3.5 text-yorumi-muted shrink-0" />
+                            <Download className="w-3.5 h-3.5 text-kagenime-muted shrink-0" />
                           </a>
                         </div>
                       )}
@@ -1490,47 +1490,47 @@ function App() {
                         type="button"
                         onClick={() => setHeroDropdown((prev) => (prev === 'mobile' ? null : 'mobile'))}
                         aria-expanded={heroDropdown === 'mobile'}
-                        className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-2xl tarsi-card hover:opacity-90 text-yorumi-text font-bold text-xs sm:text-base whitespace-nowrap transition-all hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-2xl tarsi-card hover:opacity-90 text-kagenime-text font-bold text-xs sm:text-base whitespace-nowrap transition-all hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
                       >
-                        <Smartphone className="w-4 h-4 text-yorumi-main shrink-0" />
+                        <Smartphone className="w-4 h-4 text-kagenime-main shrink-0" />
                         <span>Mobile</span>
-                        <ChevronDown className={`w-4 h-4 shrink-0 text-yorumi-muted transition-transform duration-200 ${heroDropdown === 'mobile' ? 'rotate-180' : ''}`} />
+                        <ChevronDown className={`w-4 h-4 shrink-0 text-kagenime-muted transition-transform duration-200 ${heroDropdown === 'mobile' ? 'rotate-180' : ''}`} />
                       </button>
 
                       {heroDropdown === 'mobile' && (
-                        <div className="absolute right-0 lg:left-0 lg:right-auto mt-2.5 w-60 rounded-2xl border border-yorumi-text/10 bg-yorumi-card/95 backdrop-blur-2xl p-2 shadow-2xl text-left z-50">
+                        <div className="absolute right-0 lg:left-0 lg:right-auto mt-2.5 w-60 rounded-2xl border border-kagenime-text/10 bg-kagenime-card/95 backdrop-blur-2xl p-2 shadow-2xl text-left z-50">
                           <a
                             href={releaseDownloadUrl('Kagenime.apk')}
                             onClick={() => setHeroDropdown(null)}
-                            className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-yorumi-text/10 transition-colors"
+                            className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-kagenime-text/10 transition-colors"
                           >
-                            <Smartphone className="w-4 h-4 text-yorumi-main shrink-0" />
+                            <Smartphone className="w-4 h-4 text-kagenime-main shrink-0" />
                             <div className="min-w-0 flex-1">
-                              <div className="text-sm font-bold text-yorumi-text">Android</div>
-                              <div className="text-[11px] text-yorumi-muted">Kagenime.apk · Phones &amp; Tablets</div>
+                              <div className="text-sm font-bold text-kagenime-text">Android</div>
+                              <div className="text-[11px] text-kagenime-muted">Kagenime.apk · Phones &amp; Tablets</div>
                             </div>
-                            <Download className="w-3.5 h-3.5 text-yorumi-muted shrink-0" />
+                            <Download className="w-3.5 h-3.5 text-kagenime-muted shrink-0" />
                           </a>
                           <a
                             href={IOS_DOWNLOAD_URL}
                             onClick={() => setHeroDropdown(null)}
-                            className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-yorumi-text/10 transition-colors"
+                            className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-kagenime-text/10 transition-colors"
                           >
-                            <AppleIcon className="w-4 h-4 text-yorumi-main shrink-0" />
+                            <AppleIcon className="w-4 h-4 text-kagenime-main shrink-0" />
                             <div className="min-w-0 flex-1">
-                              <div className="text-sm font-bold text-yorumi-text">iOS (Beta)</div>
-                              <div className="text-[11px] text-yorumi-muted">Kagenime.ipa · v5.0.9 unsigned beta</div>
+                              <div className="text-sm font-bold text-kagenime-text">iOS (Beta)</div>
+                              <div className="text-[11px] text-kagenime-muted">Kagenime.ipa · v5.0.9 unsigned beta</div>
                             </div>
-                            <Download className="w-3.5 h-3.5 text-yorumi-muted shrink-0" />
+                            <Download className="w-3.5 h-3.5 text-kagenime-muted shrink-0" />
                           </a>
-                          <div className="my-1 border-t border-yorumi-text/10" />
+                          <div className="my-1 border-t border-kagenime-text/10" />
                           <button
                             type="button"
                             onClick={() => {
                               setHeroDropdown(null);
                               setIsIosInstallModalOpen(true);
                             }}
-                            className="w-full flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold text-yorumi-main hover:bg-yorumi-main/10 transition-colors cursor-pointer"
+                            className="w-full flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold text-kagenime-main hover:bg-kagenime-main/10 transition-colors cursor-pointer"
                           >
                             <span>How to install on iOS</span>
                             <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -1549,12 +1549,12 @@ function App() {
                             key={avatar.name}
                             src={avatar.src}
                             alt={avatar.name}
-                            className="w-8 h-8 rounded-full object-cover bg-yorumi-card ring-2 ring-yorumi-bg"
+                            className="w-8 h-8 rounded-full object-cover bg-kagenime-card ring-2 ring-kagenime-bg"
                           />
                         ))}
                       </div>
-                      <p className="text-sm sm:text-[15px] font-medium text-yorumi-muted">
-                        <span className="relative inline-grid align-baseline font-extrabold text-yorumi-main tabular-nums">
+                      <p className="text-sm sm:text-[15px] font-medium text-kagenime-muted">
+                        <span className="relative inline-grid align-baseline font-extrabold text-kagenime-main tabular-nums">
                           <span className="invisible col-start-1 row-start-1" aria-hidden="true">
                             {Math.max(BASE_DOWNLOAD_COUNT, totalDownloads).toLocaleString()}+
                           </span>
@@ -1565,13 +1565,13 @@ function App() {
                         downloads &amp; anime fans already love Kagenime.
                       </p>
                     </div>
-                    <p className="text-xs sm:text-sm text-yorumi-muted/85">
+                    <p className="text-xs sm:text-sm text-kagenime-muted/85">
                       Developed by{' '}
                       <a
                         href="https://github.com/davenarchives"
                         target="_blank"
                         rel="noreferrer"
-                        className="font-bold text-yorumi-text hover:text-yorumi-main hover:underline transition-colors"
+                        className="font-bold text-kagenime-text hover:text-kagenime-main hover:underline transition-colors"
                       >
                         davenarchives
                       </a>
@@ -1595,10 +1595,10 @@ function App() {
                         <Illustration />
                       </div>
                       <div>
-                        <h2 className="font-display font-extrabold text-xl sm:text-[22px] text-yorumi-text leading-snug">
+                        <h2 className="font-display font-extrabold text-xl sm:text-[22px] text-kagenime-text leading-snug">
                           {feat.title}
                         </h2>
-                        <p className="mt-2 text-sm sm:text-[15px] text-yorumi-muted leading-relaxed">
+                        <p className="mt-2 text-sm sm:text-[15px] text-kagenime-muted leading-relaxed">
                           {feat.description}
                         </p>
                       </div>
@@ -1619,7 +1619,7 @@ function App() {
                 <div className="lg:col-span-7">
                   <div className="relative rounded-[22px] overflow-hidden bg-black/40 select-none">
                     <video
-                      src="/yorumi-vid.mp4"
+                      src="/kagenime-vid.mp4"
                       autoPlay
                       loop
                       muted
@@ -1638,17 +1638,17 @@ function App() {
                 </div>
 
                 <div className="lg:col-span-5 space-y-4 text-center lg:text-left">
-                  <h2 className="text-3xl sm:text-4xl font-display font-extrabold leading-tight tracking-tight text-yorumi-text">
+                  <h2 className="text-3xl sm:text-4xl font-display font-extrabold leading-tight tracking-tight text-kagenime-text">
                     On your phone and computer — all in sync.
                   </h2>
-                  <p className="text-sm sm:text-base text-yorumi-muted leading-relaxed">
+                  <p className="text-sm sm:text-base text-kagenime-muted leading-relaxed">
                     Start an episode on Windows, Mac, or Linux, then pick up right where you left off on Android or iOS. Sign in with Discord to keep your watchlist and reading progress backed up automatically.
                   </p>
                   <div className="flex flex-nowrap items-center justify-center lg:justify-start gap-3 pt-2">
                     <button
                       type="button"
                       onClick={() => navigateTo('get-started')}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-yorumi-text text-yorumi-bg text-sm font-bold whitespace-nowrap hover:opacity-90 transition-opacity cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-kagenime-text text-kagenime-bg text-sm font-bold whitespace-nowrap hover:opacity-90 transition-opacity cursor-pointer"
                     >
                       <span>Download Kagenime</span>
                       <ArrowRight className="w-4 h-4" />
@@ -1656,7 +1656,7 @@ function App() {
                     <button
                       type="button"
                       onClick={() => handleOpenDoc('intro')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-bold whitespace-nowrap text-yorumi-muted hover:text-yorumi-text transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-bold whitespace-nowrap text-kagenime-muted hover:text-kagenime-text transition-colors cursor-pointer"
                     >
                       <span>See docs</span>
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -1675,17 +1675,17 @@ function App() {
             <section className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-6">
               {/* Closer CTA Card */}
               <div className="tarsi-card rounded-[32px] px-6 py-14 sm:py-16 text-center">
-                <h2 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-yorumi-text">
+                <h2 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-kagenime-text">
                   Start watching today.
                 </h2>
-                <p className="mt-3 text-base sm:text-lg text-yorumi-muted max-w-lg mx-auto leading-relaxed">
+                <p className="mt-3 text-base sm:text-lg text-kagenime-muted max-w-lg mx-auto leading-relaxed">
                   No sign-up needed, no ads, and completely free. Download Kagenime on desktop, Android, or iOS in seconds.
                 </p>
                 <div className="mt-8 flex flex-nowrap items-center justify-center gap-2.5 sm:gap-3">
                   <button
                     type="button"
                     onClick={() => navigateTo('get-started')}
-                    className="inline-flex items-center gap-2 px-4 sm:px-7 py-3 sm:py-3.5 rounded-2xl bg-yorumi-main hover:bg-yorumi-main/90 text-white font-bold text-xs sm:text-base whitespace-nowrap transition-all hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 sm:px-7 py-3 sm:py-3.5 rounded-2xl bg-kagenime-main hover:bg-kagenime-main/90 text-white font-bold text-xs sm:text-base whitespace-nowrap transition-all hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
                   >
                     <Download className="w-4 h-4 shrink-0" />
                     <span>Download Kagenime</span>
@@ -1694,7 +1694,7 @@ function App() {
                     href="https://github.com/seikaexe/kagenime"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-2xl bg-yorumi-bg hover:opacity-90 text-yorumi-text font-bold text-xs sm:text-base whitespace-nowrap transition-all"
+                    className="inline-flex items-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-2xl bg-kagenime-bg hover:opacity-90 text-kagenime-text font-bold text-xs sm:text-base whitespace-nowrap transition-all"
                   >
                     <GithubIcon className="w-4 h-4 shrink-0" />
                     <span>Star on GitHub</span>
@@ -1722,10 +1722,10 @@ function App() {
                 ))}
 
                 <div className="relative z-10 max-w-lg mx-auto">
-                  <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight text-yorumi-text">
+                  <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight text-kagenime-text">
                     Join the Kagenime community
                   </h2>
-                  <p className="mt-3 text-sm sm:text-base text-yorumi-muted leading-relaxed">
+                  <p className="mt-3 text-sm sm:text-base text-kagenime-muted leading-relaxed">
                     Hang out with other anime fans, share your favorite lists, suggest new ideas, or support Kagenime on Ko-fi.
                   </p>
                   <div className="mt-7 flex flex-nowrap items-center justify-center gap-2.5 sm:gap-3">
@@ -1742,9 +1742,9 @@ function App() {
                       href="https://ko-fi.com/yorumii"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2 px-4 sm:px-6 py-3 rounded-2xl bg-yorumi-bg hover:opacity-90 text-yorumi-text text-xs sm:text-sm font-bold whitespace-nowrap transition-colors"
+                      className="inline-flex items-center gap-2 px-4 sm:px-6 py-3 rounded-2xl bg-kagenime-bg hover:opacity-90 text-kagenime-text text-xs sm:text-sm font-bold whitespace-nowrap transition-colors"
                     >
-                      <KofiIcon className="w-4 h-4 text-yorumi-main shrink-0" />
+                      <KofiIcon className="w-4 h-4 text-kagenime-main shrink-0" />
                       <span>Support on Ko-fi</span>
                     </a>
                   </div>
@@ -1764,10 +1764,10 @@ function App() {
               className="flex flex-col md:flex-row md:items-end justify-between gap-6 text-center md:text-left"
             >
               <div className="space-y-2.5 max-w-xl mx-auto md:mx-0">
-                <h1 className="text-4xl sm:text-5xl font-display font-extrabold tracking-tight text-yorumi-text">
+                <h1 className="text-4xl sm:text-5xl font-display font-extrabold tracking-tight text-kagenime-text">
                   Download Kagenime
                 </h1>
-                <p className="text-base sm:text-lg text-yorumi-muted leading-relaxed">
+                <p className="text-base sm:text-lg text-kagenime-muted leading-relaxed">
                   Free and ad-free on Windows, Mac, Linux, Android, and iOS. Pick your device to get started.
                 </p>
               </div>
@@ -1776,7 +1776,7 @@ function App() {
                 <button
                   type="button"
                   onClick={() => handleOpenDoc('changelogs')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full tarsi-card hover:opacity-90 text-yorumi-text text-xs sm:text-sm font-bold transition-opacity cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full tarsi-card hover:opacity-90 text-kagenime-text text-xs sm:text-sm font-bold transition-opacity cursor-pointer"
                 >
                   <span>What&apos;s new in {RELEASE_TAG}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1785,7 +1785,7 @@ function App() {
                   href={RELEASES_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full tarsi-card hover:opacity-90 text-yorumi-muted hover:text-yorumi-text text-xs sm:text-sm font-bold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full tarsi-card hover:opacity-90 text-kagenime-muted hover:text-kagenime-text text-xs sm:text-sm font-bold transition-colors"
                 >
                   <span>All releases</span>
                   <ExternalLink className="w-3.5 h-3.5 opacity-70" />
@@ -1801,8 +1801,8 @@ function App() {
                   onClick={() => setMobileDownloadTab('mobile')}
                   className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     mobileDownloadTab === 'mobile'
-                      ? 'bg-yorumi-main text-white shadow'
-                      : 'text-yorumi-muted hover:text-yorumi-text'
+                      ? 'bg-kagenime-main text-white shadow'
+                      : 'text-kagenime-muted hover:text-kagenime-text'
                   }`}
                 >
                   <Smartphone className="w-3.5 h-3.5" />
@@ -1813,8 +1813,8 @@ function App() {
                   onClick={() => setMobileDownloadTab('desktop')}
                   className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     mobileDownloadTab === 'desktop'
-                      ? 'bg-yorumi-main text-white shadow'
-                      : 'text-yorumi-muted hover:text-yorumi-text'
+                      ? 'bg-kagenime-main text-white shadow'
+                      : 'text-kagenime-muted hover:text-kagenime-text'
                   }`}
                 >
                   <Monitor className="w-3.5 h-3.5" />
@@ -1824,7 +1824,7 @@ function App() {
             </div>
 
             {/* Platform Download Cards */}
-            <div id="yorumi-desktop" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div id="kagenime-desktop" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
               {[
                 {
                   id: 'windows',
@@ -1861,7 +1861,7 @@ function App() {
                   group: 'mobile' as const,
                   name: 'Android',
                   subtitle: 'Android 7.0+ phones & tablets',
-                  icon: <Smartphone className="w-6 h-6 text-yorumi-main" />,
+                  icon: <Smartphone className="w-6 h-6 text-kagenime-main" />,
                   cta: 'Download .apk',
                   href: releaseDownloadUrl('Kagenime.apk'),
                   secondaryLabel: 'All Android files',
@@ -1873,7 +1873,7 @@ function App() {
                   group: 'mobile' as const,
                   name: 'iOS (v5.0.9 Beta)',
                   subtitle: 'iPhone & iPad via SideStore',
-                  icon: <AppleIcon className="w-6 h-6 text-yorumi-main" />,
+                  icon: <AppleIcon className="w-6 h-6 text-kagenime-main" />,
                   cta: 'Download .ipa',
                   href: IOS_DOWNLOAD_URL,
                   secondaryLabel: 'How to install',
@@ -1883,20 +1883,20 @@ function App() {
               ].map((platform) => (
                 <div
                   key={platform.id}
-                  id={platform.id === 'android' ? 'yorumi-android' : platform.id === 'ios' ? 'yorumi-ios' : undefined}
+                  id={platform.id === 'android' ? 'kagenime-android' : platform.id === 'ios' ? 'kagenime-ios' : undefined}
                   className={`${
                     platform.group === mobileDownloadTab ? 'flex' : 'hidden sm:flex'
                   } tarsi-card rounded-[28px] p-5 flex-col justify-between gap-7 hover:-translate-y-1 transition-transform duration-300`}
                 >
                   <div className="space-y-3">
-                    <div className="text-yorumi-text">
+                    <div className="text-kagenime-text">
                       {platform.icon}
                     </div>
                     <div>
-                      <h2 className="text-xl font-display font-extrabold text-yorumi-text">
+                      <h2 className="text-xl font-display font-extrabold text-kagenime-text">
                         {platform.name}
                       </h2>
-                      <p className="mt-1 text-xs sm:text-[13px] text-yorumi-muted leading-relaxed">
+                      <p className="mt-1 text-xs sm:text-[13px] text-kagenime-muted leading-relaxed">
                         {platform.subtitle}
                       </p>
                     </div>
@@ -1907,8 +1907,8 @@ function App() {
                       href={platform.href}
                       className={`w-full h-11 flex items-center justify-center gap-1.5 px-2.5 rounded-2xl font-bold text-[12px] xl:text-[13px] hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap ${
                         platform.primary
-                          ? 'bg-yorumi-main text-white'
-                          : 'bg-yorumi-text text-yorumi-bg'
+                          ? 'bg-kagenime-main text-white'
+                          : 'bg-kagenime-text text-kagenime-bg'
                       }`}
                     >
                       <Download className="w-3.5 h-3.5 shrink-0" />
@@ -1918,7 +1918,7 @@ function App() {
                       <button
                         type="button"
                         onClick={platform.onSecondaryClick}
-                        className="w-full h-8 flex items-center justify-center text-xs font-semibold text-yorumi-main hover:opacity-80 transition-opacity cursor-pointer"
+                        className="w-full h-8 flex items-center justify-center text-xs font-semibold text-kagenime-main hover:opacity-80 transition-opacity cursor-pointer"
                       >
                         {platform.secondaryLabel}
                       </button>
@@ -1927,7 +1927,7 @@ function App() {
                         href={'secondaryHref' in platform && platform.secondaryHref ? platform.secondaryHref : RELEASE_URL}
                         target="_blank"
                         rel="noreferrer"
-                        className="w-full h-8 flex items-center justify-center text-xs font-semibold text-yorumi-muted hover:text-yorumi-text transition-colors"
+                        className="w-full h-8 flex items-center justify-center text-xs font-semibold text-kagenime-muted hover:text-kagenime-text transition-colors"
                       >
                         {'secondaryLabel' in platform && platform.secondaryLabel ? platform.secondaryLabel : `All ${platform.name} files`}
                       </a>
@@ -1940,34 +1940,34 @@ function App() {
             {/* What's New Summary Card */}
             <div className="tarsi-card rounded-[28px] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
-                <h2 className="text-lg sm:text-xl font-display font-extrabold text-yorumi-text">
+                <h2 className="text-lg sm:text-xl font-display font-extrabold text-kagenime-text">
                   What&apos;s new in {RELEASE_TAG}
                 </h2>
-                <p className="text-sm text-yorumi-muted leading-relaxed">
+                <p className="text-sm text-kagenime-muted leading-relaxed">
                   Choose Sub or Dub for playback and downloads, resume from Spotlight or details, and try Chitanda for Japanese light novels.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => handleOpenDoc('changelogs')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-yorumi-bg hover:opacity-90 text-yorumi-text text-sm font-bold transition-opacity shrink-0 self-start lg:self-center cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-kagenime-bg hover:opacity-90 text-kagenime-text text-sm font-bold transition-opacity shrink-0 self-start lg:self-center cursor-pointer"
               >
                 <span>Read full changelog</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Standalone Yorumi CLI Section (Tabbed) */}
-            <div id="yorumi-cli" className="tarsi-card rounded-[28px] p-6 sm:p-8 space-y-6">
+            {/* Standalone Kagenime CLI Section (Tabbed) */}
+            <div id="kagenime-cli" className="tarsi-card rounded-[28px] p-6 sm:p-8 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2.5">
-                    <Terminal className="w-5 h-5 text-yorumi-main" />
-                    <h2 className="text-xl sm:text-2xl font-display font-extrabold text-yorumi-text">
-                      Prefer the terminal? Try Yorumi CLI
+                    <Terminal className="w-5 h-5 text-kagenime-main" />
+                    <h2 className="text-xl sm:text-2xl font-display font-extrabold text-kagenime-text">
+                      Prefer the terminal? Try Kagenime CLI
                     </h2>
                   </div>
-                  <p className="text-sm text-yorumi-muted">
+                  <p className="text-sm text-kagenime-muted">
                     Watch and download anime straight from your terminal with mpv or VLC — works on its own with no setup.
                   </p>
                 </div>
@@ -1977,16 +1977,16 @@ function App() {
                     href="https://yorumi-cli.vercel.app/docs.html"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-yorumi-bg hover:opacity-90 text-yorumi-text text-xs font-bold transition-opacity"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-kagenime-bg hover:opacity-90 text-kagenime-text text-xs font-bold transition-opacity"
                   >
                     <span>CLI Docs</span>
                     <ExternalLink className="w-3.5 h-3.5 opacity-70" />
                   </a>
                   <a
-                    href="https://github.com/davenarchives/yorumi-cli"
+                    href="https://github.com/seikaexe/kagenime-cli"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-yorumi-bg hover:opacity-90 text-yorumi-text text-xs font-bold transition-opacity"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-kagenime-bg hover:opacity-90 text-kagenime-text text-xs font-bold transition-opacity"
                   >
                     <GithubIcon className="w-3.5 h-3.5" />
                     <span>GitHub</span>
@@ -1998,15 +1998,15 @@ function App() {
                 const cliTabs = {
                   windows: {
                     label: 'Windows PowerShell',
-                    cmd: 'iwr -useb https://raw.githubusercontent.com/davenarchives/yorumi-cli/main/install.ps1 | iex',
+                    cmd: 'iwr -useb https://raw.githubusercontent.com/seikaexe/kagenime-cli/main/install.ps1 | iex',
                   },
                   unix: {
                     label: 'macOS / Linux',
-                    cmd: 'curl -fsSL https://raw.githubusercontent.com/davenarchives/yorumi-cli/main/install.sh | bash',
+                    cmd: 'curl -fsSL https://raw.githubusercontent.com/seikaexe/kagenime-cli/main/install.sh | bash',
                   },
                   scoop: {
                     label: 'Scoop',
-                    cmd: 'scoop bucket add yorumi https://github.com/davenarchives/yorumi-cli && scoop install yorumi-cli',
+                    cmd: 'scoop bucket add kagenime https://github.com/seikaexe/kagenime-cli && scoop install kagenime-cli',
                   },
                 };
                 const activeCli = cliTabs[cliInstallTab];
@@ -2020,8 +2020,8 @@ function App() {
                           onClick={() => setCliInstallTab(key)}
                           className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                             cliInstallTab === key
-                              ? 'bg-yorumi-main text-white'
-                              : 'bg-yorumi-bg text-yorumi-muted hover:text-yorumi-text'
+                              ? 'bg-kagenime-main text-white'
+                              : 'bg-kagenime-bg text-kagenime-muted hover:text-kagenime-text'
                           }`}
                         >
                           {cliTabs[key].label}
@@ -2029,14 +2029,14 @@ function App() {
                       ))}
                     </div>
 
-                    <div className="rounded-2xl bg-yorumi-bg p-4 flex items-center justify-between gap-4 font-mono text-xs sm:text-sm">
-                      <span className="overflow-x-auto whitespace-nowrap no-scrollbar select-all text-yorumi-text font-medium">
+                    <div className="rounded-2xl bg-kagenime-bg p-4 flex items-center justify-between gap-4 font-mono text-xs sm:text-sm">
+                      <span className="overflow-x-auto whitespace-nowrap no-scrollbar select-all text-kagenime-text font-medium">
                         {activeCli.cmd}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleCopy(activeCli.cmd, `cli-${cliInstallTab}`)}
-                        className="px-3 py-1.5 rounded-xl tarsi-card hover:opacity-90 text-yorumi-text transition-all shrink-0 flex items-center gap-1.5 text-xs font-sans font-bold cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl tarsi-card hover:opacity-90 text-kagenime-text transition-all shrink-0 flex items-center gap-1.5 text-xs font-sans font-bold cursor-pointer"
                         aria-label="Copy Command"
                       >
                         {copiedCommand === `cli-${cliInstallTab}` ? (
@@ -2076,7 +2076,7 @@ function App() {
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         aria-label="Back to top"
-        className={`fixed bottom-6 right-6 z-50 w-11 h-11 rounded-full tarsi-card text-yorumi-text hover:bg-yorumi-main hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer ${
+        className={`fixed bottom-6 right-6 z-50 w-11 h-11 rounded-full tarsi-card text-kagenime-text hover:bg-kagenime-main hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer ${
           showBackToTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'
         }`}
       >
@@ -2270,49 +2270,49 @@ function App() {
       )}
 
       {/* Clean Flat Multi-Column Footer */}
-      <footer className="w-full bg-yorumi-bg">
+      <footer className="w-full bg-kagenime-bg">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-14 grid grid-cols-2 md:grid-cols-5 gap-10">
           <div className="col-span-2 space-y-3">
             <div className="flex items-center gap-2.5">
               <img src="/kagenime.webp" alt="Kagenime" className="w-7 h-7 rounded-lg" />
-              <span className="font-display font-extrabold text-lg text-yorumi-text">Kagenime</span>
+              <span className="font-display font-extrabold text-lg text-kagenime-text">Kagenime</span>
             </div>
-            <p className="text-xs sm:text-sm text-yorumi-muted max-w-xs leading-relaxed">
+            <p className="text-xs sm:text-sm text-kagenime-muted max-w-xs leading-relaxed">
               Free &amp; open-source anime, manga, and light novel app for desktop and Android.
             </p>
-            <p className="text-xs text-yorumi-muted/70 pt-1">
+            <p className="text-xs text-kagenime-muted/70 pt-1">
               &copy; {new Date().getFullYear()} Kagenime. All rights reserved.
             </p>
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-yorumi-text">Product</h3>
-            <ul className="space-y-2 text-sm text-yorumi-muted">
-              <li><a href="/#features" onClick={(e) => handleSpaLinkClick(e, () => scrollToAnchor('features'))} className="hover:text-yorumi-text transition-colors cursor-pointer">Features</a></li>
-              <li><a href="/#previews" onClick={(e) => handleSpaLinkClick(e, () => scrollToAnchor('previews'))} className="hover:text-yorumi-text transition-colors cursor-pointer">Previews</a></li>
-              <li><a href="/download" onClick={(e) => handleSpaLinkClick(e, () => navigateTo('get-started'))} className="hover:text-yorumi-text transition-colors cursor-pointer">Download</a></li>
-              <li><a href="/changelogs" onClick={(e) => handleSpaLinkClick(e, () => handleOpenDoc('changelogs'))} className="hover:text-yorumi-text transition-colors cursor-pointer">Changelogs</a></li>
-              <li><a href={RELEASES_URL} target="_blank" rel="noreferrer" className="hover:text-yorumi-text transition-colors">Releases</a></li>
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-kagenime-text">Product</h3>
+            <ul className="space-y-2 text-sm text-kagenime-muted">
+              <li><a href="/#features" onClick={(e) => handleSpaLinkClick(e, () => scrollToAnchor('features'))} className="hover:text-kagenime-text transition-colors cursor-pointer">Features</a></li>
+              <li><a href="/#previews" onClick={(e) => handleSpaLinkClick(e, () => scrollToAnchor('previews'))} className="hover:text-kagenime-text transition-colors cursor-pointer">Previews</a></li>
+              <li><a href="/download" onClick={(e) => handleSpaLinkClick(e, () => navigateTo('get-started'))} className="hover:text-kagenime-text transition-colors cursor-pointer">Download</a></li>
+              <li><a href="/changelogs" onClick={(e) => handleSpaLinkClick(e, () => handleOpenDoc('changelogs'))} className="hover:text-kagenime-text transition-colors cursor-pointer">Changelogs</a></li>
+              <li><a href={RELEASES_URL} target="_blank" rel="noreferrer" className="hover:text-kagenime-text transition-colors">Releases</a></li>
             </ul>
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-yorumi-text">Learn</h3>
-            <ul className="space-y-2 text-sm text-yorumi-muted">
-              <li><a href="/docs" onClick={(e) => handleSpaLinkClick(e, () => handleOpenDoc('intro'))} className="hover:text-yorumi-text transition-colors cursor-pointer">User Guide</a></li>
-              <li><a href="/docs/setup" onClick={(e) => handleSpaLinkClick(e, () => handleOpenDoc('setup'))} className="hover:text-yorumi-text transition-colors cursor-pointer">Self-Host Setup</a></li>
-              <li><a href="/docs/scraper" onClick={(e) => handleSpaLinkClick(e, () => handleOpenDoc('scraper'))} className="hover:text-yorumi-text transition-colors cursor-pointer">Scraper API</a></li>
-              <li><a href="/docs/cli" onClick={(e) => handleSpaLinkClick(e, () => handleOpenDoc('cli'))} className="hover:text-yorumi-text transition-colors cursor-pointer">Yorumi CLI</a></li>
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-kagenime-text">Learn</h3>
+            <ul className="space-y-2 text-sm text-kagenime-muted">
+              <li><a href="/docs" onClick={(e) => handleSpaLinkClick(e, () => handleOpenDoc('intro'))} className="hover:text-kagenime-text transition-colors cursor-pointer">User Guide</a></li>
+              <li><a href="/docs/setup" onClick={(e) => handleSpaLinkClick(e, () => handleOpenDoc('setup'))} className="hover:text-kagenime-text transition-colors cursor-pointer">Self-Host Setup</a></li>
+              <li><a href="/docs/scraper" onClick={(e) => handleSpaLinkClick(e, () => handleOpenDoc('scraper'))} className="hover:text-kagenime-text transition-colors cursor-pointer">Scraper API</a></li>
+              <li><a href="/docs/cli" onClick={(e) => handleSpaLinkClick(e, () => handleOpenDoc('cli'))} className="hover:text-kagenime-text transition-colors cursor-pointer">Kagenime CLI</a></li>
             </ul>
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-yorumi-text">Community</h3>
-            <ul className="space-y-2 text-sm text-yorumi-muted">
-              <li><a href="https://t.me/kagenime" target="_blank" rel="noreferrer" className="hover:text-yorumi-text transition-colors">Discord</a></li>
-              <li><a href="https://github.com/seikaexe/kagenime" target="_blank" rel="noreferrer" className="hover:text-yorumi-text transition-colors">GitHub</a></li>
-              <li><a href="https://ko-fi.com/yorumii" target="_blank" rel="noreferrer" className="hover:text-yorumi-text transition-colors">Ko-fi</a></li>
-              <li><a href="https://github.com/davenarchives/yorumi-cli" target="_blank" rel="noreferrer" className="hover:text-yorumi-text transition-colors">Yorumi CLI</a></li>
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-kagenime-text">Community</h3>
+            <ul className="space-y-2 text-sm text-kagenime-muted">
+              <li><a href="https://t.me/kagenime" target="_blank" rel="noreferrer" className="hover:text-kagenime-text transition-colors">Discord</a></li>
+              <li><a href="https://github.com/seikaexe/kagenime" target="_blank" rel="noreferrer" className="hover:text-kagenime-text transition-colors">GitHub</a></li>
+              <li><a href="https://ko-fi.com/yorumii" target="_blank" rel="noreferrer" className="hover:text-kagenime-text transition-colors">Ko-fi</a></li>
+              <li><a href="https://github.com/seikaexe/kagenime-cli" target="_blank" rel="noreferrer" className="hover:text-kagenime-text transition-colors">Kagenime CLI</a></li>
             </ul>
           </div>
         </div>

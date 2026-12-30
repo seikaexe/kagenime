@@ -168,7 +168,7 @@ function MenuRouteOrSidebar({
         const tab = new URLSearchParams(location.search).get('tab') || undefined;
         navigate('/', { replace: true });
         window.setTimeout(() => {
-            window.dispatchEvent(new CustomEvent('yorumi-open-menu-subpage', { detail: { subpage, tab } }));
+            window.dispatchEvent(new CustomEvent('kagenime-open-menu-subpage', { detail: { subpage, tab } }));
         }, 0);
     }, [isWideViewport, location.search, navigate, subpage]);
 
@@ -188,29 +188,29 @@ export function AppRoutes({ pageRevision = 0 }: { pageRevision?: number }) {
         const dispatchRoute = (targetPath: string) => {
             const menuTarget = parseMenuSubpageRoute(targetPath);
             if (menuTarget && typeof window !== 'undefined' && window.innerWidth >= 768) {
-                window.dispatchEvent(new CustomEvent('yorumi-open-menu-subpage', { detail: menuTarget }));
+                window.dispatchEvent(new CustomEvent('kagenime-open-menu-subpage', { detail: menuTarget }));
                 return;
             }
             navigate(targetPath);
         };
 
-        const win = window as Window & { __YORUMI_PENDING_ROUTE__?: string | null };
-        const pending = win.__YORUMI_PENDING_ROUTE__;
+        const win = window as Window & { __KAGENIME_PENDING_ROUTE__?: string | null };
+        const pending = win.__KAGENIME_PENDING_ROUTE__;
         if (pending && typeof pending === 'string') {
-            win.__YORUMI_PENDING_ROUTE__ = null;
+            win.__KAGENIME_PENDING_ROUTE__ = null;
             dispatchRoute(pending);
         }
 
         const handleNativeNavigate = (event: Event) => {
             const path = (event as CustomEvent<{ path?: string }>).detail?.path;
             if (path && typeof path === 'string') {
-                win.__YORUMI_PENDING_ROUTE__ = null;
+                win.__KAGENIME_PENDING_ROUTE__ = null;
                 dispatchRoute(path);
             }
         };
 
-        window.addEventListener('yorumi-native-navigate', handleNativeNavigate);
-        return () => window.removeEventListener('yorumi-native-navigate', handleNativeNavigate);
+        window.addEventListener('kagenime-native-navigate', handleNativeNavigate);
+        return () => window.removeEventListener('kagenime-native-navigate', handleNativeNavigate);
     }, [navigate]);
 
     useEffect(() => {

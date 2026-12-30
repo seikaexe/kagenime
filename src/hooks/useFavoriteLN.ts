@@ -8,7 +8,7 @@ export interface FavoriteLNItem {
 }
 
 const FAVORITE_LN_KEY = 'yorumi_favorite_ln';
-const STORAGE_EVENT = 'yorumi-storage-updated';
+const STORAGE_EVENT = 'kagenime-storage-updated';
 
 const readFavorites = (): FavoriteLNItem[] => {
     try {

@@ -1613,8 +1613,8 @@ export function AnimeProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         const handleStorageUpdated = () => refreshWatchedEpisodes();
-        window.addEventListener('yorumi-storage-updated', handleStorageUpdated);
-        return () => window.removeEventListener('yorumi-storage-updated', handleStorageUpdated);
+        window.addEventListener('kagenime-storage-updated', handleStorageUpdated);
+        return () => window.removeEventListener('kagenime-storage-updated', handleStorageUpdated);
     }, [selectedAnime, user?.uid]);
 
     const markEpisodeComplete = (episodeKey: number | string) => {

@@ -56,11 +56,11 @@ export function useMangaDownloads() {
         };
 
         listeners.add(handleGlobalProgress);
-        window.addEventListener('yorumi-manga-downloads-updated', handleUpdate);
+        window.addEventListener('kagenime-manga-downloads-updated', handleUpdate);
 
         return () => {
             listeners.delete(handleGlobalProgress);
-            window.removeEventListener('yorumi-manga-downloads-updated', handleUpdate);
+            window.removeEventListener('kagenime-manga-downloads-updated', handleUpdate);
         };
     }, [loadDownloads]);
 

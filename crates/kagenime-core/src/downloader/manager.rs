@@ -217,7 +217,7 @@ impl DownloadManager {
             Some("LightNovels") => "LightNovels",
             _ => "Anime",
         };
-        let target = base.join("Yorumi").join(sub);
+        let target = base.join("Kagenime").join(sub);
         let _ = fs::create_dir_all(&target);
 
         #[cfg(target_os = "windows")]

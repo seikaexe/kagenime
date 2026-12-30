@@ -1052,7 +1052,7 @@ export const downloadService = {
                     animeId: targetId,
                     episodeNumber: epNum,
                 });
-                window.dispatchEvent(new CustomEvent('yorumi-downloads-updated'));
+                window.dispatchEvent(new CustomEvent('kagenime-downloads-updated'));
                 if (downloaded) {
                     return offlineSubtitles?.length
                         ? { ...downloaded, subtitles: offlineSubtitles }
@@ -1141,7 +1141,7 @@ export const downloadService = {
                 };
                 await this.saveDownload(downloadedItem);
                 if (typeof window !== 'undefined') {
-                    window.dispatchEvent(new CustomEvent('yorumi-downloads-updated'));
+                    window.dispatchEvent(new CustomEvent('kagenime-downloads-updated'));
                 }
                 reportProgress({
                     animeId,

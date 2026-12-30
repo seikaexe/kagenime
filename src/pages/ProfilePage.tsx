@@ -100,7 +100,7 @@ export default function ProfilePage() {
                 {/* Greeting Content */}
                 <div className="relative z-10 flex flex-col items-center mt-4 md:mt-10 px-4 text-center">
                     <h1 className="text-4xl md:text-8xl font-black text-white tracking-tight mb-4 drop-shadow-2xl">
-                        Hi, <span className={isMangaOverview ? 'text-yorumi-manga' : 'text-yorumi-accent'}>{user.displayName?.split(' ')[0] || 'User'}</span>
+                        Hi, <span className={isMangaOverview ? 'text-kagenime-manga' : 'text-kagenime-accent'}>{user.displayName?.split(' ')[0] || 'User'}</span>
                     </h1>
                     <p className="text-gray-200 text-lg md:text-2xl font-medium drop-shadow-lg">
                         Welcome back to your personal hub
@@ -127,7 +127,7 @@ export default function ProfilePage() {
                             onClick={() => handleTabChange('manga-overview')}
                             icon={<Book className={activeTab === 'manga-overview' ? "w-5 h-5 fill-current" : "w-5 h-5"} />}
                             label="Manga Overview"
-                            activeClassName="text-yorumi-manga border-yorumi-manga"
+                            activeClassName="text-kagenime-manga border-kagenime-manga"
                         />
                         <TabButton
                             active={activeTab === 'import-export'}
@@ -167,7 +167,7 @@ const TabButton = ({
     onClick,
     icon,
     label,
-    activeClassName = 'text-yorumi-accent border-yorumi-accent'
+    activeClassName = 'text-kagenime-accent border-kagenime-accent'
 }: {
     active: boolean;
     onClick: () => void;
@@ -340,7 +340,7 @@ const RecentActivity = () => {
                 posterImage,
                 bannerImage,
                 subtitle: `Read Chapter ${item.chapterNumber} of`,
-                titleColor: 'text-yorumi-manga'
+                titleColor: 'text-kagenime-manga'
             };
         });
 
@@ -449,7 +449,7 @@ const ProfileTab = ({ user, avatar }: { user: any, avatar: string | null }) => {
                         <div className="flex justify-center sm:justify-start sm:pt-1">
                             <div className="relative w-24 h-24 shrink-0">
                                 <div
-                                    style={{borderColor:prefs.border}} className="group/avatar w-full h-full rounded-full overflow-hidden border-4 border-[#3cb6ff] shadow-xl bg-yorumi-main cursor-pointer"
+                                    style={{borderColor:prefs.border}} className="group/avatar w-full h-full rounded-full overflow-hidden border-4 border-[#3cb6ff] shadow-xl bg-kagenime-main cursor-pointer"
                                     onClick={() => setIsAvatarModalOpen(true)}
                                 >
                                     {avatar ? (
@@ -482,14 +482,14 @@ const ProfileTab = ({ user, avatar }: { user: any, avatar: string | null }) => {
                                             type="text"
                                             value={newName}
                                             onChange={(e) => setNewName(e.target.value)}
-                                            className="bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-white outline-none focus:border-yorumi-accent flex-1 font-bold text-base"
+                                            className="bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-white outline-none focus:border-kagenime-accent flex-1 font-bold text-base"
                                             placeholder="Enter display name"
                                             autoFocus
                                         />
                                         <button
                                             onClick={handleSave}
                                             disabled={loading}
-                                            className="p-2 bg-yorumi-accent text-black rounded-lg hover:bg-yorumi-accent/80 transition-colors disabled:opacity-50"
+                                            className="p-2 bg-kagenime-accent text-black rounded-lg hover:bg-kagenime-accent/80 transition-colors disabled:opacity-50"
                                         >
                                             <Check className="w-4 h-4" />
                                         </button>
@@ -607,7 +607,7 @@ type ImportMode = 'merge' | 'replace';
 type ImportSource = 'mal' | 'al' | 'file';
 type EpisodeHistoryMap = Record<string, Array<number | string>>;
 
-type YorumiBackupLibrary = {
+type KagenimeBackupLibrary = {
     watchList?: WatchListItem[];
     readList?: ReadListItem[];
     continueWatching?: WatchProgress[];
@@ -624,10 +624,10 @@ type YorumiBackupLibrary = {
     favoriteManga?: FavoriteMangaItem[];
 };
 
-type YorumiBackupPayload = {
+type KagenimeBackupPayload = {
     app?: string;
     exportedAt?: string;
-    library?: YorumiBackupLibrary;
+    library?: KagenimeBackupLibrary;
 };
 
 type ImportedAnimeListResult = {
@@ -1030,7 +1030,7 @@ const ImportExportTab = () => {
     const [exportStatus, setExportStatus] = useState('');
     const [busy, setBusy] = useState(false);
 
-    const buildLibrary = (): YorumiBackupLibrary => ({
+    const buildLibrary = (): KagenimeBackupLibrary => ({
         watchList,
         readList,
         continueWatching: continueWatchingList,
@@ -1047,7 +1047,7 @@ const ImportExportTab = () => {
         favoriteManga
     });
 
-    const buildBackupPayload = (): YorumiBackupPayload => ({
+    const buildBackupPayload = (): KagenimeBackupPayload => ({
         app: 'Kagenime',
         exportedAt: new Date().toISOString(),
         library: buildLibrary()
@@ -1080,9 +1080,9 @@ const ImportExportTab = () => {
         if (exportFormat === 'json') {
             downloadBackupFile(`kagenime-backup-${stamp}.json`, JSON.stringify(buildBackupPayload(), null, 2), 'application/json');
         } else if (exportFormat === 'text') {
-            downloadBackupFile(`yorumi-library-${stamp}.txt`, buildTextExport(), 'text/plain');
+            downloadBackupFile(`kagenime-library-${stamp}.txt`, buildTextExport(), 'text/plain');
         } else {
-            downloadBackupFile(`yorumi-anime-${stamp}.xml`, buildMalXmlExport(), 'application/xml');
+            downloadBackupFile(`kagenime-anime-${stamp}.xml`, buildMalXmlExport(), 'application/xml');
         }
         setExportStatus('Export ready.');
     };
@@ -1095,20 +1095,20 @@ const ImportExportTab = () => {
         setImportStatus('');
     };
 
-    const parseImportLibrary = (): YorumiBackupLibrary => {
+    const parseImportLibrary = (): KagenimeBackupLibrary => {
         if (!selectedFileContent.trim()) {
             throw new Error('Choose a Kagenime JSON backup first.');
         }
 
-        const parsed = JSON.parse(selectedFileContent) as YorumiBackupPayload | YorumiBackupLibrary;
+        const parsed = JSON.parse(selectedFileContent) as KagenimeBackupPayload | KagenimeBackupLibrary;
         const library = 'library' in parsed ? parsed.library : parsed;
         if (!library || typeof library !== 'object') {
             throw new Error('This file does not look like a Kagenime backup.');
         }
-        return library as YorumiBackupLibrary;
+        return library as KagenimeBackupLibrary;
     };
 
-    const applyImportedLibrary = async (incoming: YorumiBackupLibrary) => {
+    const applyImportedLibrary = async (incoming: KagenimeBackupLibrary) => {
         const replace = importMode === 'replace';
         const importedWatchList = Array.isArray(incoming.watchList) ? incoming.watchList : [];
         const importedReadList = Array.isArray(incoming.readList) ? incoming.readList : [];
@@ -1250,7 +1250,7 @@ const ImportExportTab = () => {
                                     value={malUsername}
                                     onChange={(event) => setMalUsername(event.target.value)}
                                     placeholder="MAL username"
-                                    className="w-full bg-[#20272e] text-white placeholder:text-gray-500 rounded-lg px-4 py-3 outline-none border border-transparent focus:border-yorumi-accent/70"
+                                    className="w-full bg-[#20272e] text-white placeholder:text-gray-500 rounded-lg px-4 py-3 outline-none border border-transparent focus:border-kagenime-accent/70"
                                 />
 
                                 <div className="text-white font-bold">AL username</div>
@@ -1259,7 +1259,7 @@ const ImportExportTab = () => {
                                     value={anilistUsername}
                                     onChange={(event) => setAnilistUsername(event.target.value)}
                                     placeholder="AniList username"
-                                    className="w-full bg-[#20272e] text-white placeholder:text-gray-500 rounded-lg px-4 py-3 outline-none border border-transparent focus:border-yorumi-accent/70"
+                                    className="w-full bg-[#20272e] text-white placeholder:text-gray-500 rounded-lg px-4 py-3 outline-none border border-transparent focus:border-kagenime-accent/70"
                                 />
 
                                 <div className="text-white font-bold">File</div>
@@ -1295,7 +1295,7 @@ const ImportExportTab = () => {
                             <button
                                 onClick={handleImport}
                                 disabled={busy || (importSource === 'file' && !selectedFileContent)}
-                                className="w-full py-3.5 rounded-lg bg-yorumi-accent hover:bg-yorumi-accent/90 text-black font-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full py-3.5 rounded-lg bg-kagenime-accent hover:bg-kagenime-accent/90 text-black font-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {busy ? 'Importing...' : 'Import'}
                             </button>
@@ -1319,7 +1319,7 @@ const ImportExportTab = () => {
 
                             <button
                                 onClick={handleExport}
-                                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-lg bg-yorumi-accent hover:bg-yorumi-accent/90 text-black font-black transition-colors"
+                                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-lg bg-kagenime-accent hover:bg-kagenime-accent/90 text-black font-black transition-colors"
                             >
                                 <Download className="w-5 h-5" />
                                 Export
@@ -1329,14 +1329,14 @@ const ImportExportTab = () => {
 
                     {panel === 'import' && importStatus && (
                         <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-gray-300">
-                            <AlertCircle className="w-4 h-4 text-yorumi-accent" />
+                            <AlertCircle className="w-4 h-4 text-kagenime-accent" />
                             {importStatus}
                         </div>
                     )}
 
                     {panel === 'export' && exportStatus && (
                         <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-gray-300">
-                            <AlertCircle className="w-4 h-4 text-yorumi-accent" />
+                            <AlertCircle className="w-4 h-4 text-kagenime-accent" />
                             {exportStatus}
                         </div>
                     )}
@@ -1492,11 +1492,11 @@ const MangaStatsOverview = () => {
 
     useEffect(() => {
         const onStorageUpdated = () => setStatsTick((v) => v + 1);
-        window.addEventListener('yorumi-storage-updated', onStorageUpdated as EventListener);
-        return () => window.removeEventListener('yorumi-storage-updated', onStorageUpdated as EventListener);
+        window.addEventListener('kagenime-storage-updated', onStorageUpdated as EventListener);
+        return () => window.removeEventListener('kagenime-storage-updated', onStorageUpdated as EventListener);
     }, []);
     const hasAccountMangaHistory = readList.length > 0 || continueReadingList.length > 0 || favorites.length > 0;
-    const valueClassName = hasAccountMangaHistory ? 'text-yorumi-manga' : 'text-gray-400';
+    const valueClassName = hasAccountMangaHistory ? 'text-kagenime-manga' : 'text-gray-400';
     const chapterHistory = storage.getChapterHistory();
     const mangaCompletionCache = React.useMemo(() => storage.getMangaCompletionCache(), [statsTick]);
     const normalizeTitleKey = (title?: string) =>
@@ -1585,7 +1585,7 @@ const MangaFavoriteBoard = () => {
                 <h3 className="text-xs font-bold text-gray-500">Favorite Mangas</h3>
                 <button
                     onClick={() => navigate('/manga/favorites')}
-                    className="text-xs text-yorumi-manga hover:text-yorumi-manga/80 font-semibold"
+                    className="text-xs text-kagenime-manga hover:text-kagenime-manga/80 font-semibold"
                 >
                     See All
                 </button>
@@ -1601,7 +1601,7 @@ const MangaFavoriteBoard = () => {
                             <button
                                 key={item.id}
                                 onClick={() => navigate(`/manga/details/${item.id}`)}
-                                className="aspect-[2/3] rounded-lg overflow-hidden border border-white/10 hover:border-yorumi-manga/70 transition-colors"
+                                className="aspect-[2/3] rounded-lg overflow-hidden border border-white/10 hover:border-kagenime-manga/70 transition-colors"
                             >
                                 <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
                             </button>
@@ -1653,7 +1653,7 @@ const MangaReadListCarousel = () => {
                             </button>
                         </div>
                     )}
-                    <button onClick={() => navigate('/manga/read-list')} className="text-xs text-yorumi-manga hover:text-yorumi-manga/80 font-semibold">
+                    <button onClick={() => navigate('/manga/read-list')} className="text-xs text-kagenime-manga hover:text-kagenime-manga/80 font-semibold">
                         View All
                     </button>
                 </div>
@@ -1980,7 +1980,7 @@ const MangaContinueReadingHighlights = ({ showSeeAll = false }: { showSeeAll?: b
                 <div className="flex items-center justify-between mb-4 px-1">
                     <h3 className="text-xs font-bold text-gray-500">Continue Reading</h3>
                     {showSeeAll && (
-                        <button onClick={() => navigate('/manga/continue-reading')} className="text-xs text-yorumi-manga hover:text-yorumi-manga/80 font-semibold">
+                        <button onClick={() => navigate('/manga/continue-reading')} className="text-xs text-kagenime-manga hover:text-kagenime-manga/80 font-semibold">
                             View All
                         </button>
                     )}
@@ -1998,7 +1998,7 @@ const MangaContinueReadingHighlights = ({ showSeeAll = false }: { showSeeAll?: b
             <div className="flex items-center justify-between mb-4 px-1">
                 <h3 className="text-xs font-bold text-gray-500">Continue Reading</h3>
                 {showSeeAll && (
-                    <button onClick={() => navigate('/manga/continue-reading')} className="text-xs text-yorumi-manga hover:text-yorumi-manga/80 font-semibold">
+                    <button onClick={() => navigate('/manga/continue-reading')} className="text-xs text-kagenime-manga hover:text-kagenime-manga/80 font-semibold">
                         View All
                     </button>
                 )}
@@ -2023,7 +2023,7 @@ const MangaContinueReadingHighlights = ({ showSeeAll = false }: { showSeeAll?: b
                         </div>
                         <div className="flex-1 min-w-0 flex flex-col justify-center relative z-10 px-4 md:px-5 py-3 md:py-4">
                             <p className="text-[13px] md:text-[15px] font-bold text-gray-100 mb-0.5 truncate">Read Chapter {item.chapterNumber} of</p>
-                            <p className="text-[13px] md:text-[15px] font-bold text-yorumi-manga truncate">{item.mangaTitle}</p>
+                            <p className="text-[13px] md:text-[15px] font-bold text-kagenime-manga truncate">{item.mangaTitle}</p>
                         </div>
                     </div>
                 ))}
@@ -2041,8 +2041,8 @@ const AnimeStatsOverview = () => {
 
     useEffect(() => {
         const onStorageUpdated = () => setStatsTick((v) => v + 1);
-        window.addEventListener('yorumi-storage-updated', onStorageUpdated as EventListener);
-        return () => window.removeEventListener('yorumi-storage-updated', onStorageUpdated as EventListener);
+        window.addEventListener('kagenime-storage-updated', onStorageUpdated as EventListener);
+        return () => window.removeEventListener('kagenime-storage-updated', onStorageUpdated as EventListener);
     }, []);
 
     const episodeHistory = React.useMemo(() => {
@@ -2221,7 +2221,7 @@ const FavoriteAnimeBoard = () => {
                 <h3 className="text-xs font-bold text-gray-500">Favorite Animes</h3>
                 <button
                     onClick={() => navigate('/anime/favorites')}
-                    className="text-xs text-yorumi-accent hover:text-yorumi-accent/80 font-semibold"
+                    className="text-xs text-kagenime-accent hover:text-kagenime-accent/80 font-semibold"
                 >
                     See All
                 </button>
@@ -2237,7 +2237,7 @@ const FavoriteAnimeBoard = () => {
                             <button
                                 key={item.id}
                                 onClick={() => navigate(`/anime/details/${item.id}`)}
-                                className="aspect-[2/3] rounded-lg overflow-hidden border border-white/10 hover:border-yorumi-accent/70 transition-colors"
+                                className="aspect-[2/3] rounded-lg overflow-hidden border border-white/10 hover:border-kagenime-accent/70 transition-colors"
                             >
                                 <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
                             </button>
@@ -2289,7 +2289,7 @@ const AnimeWatchListCarousel = () => {
                             </button>
                         </div>
                     )}
-                    <button onClick={() => navigate('/anime/watch-list')} className="text-xs text-yorumi-accent hover:text-yorumi-accent/80 font-semibold">
+                    <button onClick={() => navigate('/anime/watch-list')} className="text-xs text-kagenime-accent hover:text-kagenime-accent/80 font-semibold">
                         View All
                     </button>
                 </div>
@@ -2360,7 +2360,7 @@ const AnimeContinueWatchingHighlights = ({ showSeeAll = false }: { showSeeAll?: 
                 <div className="flex items-center justify-between mb-4 px-1">
                     <h3 className="text-xs font-bold text-gray-500">Continue Watching</h3>
                     {showSeeAll && (
-                        <button onClick={() => navigate('/anime/continue-watching')} className="text-xs text-yorumi-accent hover:text-yorumi-accent/80 font-semibold">
+                        <button onClick={() => navigate('/anime/continue-watching')} className="text-xs text-kagenime-accent hover:text-kagenime-accent/80 font-semibold">
                             View All
                         </button>
                     )}
@@ -2378,7 +2378,7 @@ const AnimeContinueWatchingHighlights = ({ showSeeAll = false }: { showSeeAll?: 
             <div className="flex items-center justify-between mb-4 px-1">
                 <h3 className="text-xs font-bold text-gray-500">Continue Watching</h3>
                 {showSeeAll && (
-                    <button onClick={() => navigate('/anime/continue-watching')} className="text-xs text-yorumi-accent hover:text-yorumi-accent/80 font-semibold">
+                    <button onClick={() => navigate('/anime/continue-watching')} className="text-xs text-kagenime-accent hover:text-kagenime-accent/80 font-semibold">
                         View All
                     </button>
                 )}
@@ -2410,13 +2410,13 @@ const AnimeContinueWatchingHighlights = ({ showSeeAll = false }: { showSeeAll?: 
                                 <div className="mt-1">
                                     <div className="flex items-center justify-between text-[12px] font-bold">
                                         <span className="text-gray-100">EP {item.episodeNumber}</span>
-                                        <span className="text-yorumi-accent">
+                                        <span className="text-kagenime-accent">
                                             {formatClock(item.positionSeconds)} / {formatClock(item.durationSeconds)}
                                         </span>
                                     </div>
                                     <div className="mt-1 h-1 bg-white/15 rounded-full overflow-hidden">
                                         <div
-                                            className="h-full bg-yorumi-accent"
+                                            className="h-full bg-kagenime-accent"
                                             style={{ width: `${getProgressPercent(item)}%` }}
                                         />
                                     </div>

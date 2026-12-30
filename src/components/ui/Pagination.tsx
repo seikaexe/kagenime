@@ -11,7 +11,7 @@ export default function Pagination({
     currentPage,
     lastPage,
     onPageChange,
-    accentColor = 'text-yorumi-accent'
+    accentColor = 'text-kagenime-accent'
 }: PaginationProps) {
     // Generate page numbers to display
     const getPageNumbers = () => {
@@ -35,7 +35,7 @@ export default function Pagination({
     };
 
     const pages = getPageNumbers();
-    // Extract base color name for bg logic (e.g. 'text-yorumi-accent' -> 'bg-yorumi-accent')
+    // Extract base color name for bg logic (e.g. 'text-kagenime-accent' -> 'bg-kagenime-accent')
     const activeBgClass = accentColor.replace('text-', 'bg-');
     const goToPage = (page: number) => {
         const nextPage = Math.min(lastPage, Math.max(1, page));

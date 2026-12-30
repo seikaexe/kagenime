@@ -7,7 +7,7 @@ type Props = { fallback?: string; onBack?: () => void; children?: ReactNode };
 export default function CatalogBackButton({ fallback = '/', onBack, children }: Props) {
     const navigate = useNavigate();
     return (
-        <div className={`yorumi-mobile-catalog-header fixed left-4 right-28 z-[150] flex h-9 items-center gap-2 text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] ${
+        <div className={`kagenime-mobile-catalog-header fixed left-4 right-28 z-[150] flex h-9 items-center gap-2 text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] ${
             children ? 'md:static md:mb-8 md:gap-4' : 'md:absolute md:left-8 md:right-auto'
         }`}>
             <button

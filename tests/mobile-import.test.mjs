@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 
 // Optional WebKit run uses an external Playwright install and a persistent
 // profile, since ephemeral WebKit contexts may disable IndexedDB blob writes.
-const webkitPath = process.env.YORUMI_WEBKIT_PLAYWRIGHT;
+const webkitPath = process.env.KAGENIME_WEBKIT_PLAYWRIGHT;
 
 // Exercise real Chrome IndexedDB and separate origins with a simulated Android
 // WebMessage transport. Never read a device profile or a real user's library.
@@ -58,7 +58,7 @@ test('v5.0.9 storage survives interruption, retry and a second launch', async t 
             const table = () => db.transaction(name, 'readwrite').objectStore(name);
             if (create) {
                 const blob = new Blob([new Uint8Array(300123).fill(67)], {type: 'image/png'});
-                const data = { id: 'sample', downloadedAt: 55, filePath: 'Download/Yorumi/test', content: 'chapter',
+                const data = { id: 'sample', downloadedAt: 55, filePath: 'Download/Kagenime/test', content: 'chapter',
                     videoBlob: blob, pages: [{blob}, {blob}] };
                 if (inline) await req(table().add(data));
                 else await req(table().add(kind === 'offline_image_store' ? blob : { position: 123 }, 'sample'));
@@ -86,8 +86,8 @@ test('v5.0.9 storage survives interruption, retry and a second launch', async t 
             raw = JSON.stringify({event:'legacy',data:{text:'{"type":"error","message":"interrupted"}',last:true}});
         }
         await target.evaluate(data => {
-            if (window.__yorumiLegacyReceive) window.__yorumiLegacyReceive(data);
-            else window.YorumiAndroid.onmessage({data});
+            if (window.__kagenimeLegacyReceive) window.__kagenimeLegacyReceive(data);
+            else window.KagenimeAndroid.onmessage({data});
         }, raw);
     });
     await source.evaluate(ios => {
@@ -99,14 +99,14 @@ test('v5.0.9 storage survives interruption, retry and a second launch', async t 
         const { id, method } = JSON.parse(raw);
         if (method === 'legacyStart') await source.addScriptTag({content:legacy});
         if (method === 'legacyNext') await source.evaluate(() => { window.nextRecord(); });
-        if (!webkitPath) await target.evaluate(id => window.YorumiAndroid.onmessage({data:JSON.stringify({id})}), id);
+        if (!webkitPath) await target.evaluate(id => window.KagenimeAndroid.onmessage({data:JSON.stringify({id})}), id);
     });
     await target.evaluate(() => {
         window.__TAURI_INTERNALS__ = {invoke: (command, {action}) => {
             if (command !== 'ios_legacy') throw Error('Unexpected command');
             return window.transport(JSON.stringify({method:['legacyStart','legacyNext','legacyEnd'][action]}));
         }};
-        window.YorumiAndroid = { postMessage: window.transport };
+        window.KagenimeAndroid = { postMessage: window.transport };
     });
     const run = () => target.evaluate(() => window.upgrade.migrateMobileData());
     await assert.rejects(run, /interrupted/);

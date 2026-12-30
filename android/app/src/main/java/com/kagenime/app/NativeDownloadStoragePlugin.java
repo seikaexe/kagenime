@@ -163,7 +163,7 @@ public class NativeDownloadStoragePlugin extends Plugin {
                 pausedOperations.remove(operationId);
                 cancelledOperations.remove(operationId);
             }
-        }, "yorumi-native-download").start();
+        }, "kagenime-native-download").start();
     }
 
     @PluginMethod
@@ -188,7 +188,7 @@ public class NativeDownloadStoragePlugin extends Plugin {
             } catch (Exception error) {
                 call.reject(error.getMessage(), error);
             }
-        }, "yorumi-native-write").start();
+        }, "kagenime-native-write").start();
     }
 
     @PluginMethod

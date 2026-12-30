@@ -46,8 +46,8 @@ export default function ScrollToTop({ threshold = 400, className = '', activeTab
         });
     };
 
-    const bgColor = activeTab === 'ln' ? 'bg-amber-400 text-black' : activeTab === 'manga' ? 'bg-yorumi-manga text-black' : 'bg-yorumi-accent text-black';
-    const hoverColor = activeTab === 'ln' ? 'hover:bg-amber-300' : activeTab === 'manga' ? 'hover:bg-yorumi-manga/90' : 'hover:bg-yorumi-accent/90';
+    const bgColor = activeTab === 'ln' ? 'bg-amber-400 text-black' : activeTab === 'manga' ? 'bg-kagenime-manga text-black' : 'bg-kagenime-accent text-black';
+    const hoverColor = activeTab === 'ln' ? 'hover:bg-amber-300' : activeTab === 'manga' ? 'hover:bg-kagenime-manga/90' : 'hover:bg-kagenime-accent/90';
 
     return (
         <m.button

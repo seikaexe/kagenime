@@ -13,7 +13,7 @@ export async function migrateMobileData() {
     const completed = android ? marker : 'yorumi_ios_import_v2';
     if (localStorage.getItem(completed)) return;
     const ios = android ? undefined : (await import('@tauri-apps/api/core')).invoke;
-    const bridge = window as Window & { __yorumiLegacyReceive?: (raw: string) => void };
+    const bridge = window as Window & { __kagenimeLegacyReceive?: (raw: string) => void };
     let database: IDBDatabase | undefined;
     const blobs = new Map<number, Blob[]>();
     function decode(_key: string, value: unknown) {
@@ -97,13 +97,13 @@ export async function migrateMobileData() {
             };
             reset();
             if (ios) {
-                bridge.__yorumiLegacyReceive = raw => {
+                bridge.__kagenimeLegacyReceive = raw => {
                     try { void process(JSON.parse(raw).data).catch(reject); }
                     catch (error) { reject(error); }
                 };
                 stop = () => {
                     clearTimeout(timer);
-                    delete bridge.__yorumiLegacyReceive;
+                    delete bridge.__kagenimeLegacyReceive;
                     void ios('ios_legacy', { action: 2 }).catch(() => {});
                 };
                 void ios('ios_legacy', { action: 0 }).catch(reject);

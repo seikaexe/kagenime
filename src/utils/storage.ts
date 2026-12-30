@@ -278,7 +278,7 @@ const clearLegacyUnscopedProgressStorage = () => {
 
 const emitStorageUpdated = () => {
     if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('yorumi-storage-updated'));
+        window.dispatchEvent(new CustomEvent('kagenime-storage-updated'));
     }
 };
 

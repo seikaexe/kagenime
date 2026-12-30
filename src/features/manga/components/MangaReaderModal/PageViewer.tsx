@@ -489,7 +489,7 @@ export default function PageViewer({
                 {isLoading ? (
                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 py-20 text-center">
                         <img src={sleepingGif} alt="Loading..." className="w-24 h-24 object-contain rounded-full" />
-                        <p className="text-yorumi-manga font-bold text-base tracking-wide animate-pulse">Loading chapter content...</p>
+                        <p className="text-kagenime-manga font-bold text-base tracking-wide animate-pulse">Loading chapter content...</p>
                     </div>
                 ) : pages.length > 0 ? (
                     isLongstripMode ? (
@@ -510,7 +510,7 @@ export default function PageViewer({
                                     >
                                         {segment.loading ? (
                                             <div className="w-full bg-black py-20 flex flex-col items-center justify-center gap-3">
-                                                <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/15 border-t-yorumi-manga" />
+                                                <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/15 border-t-kagenime-manga" />
                                                 <span className="text-xs text-zinc-400">Loading {segment.chapter.title}…</span>
                                             </div>
                                         ) : (

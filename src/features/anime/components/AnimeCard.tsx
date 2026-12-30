@@ -259,7 +259,7 @@ const AnimeCard: React.FC<AnimeCardProps> = ({
                                 e.stopPropagation();
                                 onToggleList(anime);
                             }}
-                            className={`absolute bottom-2 right-2 z-10 flex h-10 w-10 items-center justify-center rounded-full transition-colors ${inList ? 'bg-yorumi-accent text-black hover:bg-yorumi-accent/80' : 'bg-[#1c2433]/90 text-white hover:bg-[#2b364a]'}`}
+                            className={`absolute bottom-2 right-2 z-10 flex h-10 w-10 items-center justify-center rounded-full transition-colors ${inList ? 'bg-kagenime-accent text-black hover:bg-kagenime-accent/80' : 'bg-[#1c2433]/90 text-white hover:bg-[#2b364a]'}`}
                             title={inList ? 'Remove from List' : 'Add to List'}
                         >
                             {inList ? (
@@ -289,7 +289,7 @@ const AnimeCard: React.FC<AnimeCardProps> = ({
                                 {primaryMetaLabel}
                             </p>
 
-                            <p className="text-sm font-bold text-yorumi-accent line-clamp-1">
+                            <p className="text-sm font-bold text-kagenime-accent line-clamp-1">
                                 {studioName}
                             </p>
 
@@ -307,7 +307,7 @@ const AnimeCard: React.FC<AnimeCardProps> = ({
                             {tooltipAnime.genres && tooltipAnime.genres.length > 0 && (
                                 <div className="flex flex-wrap gap-2 pt-1">
                                     {tooltipAnime.genres.slice(0, 3).map((genre, index) => (
-                                        <span key={`${getGenreName(genre)}-${index}`} className="rounded-full bg-yorumi-accent px-3 py-1 text-[11px] font-extrabold lowercase tracking-wide text-[#061523]">
+                                        <span key={`${getGenreName(genre)}-${index}`} className="rounded-full bg-kagenime-accent px-3 py-1 text-[11px] font-extrabold lowercase tracking-wide text-[#061523]">
                                             {getGenreName(genre)}
                                         </span>
                                     ))}
@@ -318,7 +318,7 @@ const AnimeCard: React.FC<AnimeCardProps> = ({
                 )}
             </div>
 
-            <h3 className="line-clamp-2 text-xs font-semibold leading-tight text-gray-100 transition-colors group-hover:text-yorumi-accent md:text-sm">
+            <h3 className="line-clamp-2 text-xs font-semibold leading-tight text-gray-100 transition-colors group-hover:text-kagenime-accent md:text-sm">
                 {displayTitle}
             </h3>
         </m.div>

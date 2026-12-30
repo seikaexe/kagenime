@@ -5609,7 +5609,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "yorumi"
+name = "kagenime"
 version = "1.0.0"
 dependencies = [
  "async-trait",

@@ -41,7 +41,7 @@ jobs:
         run: python scripts/normalize-tauri-artifact.py
       - uses: actions/upload-artifact@v4
         with:
-          name: yorumi-desktop-${{ matrix.os }}
+          name: kagenime-desktop-${{ matrix.os }}
           path: |
             release-assets/desktop/*
             target/**/release/bundle/**/*.exe

@@ -10,7 +10,7 @@ fn main() {
         cc::Build::new()
             .file("mobile/LegacyImport.m")
             .flag("-fobjc-arc")
-            .compile("yorumi_legacy");
+            .compile("kagenime_legacy");
     }
     tauri_build::build()
 }

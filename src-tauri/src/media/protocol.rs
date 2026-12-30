@@ -3,7 +3,7 @@ use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use tauri::http::{header, Request, Response, StatusCode};
 use tauri::{UriSchemeResponder, Url};
-use yorumi_core::media::{proxy_media_request, MediaProxyResponse};
+use kagenime_core::media::{proxy_media_request, MediaProxyResponse};
 
 fn to_tauri_response(res: MediaProxyResponse) -> Response<Vec<u8>> {
     let mut builder = Response::builder()

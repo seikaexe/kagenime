@@ -81,11 +81,11 @@ const ChapterList = ({
     useEffect(() => {
         const toggleSort = () => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc');
         const toggleView = () => onViewModeChange?.(viewMode === 'list' ? 'grid' : 'list');
-        window.addEventListener('yorumi:manga:toggle-sort', toggleSort);
-        window.addEventListener('yorumi:manga:toggle-view', toggleView);
+        window.addEventListener('kagenime:manga:toggle-sort', toggleSort);
+        window.addEventListener('kagenime:manga:toggle-view', toggleView);
         return () => {
-            window.removeEventListener('yorumi:manga:toggle-sort', toggleSort);
-            window.removeEventListener('yorumi:manga:toggle-view', toggleView);
+            window.removeEventListener('kagenime:manga:toggle-sort', toggleSort);
+            window.removeEventListener('kagenime:manga:toggle-view', toggleView);
         };
     }, [onViewModeChange, viewMode]);
 
@@ -164,7 +164,7 @@ const ChapterList = ({
                                 className={`relative aspect-square flex items-center justify-center rounded-[14px] transition-all duration-200 text-center group
                                     ${isRead ? 'opacity-50 bg-white/[0.04]' : 'bg-white/[0.06] hover:bg-white/[0.09]'} active:scale-95 cursor-pointer`}
                             >
-                                <span className={`font-semibold text-sm leading-tight ${isRead ? 'text-gray-400' : 'text-gray-100 group-hover:text-yorumi-manga'} transition-colors line-clamp-2`}>
+                                <span className={`font-semibold text-sm leading-tight ${isRead ? 'text-gray-400' : 'text-gray-100 group-hover:text-kagenime-manga'} transition-colors line-clamp-2`}>
                                     {ch.title.match(/(?:chapter|ch\.?)\s*([\d.]+)/i)?.[1] || ch.title.match(/[\d.]+/)?.[0] || String(index + 1)}
                                 </span>
                                 {subtitleStr && (
@@ -214,9 +214,9 @@ const ChapterList = ({
                                 className="flex items-center justify-between gap-2.5 py-2.5 px-0 sm:px-3 transition-all duration-150 text-left group hover:bg-white/[0.03] active:bg-white/[0.06] rounded-xl cursor-pointer"
                             >
                                 <div className={`flex items-center gap-2.5 min-w-0 flex-1 ${isRead ? 'opacity-50' : ''}`}>
-                                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isRead ? 'bg-zinc-600' : 'bg-yorumi-manga shadow-[0_0_8px_rgba(229,57,69,0.5)]'}`} />
+                                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isRead ? 'bg-zinc-600' : 'bg-kagenime-manga shadow-[0_0_8px_rgba(229,57,69,0.5)]'}`} />
                                     <div className="flex flex-col min-w-0">
-                                        <span className={`font-medium text-[14px] sm:text-[15px] leading-snug ${isRead ? 'text-zinc-400' : 'text-zinc-100 group-hover:text-yorumi-manga'} transition-colors line-clamp-1`}>
+                                        <span className={`font-medium text-[14px] sm:text-[15px] leading-snug ${isRead ? 'text-zinc-400' : 'text-zinc-100 group-hover:text-kagenime-manga'} transition-colors line-clamp-1`}>
                                             {mainStr}{subtitleStr ? ` : ${subtitleStr}` : ''}
                                         </span>
                                         <div className="flex items-center gap-1.5 text-xs text-zinc-400/80 font-normal mt-0.5">
@@ -402,11 +402,11 @@ export default function MangaDetailsPage() {
     const [storageReadVersion, setStorageReadVersion] = useState(0);
     useEffect(() => {
         const bump = () => setStorageReadVersion((v) => v + 1);
-        window.addEventListener('yorumi-storage-updated', bump);
-        window.addEventListener('yorumi-offline-history-restored', bump);
+        window.addEventListener('kagenime-storage-updated', bump);
+        window.addEventListener('kagenime-offline-history-restored', bump);
         return () => {
-            window.removeEventListener('yorumi-storage-updated', bump);
-            window.removeEventListener('yorumi-offline-history-restored', bump);
+            window.removeEventListener('kagenime-storage-updated', bump);
+            window.removeEventListener('kagenime-offline-history-restored', bump);
         };
     }, []);
 
@@ -567,7 +567,7 @@ export default function MangaDetailsPage() {
     return (
         <div className="relative min-h-screen overflow-x-hidden bg-[#070707] text-white pb-24 md:pb-16 fade-in animate-in duration-300" style={{ paddingBottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))' }}>
             <div
-                className={`fixed inset-x-0 yorumi-mobile-details-header z-40 md:hidden border-b transition-colors duration-300 ${compactFab ? 'border-purple-400/15 bg-[#24202b]/95 backdrop-blur-xl' : 'border-transparent bg-transparent'}`}
+                className={`fixed inset-x-0 kagenime-mobile-details-header z-40 md:hidden border-b transition-colors duration-300 ${compactFab ? 'border-purple-400/15 bg-[#24202b]/95 backdrop-blur-xl' : 'border-transparent bg-transparent'}`}
             >
                 <div className="flex h-14 items-center gap-3 px-4">
                     <button type="button" onClick={handleBack} className="grid h-10 w-10 shrink-0 place-items-center text-white/90 transition-colors active:text-white" aria-label="Go back">
@@ -576,10 +576,10 @@ export default function MangaDetailsPage() {
                     <div className={`min-w-0 flex-1 text-[20px] font-semibold text-white/90 truncate transition-opacity duration-300 ${compactFab ? 'opacity-100' : 'opacity-0'}`}>
                         {displayTitle}
                     </div>
-                    <button type="button" onClick={() => window.dispatchEvent(new Event('yorumi:manga:toggle-sort'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85 transition-colors active:text-white" aria-label="Toggle newest or oldest">
+                    <button type="button" onClick={() => window.dispatchEvent(new Event('kagenime:manga:toggle-sort'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85 transition-colors active:text-white" aria-label="Toggle newest or oldest">
                         <ArrowUpDown className="h-5 w-5" />
                     </button>
-                    <button type="button" onClick={() => window.dispatchEvent(new Event('yorumi:manga:toggle-view'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85 transition-colors active:text-white" aria-label="Toggle chapter view">
+                    <button type="button" onClick={() => window.dispatchEvent(new Event('kagenime:manga:toggle-view'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85 transition-colors active:text-white" aria-label="Toggle chapter view">
                         {viewMode === 'list' ? <Grid2X2 className="h-5 w-5" /> : <List className="h-5 w-5" />}
                     </button>
                     <div className="relative">

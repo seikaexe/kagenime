@@ -5,12 +5,12 @@ const { checkBackend } = require('./check-dev-backend.cjs');
 (async () => {
   const status = await checkBackend();
   if (status === 'ready') {
-    console.log('[Tauri dev] Reusing the Yorumi backend on port 3001.');
+    console.log('[Tauri dev] Reusing the Kagenime backend on port 3001.');
     setInterval(() => {}, 60_000);
     return;
   }
   if (status === 'occupied') {
-    console.error('[Tauri dev] Port 3001 is occupied by another service. Stop it before starting Yorumi.');
+    console.error('[Tauri dev] Port 3001 is occupied by another service. Stop it before starting Kagenime.');
     process.exitCode = 1;
     return;
   }

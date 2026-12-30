@@ -1,7 +1,7 @@
 import { scraperService } from './scraper.service';
 import { acquireLock, releaseLock } from '../../utils/redis-cache';
 
-const WARMER_LOCK_KEY = 'yorumi:scraper-warmer:lock';
+const WARMER_LOCK_KEY = 'kagenime:scraper-warmer:lock';
 const DEFAULT_INTERVAL_MS = 10 * 60 * 1000;
 const DEFAULT_LOCK_SECONDS = 8 * 60;
 

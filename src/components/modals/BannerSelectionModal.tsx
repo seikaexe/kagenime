@@ -67,13 +67,13 @@ export default function BannerSelectionModal({ isOpen, onClose, currentBanner, o
                                 value={customUrl}
                                 onChange={(e) => setCustomUrl(e.target.value)}
                                 placeholder="https://example.com/banner.jpg"
-                                className="flex-1 bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-white outline-none focus:border-yorumi-accent"
+                                className="flex-1 bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-white outline-none focus:border-kagenime-accent"
                             />
                             <button
                                 onClick={() => {
                                     if (customUrl.trim()) onSelectBanner(customUrl.trim());
                                 }}
-                                className="px-4 py-2 bg-yorumi-accent text-black font-bold rounded-lg hover:bg-yorumi-accent/80 transition-colors"
+                                className="px-4 py-2 bg-kagenime-accent text-black font-bold rounded-lg hover:bg-kagenime-accent/80 transition-colors"
                             >
                                 Apply
                             </button>

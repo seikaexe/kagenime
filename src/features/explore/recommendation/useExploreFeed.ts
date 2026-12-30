@@ -137,8 +137,8 @@ export function useExploreFeed() {
             void initFreshSession();
         };
 
-        window.addEventListener('yorumi-explore-refresh', handleRefresh);
-        return () => window.removeEventListener('yorumi-explore-refresh', handleRefresh);
+        window.addEventListener('kagenime-explore-refresh', handleRefresh);
+        return () => window.removeEventListener('kagenime-explore-refresh', handleRefresh);
     }, [initFreshSession]);
 
     /**

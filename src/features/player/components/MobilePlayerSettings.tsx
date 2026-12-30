@@ -38,21 +38,21 @@ export default function MobilePlayerSettings({ actions, settings, toggles, volum
             if (view) setView('');
             else close();
         };
-        window.addEventListener('yorumi-native-back', back, true);
+        window.addEventListener('kagenime-native-back', back, true);
         window.addEventListener('keydown', back, true);
         return () => {
-            window.removeEventListener('yorumi-native-back', back, true);
+            window.removeEventListener('kagenime-native-back', back, true);
             window.removeEventListener('keydown', back, true);
         };
     }, [close, view]);
 
     return createPortal(
-        <div className="yorumi-settings-backdrop fixed inset-0 z-[2147483647] flex items-end justify-center text-white"
+        <div className="kagenime-settings-backdrop fixed inset-0 z-[2147483647] flex items-end justify-center text-white"
             data-player-interactive="true"
             onPointerDown={e => e.stopPropagation()} onTouchStart={e => e.stopPropagation()}
             onClick={e => { e.stopPropagation(); if (e.target === e.currentTarget) close(); }}>
             <section ref={sheetRef} role="dialog" aria-modal="true" aria-label="Player settings"
-                className="yorumi-settings-sheet flex w-full flex-col overflow-hidden rounded-t-[26px] border-t border-white/10 bg-[#121318] px-4">
+                className="kagenime-settings-sheet flex w-full flex-col overflow-hidden rounded-t-[26px] border-t border-white/10 bg-[#121318] px-4">
                 <div className="touch-none shrink-0 select-none pb-3 pt-2.5">
                     <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/30" />
                     <div className="flex items-center gap-2 pl-1">

@@ -9,7 +9,7 @@ export interface FavoriteAnimeItem {
 }
 
 const FAVORITE_ANIME_KEY = 'yorumi_favorite_anime';
-const STORAGE_EVENT = 'yorumi-storage-updated';
+const STORAGE_EVENT = 'kagenime-storage-updated';
 
 const readFavorites = (): FavoriteAnimeItem[] => {
     try {

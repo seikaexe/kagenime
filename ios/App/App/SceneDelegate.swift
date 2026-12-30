@@ -16,14 +16,14 @@ private let ytHudCleanerJS = """
             'ytm-custom-control,.ytm-autonav-overlay,.c3-overlay,.icon-button.player-control-play-pause-icon' +
             '{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;}';
         var style = document.createElement('style');
-        style.id = 'yorumi-yt-hud-cleaner';
+        style.id = 'kagenime-yt-hud-cleaner';
         style.textContent = css;
         (document.head || document.documentElement).appendChild(style);
     } catch (e) {}
 })();
 """
 
-final class YorumiBridgeViewController: CAPBridgeViewController {
+final class KagenimeBridgeViewController: CAPBridgeViewController {
     var statusBarHiddenFlag = false
 
     override var prefersStatusBarHidden: Bool { statusBarHiddenFlag }
@@ -66,7 +66,7 @@ final class ImmersiveModePlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func setStatusBarHidden(_ hidden: Bool) {
         DispatchQueue.main.async { [weak self] in
-            if let vc = self?.bridge?.viewController as? YorumiBridgeViewController {
+            if let vc = self?.bridge?.viewController as? KagenimeBridgeViewController {
                 vc.statusBarHiddenFlag = hidden
                 vc.setNeedsStatusBarAppearanceUpdate()
             }
@@ -119,7 +119,7 @@ final class LocalMediaProxyPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "createUrl", returnType: CAPPluginReturnPromise),
     ]
 
-    private static let queue = DispatchQueue(label: "com.yorumi.localmediaproxy", qos: .userInitiated)
+    private static let queue = DispatchQueue(label: "com.kagenime.localmediaproxy", qos: .userInitiated)
     private static var listener: NWListener?
     private static var boundPort: UInt16 = 0
 
@@ -330,7 +330,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         window = UIWindow(windowScene: windowScene)
         window?.overrideUserInterfaceStyle = .dark
-        window?.rootViewController = YorumiBridgeViewController()
+        window?.rootViewController = KagenimeBridgeViewController()
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)

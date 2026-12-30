@@ -39,7 +39,7 @@ const cleanupIncompleteElectronDownloads = () => {
 if (shouldRunStandaloneServer) {
     const startServer = async () => {
         cleanupIncompleteElectronDownloads();
-        logger.info('Starting Yorumi backend server');
+        logger.info('Starting Kagenime backend server');
 
         const server = app.listen(port, () => {
             logger.info(`Server is running on http://localhost:${port}`);
@@ -47,7 +47,7 @@ if (shouldRunStandaloneServer) {
 
         server.on('error', (err: any) => {
             if (err.code === 'EADDRINUSE') {
-                logger.warn(`Port ${port} is already in use. Yorumi backend may already be running.`);
+                logger.warn(`Port ${port} is already in use. Kagenime backend may already be running.`);
             } else {
                 logger.error('Backend server error:', err);
             }

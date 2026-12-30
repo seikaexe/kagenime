@@ -10,7 +10,7 @@ module.exports = {
                 sans: ['"Nunito Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
             },
             colors: {
-                yorumi: {
+                kagenime: {
                     main: '#00A3FF',  // vibrant Blue
                     accent: '#3DB4F2', // Light Sky Blue (Anime)
                     manga: '#c084fc',  // Light Purple (Manga)

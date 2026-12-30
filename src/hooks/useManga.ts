@@ -130,11 +130,11 @@ export function useManga() {
         };
 
         refreshReadHistory();
-        window.addEventListener('yorumi-storage-updated', refreshReadHistory);
-        window.addEventListener('yorumi-offline-history-restored', refreshReadHistory);
+        window.addEventListener('kagenime-storage-updated', refreshReadHistory);
+        window.addEventListener('kagenime-offline-history-restored', refreshReadHistory);
         return () => {
-            window.removeEventListener('yorumi-storage-updated', refreshReadHistory);
-            window.removeEventListener('yorumi-offline-history-restored', refreshReadHistory);
+            window.removeEventListener('kagenime-storage-updated', refreshReadHistory);
+            window.removeEventListener('kagenime-offline-history-restored', refreshReadHistory);
         };
     }, [selectedManga]);
 

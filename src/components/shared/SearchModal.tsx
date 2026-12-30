@@ -289,7 +289,7 @@ export default function SearchModal({ isOpen, onClose, type }: SearchModalProps)
                                                     setSearchQuery(suggestion.correctedQuery);
                                                     inputRef.current?.focus();
                                                 }}
-                                                className="font-semibold text-yorumi-accent underline decoration-yorumi-accent/50 underline-offset-2 hover:text-white transition-colors"
+                                                className="font-semibold text-kagenime-accent underline decoration-kagenime-accent/50 underline-offset-2 hover:text-white transition-colors"
                                             >
                                                 {suggestion.correctedQuery}
                                             </button>
@@ -298,7 +298,7 @@ export default function SearchModal({ isOpen, onClose, type }: SearchModalProps)
                                     )}
                                     {isSearching ? (
                                         <div className="flex items-center justify-center gap-3 py-12 text-sm text-gray-400">
-                                            <div className={`w-6 h-6 border-2 border-transparent rounded-full animate-spin ${type === 'manga' ? 'border-t-yorumi-manga' : type === 'ln' ? 'border-t-amber-400' : 'border-t-yorumi-accent'}`} />
+                                            <div className={`w-6 h-6 border-2 border-transparent rounded-full animate-spin ${type === 'manga' ? 'border-t-kagenime-manga' : type === 'ln' ? 'border-t-amber-400' : 'border-t-kagenime-accent'}`} />
                                             <span>Searching…</span>
                                         </div>
                                     ) : filteredResults.length > 0 ? (

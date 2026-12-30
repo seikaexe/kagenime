@@ -22,7 +22,7 @@ jobs:
       - name: Package tracked project sources without local credentials or old builds
         run: |
           git archive --format=zip --prefix=Kagenime/ -o Kagenime-source.zip HEAD -- . \
-            ':(exclude)release-assets/**' ':(exclude)backend/downloads/**' ':(exclude)website/public/*.mp4' \
+            ':(exclude)dist-electron/**' ':(exclude)release-assets/**' ':(exclude)backend/downloads/**' ':(exclude)website/public/*.mp4' \
             ':(exclude)**/*.jks' ':(exclude)**/*.keystore' ':(exclude)**/*.p12' ':(exclude)**/.env' \
             ':(exclude)**/key.properties' ':(exclude)**/local.properties'
           unzip -tq Kagenime-source.zip

@@ -72,11 +72,11 @@ const LNChapterList = ({
     useEffect(() => {
         const toggleSort = () => setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
         const toggleView = () => onViewModeChange?.(viewMode === 'list' ? 'grid' : 'list');
-        window.addEventListener('yorumi:ln:toggle-sort', toggleSort);
-        window.addEventListener('yorumi:ln:toggle-view', toggleView);
+        window.addEventListener('kagenime:ln:toggle-sort', toggleSort);
+        window.addEventListener('kagenime:ln:toggle-view', toggleView);
         return () => {
-            window.removeEventListener('yorumi:ln:toggle-sort', toggleSort);
-            window.removeEventListener('yorumi:ln:toggle-view', toggleView);
+            window.removeEventListener('kagenime:ln:toggle-sort', toggleSort);
+            window.removeEventListener('kagenime:ln:toggle-view', toggleView);
         };
     }, [onViewModeChange, viewMode]);
 
@@ -648,7 +648,7 @@ export default function LNDetailsPage() {
     return (
         <div className="relative min-h-screen overflow-x-hidden bg-[#070707] text-white pb-24 md:pb-16 fade-in animate-in duration-300" style={{ paddingBottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))' }}>
             <div
-                className={`fixed inset-x-0 yorumi-mobile-details-header z-40 md:hidden border-b transition-colors duration-300 ${compactFab ? 'border-purple-400/15 bg-[#24202b]/95 backdrop-blur-xl' : 'border-transparent bg-transparent'}`}
+                className={`fixed inset-x-0 kagenime-mobile-details-header z-40 md:hidden border-b transition-colors duration-300 ${compactFab ? 'border-purple-400/15 bg-[#24202b]/95 backdrop-blur-xl' : 'border-transparent bg-transparent'}`}
             >
                 <div className="flex h-14 items-center gap-3 px-4">
                     <button type="button" onClick={handleBack} className="grid h-10 w-10 shrink-0 place-items-center text-white/90 transition-colors active:text-white" aria-label="Go back">
@@ -657,10 +657,10 @@ export default function LNDetailsPage() {
                     <div className={`min-w-0 flex-1 text-[20px] font-semibold text-white/90 truncate transition-opacity duration-300 ${compactFab ? 'opacity-100' : 'opacity-0'}`}>
                         {displayTitle}
                     </div>
-                    <button type="button" onClick={() => window.dispatchEvent(new Event('yorumi:ln:toggle-sort'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85 transition-colors active:text-white" aria-label="Toggle newest or oldest">
+                    <button type="button" onClick={() => window.dispatchEvent(new Event('kagenime:ln:toggle-sort'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85 transition-colors active:text-white" aria-label="Toggle newest or oldest">
                         <ArrowUpDown className="h-5 w-5" />
                     </button>
-                    <button type="button" onClick={() => window.dispatchEvent(new Event('yorumi:ln:toggle-view'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85 transition-colors active:text-white" aria-label="Toggle chapter view">
+                    <button type="button" onClick={() => window.dispatchEvent(new Event('kagenime:ln:toggle-view'))} className="grid h-10 w-10 shrink-0 place-items-center text-white/85 transition-colors active:text-white" aria-label="Toggle chapter view">
                         {viewMode === 'list' ? <Grid2X2 className="h-5 w-5" /> : <List className="h-5 w-5" />}
                     </button>
                     <div className="relative">

@@ -73,7 +73,7 @@ try{
     })
     await page.evaluateOnNewDocument(()=>{
         window.__TAURI_INTERNALS__={}
-        window.YorumiAndroid={async postMessage(raw){
+        window.KagenimeAndroid={async postMessage(raw){
             const obj=JSON.parse(raw)
             const reply={id:obj.id}
             try{reply.data=await window.nativeTest(obj)}catch(e){reply.error=e.message}
@@ -125,7 +125,7 @@ try{
     await settle()
     if(capture)await capture.send('Page.stopScreencast')
     await page.screenshot({path:'snapshots/login.png'})
-    await page.evaluate(()=>window.dispatchEvent(new Event('yorumi-native-back')))
+    await page.evaluate(()=>window.dispatchEvent(new Event('kagenime-native-back')))
     await at(1)
     await page.click('.kg-second .kg-scroll')
     await at(2)
@@ -151,7 +151,7 @@ try{
     await closed()
     assert.equal((await request('me')).account.profile.bio,'Anime & manga')
     await row('Kualitas default')
-    assert.deepEqual(await page.$eval('.kp-choices button',buttons=>buttons.map(b=>b.textContent)),['Auto','360p','480p','720p','1080p'])
+    assert.deepEqual(await page.$$eval('.kp-choices button',buttons=>buttons.map(b=>b.textContent)),['Auto','360p','480p','720p','1080p'])
     await page.screenshot({path:'snapshots/quality.png'})
     await page.click('.kp-choices button:last-child')
     await closed()

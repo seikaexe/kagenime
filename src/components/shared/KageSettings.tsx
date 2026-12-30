@@ -96,9 +96,9 @@ export default function KageSettings({extra}:{extra?:Extras}){
             e.stopImmediatePropagation()
             open(null)
         }
-        window.addEventListener('yorumi-native-back',back,true)
+        window.addEventListener('kagenime-native-back',back,true)
         window.addEventListener('keydown',back,true)
-        return ()=>{window.removeEventListener('yorumi-native-back',back,true);window.removeEventListener('keydown',back,true)}
+        return ()=>{window.removeEventListener('kagenime-native-back',back,true);window.removeEventListener('keydown',back,true)}
     },[sheet])
     async function change(next:Partial<Preferences>,close=false){
         say('');setBusy(true)

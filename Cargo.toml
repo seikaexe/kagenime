@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/yorumi-core",
+    "crates/kagenime-core",
     "src-tauri",
 ]
 

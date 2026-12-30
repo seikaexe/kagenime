@@ -523,7 +523,7 @@ function ToggleRow({
             onClick={() => onChange(!checked)}
             className="flex w-full items-center gap-4 px-5 py-3.5 text-left hover:bg-white/[0.06] active:bg-white/[0.08] transition-colors cursor-pointer"
         >
-            <Icon className={`h-[20px] w-[20px] shrink-0 ${checked ? 'text-yorumi-accent' : 'text-white/90'}`} />
+            <Icon className={`h-[20px] w-[20px] shrink-0 ${checked ? 'text-kagenime-accent' : 'text-white/90'}`} />
             <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-medium text-white">{label}</p>
                 <p className="mt-0.5 truncate text-[12px] text-zinc-400">{subtitle}</p>
@@ -531,7 +531,7 @@ function ToggleRow({
             <span
                 className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
                     checked
-                        ? 'border-yorumi-accent bg-yorumi-accent'
+                        ? 'border-kagenime-accent bg-kagenime-accent'
                         : 'border-white/25 bg-[#262626]'
                 }`}
             >
