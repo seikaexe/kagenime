@@ -120,6 +120,10 @@ internal class KagenimeAccount(private val host: Activity, private val google: D
                 val info = google.profile(http)
                 val hash = MessageDigest.getInstance("SHA-256").digest(("kagenime:" + info.getString("sub")).toByteArray())
                 val uid = hash.joinToString("") { "%02x".format(it) }.take(32)
+                val legacyName = "kage_" + uid.take(12)
+                val fromGoogle = info.getString("email").substringBefore('@').substringBefore('+')
+                    .lowercase(Locale.ROOT).replace(Regex("[^a-z0-9_]"), "").take(24)
+                val username = fromGoogle.ifEmpty { legacyName }.padEnd(3, '_')
                 val profileKey = "device.profile." + uid
                 val created = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
                     timeZone = TimeZone.getTimeZone("UTC")
@@ -128,9 +132,13 @@ internal class KagenimeAccount(private val host: Activity, private val google: D
                     val photo = info.optString("picture").takeIf { it.startsWith("https://lh3.googleusercontent.com/") }
                     val profile = JSONObject()
                         .put("nickname", info.optString("name").trim().ifEmpty { "Kagenime" }.take(30))
-                        .put("username", "kage_" + uid.take(12))
+                        .put("username", username)
                         .put("avatar", photo ?: "/cid.webp")
                     JSONObject().put("uid", uid).put("created", created).put("profile", profile)
+                }
+                val profile = account.getJSONObject("profile")
+                if (profile.optString("username").let { it.isBlank() || it == legacyName }) {
+                    profile.put("username", username)
                 }
                 account.put("admin", info.getString("email").equals("kagenimeofficial@gmail.com", ignoreCase = true))
                 save(profileKey, account.toString())
@@ -143,6 +151,7 @@ internal class KagenimeAccount(private val host: Activity, private val google: D
                 val account = state.optJSONObject("account") ?: throw Notice("Sesi berakhir, masuk kembali")
                 val profile = call.getObject("profile") ?: throw Notice("Profil tidak valid")
                 if (profile.toString().length > 256000) throw Notice("Pilih gambar yang lebih kecil")
+                if (!profile.optString("username").matches(Regex("[a-z0-9_]{3,24}"))) throw Notice("Username tidak valid")
                 account.put("profile", profile)
                 save("device.profile." + account.getString("uid"), account.toString())
                 state

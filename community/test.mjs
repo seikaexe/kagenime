@@ -32,7 +32,9 @@ test('HTTP, persisted profiles, session isolation and peer discovery, access con
     // Feed fixture identities only at the verified identity boundary, never through an HTTP backdoor.
     const a=current.login({sub:'one',name:'A',email:'kagenimeofficial@gmail.com',email_verified:true})
     const b=current.login({sub:'two',name:'B',email:'kagenimeofficial@gmail.com',email_verified:false})
-    const profile={...a.account.profile,nickname:'Kage',username:'kage_abc',quality:'720p',skip:false}
+    assert.equal(a.account.profile.username,'kagenimeofficial')
+    assert.notEqual(b.account.profile.username,a.account.profile.username)
+    const profile={...a.account.profile,bio:'Anime',controls:false,nickname:'Kage',username:'kage_abc',quality:'720p',skip:false}
     await request('profile',a.token,profile)
     await request('profile',b.token,profile,409)
     await request('profile',a.token,{...profile,avatar:'notAnImage'},400)
@@ -95,7 +97,12 @@ test('HTTP, persisted profiles, session isolation and peer discovery, access con
     current=await init()
     assert.equal((await social(b,bb)).people.length,0)
     assert.equal((await social(b,getProfile)).total,1)
-    assert.equal((await request('me',a.token)).account.profile.quality,'720p')
+    const saved=(await request('me',a.token)).account.profile
+    assert.equal(saved.quality,'720p')
+    assert.equal(saved.bio,'Anime')
+    assert.equal(saved.controls,false)
+    assert.equal(current.login({sub:'one',name:'A',email:'other@example.org',email_verified:true}).account.profile.username,'kage_abc')
+    await request('profile',a.token,{...saved,quality:'1440p'},400)
     assert.equal(current.login({sub:'one'}).account.uid,a.account.uid)
     await request('logout',a.token,{})
     await request('me',a.token,null,401)

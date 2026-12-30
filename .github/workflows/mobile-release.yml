@@ -42,6 +42,8 @@ jobs:
   android:
     env:
       VITE_KAGENIME_API: ${{ vars.VITE_KAGENIME_API }}
+      KAGENIME_ADMOB_APP_ID: ${{ vars.KAGENIME_ADMOB_APP_ID }}
+      KAGENIME_ADMOB_REWARDED_ID: ${{ vars.KAGENIME_ADMOB_REWARDED_ID }}
     strategy:
       fail-fast: false
       matrix:

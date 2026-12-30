@@ -57,9 +57,28 @@ for (const name of ['ic_launcher','ic_launcher_round']) {
 }
 put(main+'/res/values/kagenime.xml','<resources><color name="kage_black">#090909</color><style name="KageLaunch" parent="Theme.AppCompat.DayNight.NoActionBar"><item name="android:windowBackground">@drawable/kage_splash</item><item name="android:statusBarColor">@color/kage_black</item><item name="android:navigationBarColor">@color/kage_black</item></style></resources>');
 put(main+'/res/drawable/kage_splash.xml','<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@color/kage_black"/><item android:gravity="center" android:width="118dp" android:height="118dp" android:drawable="@drawable/kagenime"/></layer-list>');
+// The debug build always uses Google's sample application and rewarded unit.
+const adsApp = process.env.KAGENIME_ADMOB_APP_ID?.trim() || '';
+const adsUnit = process.env.KAGENIME_ADMOB_REWARDED_ID?.trim() || '';
+if ((adsApp || adsUnit) && (!/^ca-app-pub-\d{16}~\d{10}$/.test(adsApp) ||
+    !/^ca-app-pub-\d{16}\/\d{10}$/.test(adsUnit) || adsApp.split('~')[0] !== adsUnit.split('/')[0])) {
+  throw new Error('Set both Android AdMob IDs for the same publisher');
+}
+const demoApp = 'ca-app-pub-3940256099942544~3347511713';
+const demoUnit = 'ca-app-pub-3940256099942544/5224354917';
+for (const [variant, id, unit] of [['main', adsApp || demoApp, adsUnit], ['debug', demoApp, demoUnit]]) {
+  const values = app + '/src/' + variant + '/res/values';
+  mkdirSync(values, {recursive:true});
+  put(values + '/admob.xml', '<resources><string name="admob_app" translatable="false">' + id +
+    '</string><string name="admob_rewarded" translatable="false">' + unit + '</string></resources>');
+}
 const manifestPath = main + '/AndroidManifest.xml';
 let manifest = read(manifestPath).replace(/android:allowBackup="true"/g,'android:allowBackup="false"')
   .replace(/<activity\b[^>]*MainActivity[^>]*>/, tag => tag.includes('android:theme=') ? tag.replace(/android:theme="[^"]*"/, 'android:theme="@style/KageLaunch"') : tag.replace('<activity','<activity android:theme="@style/KageLaunch"'));
+if (!manifest.includes('com.google.android.gms.ads.APPLICATION_ID')) {
+  manifest = manifest.replace(/<application\b[^>]*>/, tag => tag +
+    '\n        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app" />');
+}
 put(manifestPath, manifest);
 if (!manifest.includes('DownloadNotificationService')) {
   manifest = manifest.replace('<application', ['ACCESS_NETWORK_STATE','REQUEST_INSTALL_PACKAGES','POST_NOTIFICATIONS','FOREGROUND_SERVICE','FOREGROUND_SERVICE_DATA_SYNC','WAKE_LOCK'].map(p => '<uses-permission android:name="android.permission.'+p+'" />').join('\n    ')+'\n    <application')
@@ -76,6 +95,15 @@ const build = read(gradle);
 const deps = [
   'com.squareup.okhttp3:okhttp:4.12.0',
   'com.google.android.gms:play-services-auth:21.5.0',
+  'com.google.android.gms:play-services-ads:25.6.0',
+  'com.google.android.ump:user-messaging-platform:4.0.0',
+  'com.google.mlkit:translate:17.0.3',
+  'com.google.mlkit:language-id:17.0.6',
+  'com.google.mlkit:text-recognition:16.0.1',
+  'com.google.mlkit:text-recognition-japanese:16.0.1',
+  'com.google.mlkit:text-recognition-chinese:16.0.1',
+  'com.google.mlkit:text-recognition-korean:16.0.1',
+  'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1',
   'androidx.credentials:credentials:1.3.0',
   'androidx.credentials:credentials-play-services-auth:1.3.0',
   'com.google.android.libraries.identity.googleid:googleid:1.1.1',

@@ -59,11 +59,11 @@ export default function DiscordInviteModal({ isOpen, onClose }: DiscordInviteMod
                 className="w-[360px] max-w-[calc(100vw-32px)] rounded-[24px] overflow-hidden bg-[#141417] shadow-2xl shadow-black/75 border border-white/[0.08]"
             >
                 {/* Top Anime Night Banner */}
-                <div className="relative h-52 w-full overflow-hidden bg-[#141417]">
+                <div className="relative aspect-video w-full overflow-hidden bg-[#141417]">
                     <img
-                        src="/kagenime.webp"
+                        src="/telegram.webp"
                         alt="Kagenime Telegram"
-                        className="w-full h-full object-contain object-center"
+                        className="w-full h-full object-cover object-center"
                     />
                     <div
                         className="pointer-events-none absolute inset-x-0 bottom-0 h-32"

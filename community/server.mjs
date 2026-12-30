@@ -16,13 +16,15 @@ function validate(input){
     check(typeof avatar==='string' && avatar.length<=24576 && avatarOk(avatar))
     for(const v of [color,border])check(typeof v==='string' && /^#[\da-fA-F]{6}$/.test(v))
     check(['aurora','dusk','marine','ink'].includes(background))
-    check(['Auto','360p','480p','720p','1080p','1440p','2160p'].includes(quality) && typeof skip==='boolean')
+    check(['Auto','360p','480p','720p','1080p'].includes(quality) && typeof skip==='boolean')
+    const {bio='',controls=true}=input
+    check(typeof bio==='string' && bio.length<=180 && typeof controls==='boolean')
     const {banner='',privateProfile=true,shareLibrary=false,autoNext=true,intro=0,brightness=100,volume=100,animeUpdates=true,language=''}=input
     check(typeof banner==='string' && banner.length<=220000 && (!banner||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(banner)))
     check([privateProfile,shareLibrary,autoNext,animeUpdates].every(v=>typeof v==='boolean'))
     for(const [n,min,max] of [[intro,0,300],[brightness,15,100],[volume,0,100]])check(Number.isInteger(n)&&n>=min&&n<=max)
     check(['','id','en'].includes(language))
-    return {nickname:nickname.trim(),username,avatar,border,background,color,quality,skip,
+    return {bio:bio.trim(),controls,nickname:nickname.trim(),username,avatar,border,background,color,quality,skip,
         banner,privateProfile,shareLibrary,autoNext,intro,brightness,volume,animeUpdates,language}
 }
 export function createCommunity({dbFile,clientId,now}){
@@ -54,11 +56,21 @@ export function createCommunity({dbFile,clientId,now}){
     function login({sub,name,picture,email,email_verified}){
         check(typeof sub==='string'&&sub.length>0,401)
         let uid=get('SELECT id FROM users WHERE google=?',sub)?.id
-        if(!uid){
-            uid=randomBytes(16).toString('hex')
-            const profile=validate({username:'kage_'+uid.slice(0,12),nickname:(name?.trim()||'Kagenime').slice(0,30),
+        const existing=uid && account(uid).profile
+        if(!uid)uid=randomBytes(16).toString('hex')
+        const legacy='kage_'+uid.slice(0,12)
+        if(!existing || existing.username===legacy){
+            const stem=(email_verified===true && typeof email==='string' ? email.split(/[@+]/)[0] : name||'')
+                .toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,24)
+            let username=(stem||legacy).padEnd(3,'_')
+            if(get('SELECT id FROM users WHERE handle=? AND id!=?',username,uid)){
+                username=username.slice(0,15)+'_'+uid.slice(0,8)
+                if(get('SELECT id FROM users WHERE handle=? AND id!=?',username,uid))username=legacy
+            }
+            const profile=existing?{...existing,username}:validate({username,nickname:(name?.trim()||'Kagenime').slice(0,30),
                 avatar:picture&&avatarOk(picture)?picture:'/cid.webp',border:'#8066ff',color:'#c3b5ff',background:'aurora',skip:true,quality:'Auto'})
-            run('INSERT INTO users VALUES(?,?,?,?,?)',uid,sub,profile.username,JSON.stringify(profile),Date.now())
+            if(existing)run('UPDATE users SET handle=?,profile=? WHERE id=?',username,JSON.stringify(profile),uid)
+            else run('INSERT INTO users VALUES(?,?,?,?,?)',uid,sub,profile.username,JSON.stringify(profile),Date.now())
         }
         if(email_verified===true && typeof email==='string' && email.trim().toLowerCase()==='kagenimeofficial@gmail.com')
             run('INSERT OR IGNORE INTO admins VALUES(?)',uid)

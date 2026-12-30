@@ -21,6 +21,8 @@ import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 
 class MainActivity : TauriActivity() {
+    private val translator = ReaderTranslation()
+    private val ads by lazy { EpisodeAds(this) }
     private val google = DeviceGoogle(this)
     private val account by lazy { KagenimeAccount(this, google) }
     private var imageRequest: NativeModule.PluginCall? = null
@@ -131,6 +133,12 @@ class MainActivity : TauriActivity() {
                 when (request.getString("method")) {
                     "accountLogin", "accountLogout", "accountState", "accountProfile", "findUsers", "librarySave", "libraryRead", "social" ->
                         account.runAction(request.getString("method"), call)
+                    "readerTranslate" -> translator.start(call)
+                    "cancelTranslation" -> { translator.cancel(); call.resolve() }
+                    "adInfo" -> ads.info(call)
+                    "adShow" -> ads.show(call)
+                    "adPrivacy" -> ads.privacy(call)
+                    "adCancel" -> { ads.cancel(); call.resolve() }
                     "pickProfileImage" -> {
                         if (imageRequest != null) call.reject("Pemilih gambar sudah terbuka")
                         else {
@@ -149,7 +157,7 @@ class MainActivity : TauriActivity() {
                         startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/kagenime")))
                         call.resolve()
                     }
-                    "ready" -> { ready = true; route(intent); call.resolve() }
+                    "ready" -> { ads.prepare(); ready = true; route(intent); call.resolve() }
                     "setNavigationBarColor" -> {
                         val color = if (call.getBoolean("sheet", false)) Color.rgb(18, 19, 24) else Color.BLACK
                         @Suppress("DEPRECATION")
@@ -203,6 +211,8 @@ class MainActivity : TauriActivity() {
     }
     override fun onDestroy() {
         getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network)
+        translator.close()
+        ads.close()
         account.close()
         notifications.handleOnDestroy()
         downloads.handleOnDestroy()
